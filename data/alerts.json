@@ -1,6 +1,34 @@
 {
- "generated": "2026-12-01T01:13Z",
+ "generated": "2026-12-01T11:01Z",
  "events": [
+  {
+   "ts": "2026-12-01T11:01Z",
+   "kind": "quadrant",
+   "severity": "warning",
+   "title": "Quantum computing: Dormant / Seed -> Retail Hype / Bubble",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants."
+  },
+  {
+   "ts": "2026-12-01T11:01Z",
+   "kind": "quadrant",
+   "severity": "warning",
+   "title": "Humanoid robots & physical AI: Dormant / Seed -> Smart Money Stealth",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants."
+  },
+  {
+   "ts": "2026-12-01T11:01Z",
+   "kind": "quadrant",
+   "severity": "info",
+   "title": "GLP-1 & next-gen biotech: Smart Money Stealth -> Mainstream Trend",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants."
+  },
+  {
+   "ts": "2026-12-01T11:01Z",
+   "kind": "quadrant",
+   "severity": "info",
+   "title": "Agentic AI infrastructure (seed / Series A): Smart Money Stealth -> Dormant / Seed",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants."
+  },
   {
    "ts": "2026-12-01T01:13Z",
    "kind": "quadrant",
