@@ -17,7 +17,24 @@
   "stablecoins": "Dormant / Seed",
   "agentic_ai": "Mainstream Trend"
  },
- "pending": {},
+ "pending": {
+  "ai_power": [
+   "Retail Hype / Bubble",
+   1
+  ],
+  "gold": [
+   "Smart Money Stealth",
+   1
+  ],
+  "crypto_defi": [
+   "Retail Hype / Bubble",
+   1
+  ],
+  "agentic_ai": [
+   "Retail Hype / Bubble",
+   1
+  ]
+ },
  "last_alert": {
   "ai_infra": "2026-12-01T01:13Z",
   "humanoid": "2026-12-01T11:01Z",
