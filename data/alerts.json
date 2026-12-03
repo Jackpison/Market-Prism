@@ -1,6 +1,34 @@
 {
- "generated": "2026-12-03T06:22Z",
+ "generated": "2026-12-03T21:39Z",
  "events": [
+  {
+   "ts": "2026-12-03T21:39Z",
+   "kind": "quadrant",
+   "severity": "warning",
+   "title": "AI data-center power crunch: Dormant / Seed -> Retail Hype / Bubble",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants."
+  },
+  {
+   "ts": "2026-12-03T21:39Z",
+   "kind": "quadrant",
+   "severity": "warning",
+   "title": "Gold safe-haven bid: Dormant / Seed -> Smart Money Stealth",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants."
+  },
+  {
+   "ts": "2026-12-03T21:39Z",
+   "kind": "quadrant",
+   "severity": "warning",
+   "title": "Crypto & DeFi risk-on: Dormant / Seed -> Retail Hype / Bubble",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants."
+  },
+  {
+   "ts": "2026-12-03T21:39Z",
+   "kind": "quadrant",
+   "severity": "warning",
+   "title": "Agentic AI infrastructure (seed / Series A): Mainstream Trend -> Retail Hype / Bubble",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants."
+  },
   {
    "ts": "2026-12-01T11:01Z",
    "kind": "quadrant",
