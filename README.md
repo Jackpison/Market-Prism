@@ -169,7 +169,7 @@ docs/                 00 guide, 01-08 research notes, 09 methodology (generated)
 tests/                unit tests, data validation, contrast gate, browser smoke, feature, axe and visual tests (baselines in tests/visual), screenshot tool
 sw.js                 offline service worker (network first)
 .github/CONTRIBUTING.md, robots.txt, sitemap.xml, .github/ (issue templates, CODEOWNERS, Dependabot)
-img/, favicon.svg     icons, manifest and social image
+img/                 icons, favicon and social image (site.webmanifest stays at the root)
 .github/workflows/    scheduled data runs, alerts, watchdog, CI, single-file release (+ actions/commit-data)
 dist/                 generated single-file build (git-ignored)
 ```

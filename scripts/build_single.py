@@ -48,7 +48,7 @@ def main():
             "var t=window.__MT_FILES[k];return Promise.resolve(new Response(t,{status:200,headers:{'Content-Type':k.slice(-4)==='.csv'?'text/csv':k.slice(-3)==='.md'?'text/markdown':k.slice(-4)==='.xml'?'application/atom+xml':'application/json'}}))}"
             "return location.protocol==='file:'?Promise.resolve(new Response('',{status:404})):o(u,i)}})();") % json.dumps(files, separators=(",", ":")).replace("<", "\\u003c")
     import base64
-    icon = "data:image/svg+xml;base64," + base64.b64encode(open(P("favicon.svg"), "rb").read()).decode()
+    icon = "data:image/svg+xml;base64," + base64.b64encode(open(P("img", "favicon.svg"), "rb").read()).decode()
     html = re.sub(r'<link rel="(?:stylesheet|preload|manifest|apple-touch-icon)"[^>]*>\s*', "", html)
     html = re.sub(r'<link rel="icon"[^>]*>\s*', "", html)
     html = html.replace("</head>", '<link rel="icon" href="%s" type="image/svg+xml">\n</head>' % icon, 1)

@@ -3,7 +3,7 @@
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 const root = process.argv[2] || '.';
-const fav = readFileSync(`${root}/favicon.svg`, 'utf8').replace('width="64" height="64"', 'width="132" height="132"');
+const fav = readFileSync(`${root}/img/favicon.svg`, 'utf8').replace('width="64" height="64"', 'width="132" height="132"');
 const fonts = ['fraunces-latin-wght', 'inter-latin-wght'].map(f => `data:font/woff2;base64,${readFileSync(`${root}/vendor/fonts/${f}.woff2`).toString('base64')}`);
 const chips = ['22 scored indicators', 'Regime gauge', 'Trend radar', '100 years of history'];
 const html = `<style>

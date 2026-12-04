@@ -774,3 +774,8 @@ abbr.term:hover{text-decoration-color:var(--acc)}abbr.term:focus-visible{outline
 .al-row:last-child{border-bottom:0}
 
 .tk.is-live b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok,#3ddc97);margin-left:6px;vertical-align:middle}
+
+.tk-c{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#6b7c93;margin-left:2px}
+.tk.is-live .tk-c{color:var(--ok,#3ddc97)}
+:root[data-theme=light] .tk-c,:root[data-mode=light] .tk-c{color:var(--muted)}
+:root[data-theme=light] .tk.is-live .tk-c,:root[data-mode=light] .tk.is-live .tk-c{color:var(--ok)}
