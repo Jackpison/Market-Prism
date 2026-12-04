@@ -276,7 +276,7 @@ input[type=range]{accent-color:var(--acc)}
 
 /* ---------- data health, skip link, alerts, keyboard focus ---------- */
 .healthbar{background:var(--warn-bg);border-bottom:1px solid color-mix(in srgb,var(--warn) 45%,transparent);color:var(--ink);font-size:13px;line-height:20px;padding:8px 32px}
-.healthbar b{color:var(--warn);margin-right:6px;font-weight:500}
+.healthbar b{color:var(--ink);margin-right:6px;font-weight:600}
 .skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--acc);color:var(--on-acc);padding:8px 14px;border-radius:var(--r-sm);font-weight:500}.skip:focus{left:8px}
 .alert-critical{border-left-color:var(--bad)!important}.alert-warning{border-left-color:var(--warn)!important}.alert-info{border-left-color:var(--muted)!important}
 .tw:focus-visible,tr[role=button]:focus-visible,.nitem[role=button]:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}

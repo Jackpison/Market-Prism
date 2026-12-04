@@ -21,6 +21,17 @@ for (const theme of ['dark', 'light']) {
   }
   await ctx.close();
 }
+for (const theme of ['dark', 'light']) {   // the data-health banner only exists while a source is failing, so force it
+  const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, colorScheme: theme, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  await ctx.addInitScript(t => { try { localStorage.setItem('mt-theme', t); localStorage.setItem('mt-tour-done', '1'); } catch (e) {} }, theme);
+  const page = await ctx.newPage();
+  await page.route('**/data/macro_data.json', async r => { const resp = await r.fetch(); const j = await resp.json(); j.status = Object.assign({}, j.status, { arxiv: { ok: 0, fail: 4, errors: ['forced by the test'], state: 'failed' } }); await r.fulfill({ response: resp, json: j }); });
+  await page.goto(`${BASE}#overview`, { waitUntil: 'networkidle' }); await page.waitForSelector('#healthbar:not([hidden])'); await page.waitForTimeout(500);
+  await page.evaluate(axeSource);
+  const res = await page.evaluate(() => axe.run(document.getElementById('healthbar'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }, resultTypes: ['violations'] }));
+  for (const v of res.violations) if (IMPACT.has(v.impact)) { const e = found.get(v.id) || { v, where: new Set(), nodes: new Set() }; e.where.add(`${theme}/health-banner`); v.nodes.slice(0, 3).forEach(n => e.nodes.add(n.target.join(' '))); found.set(v.id, e); }
+  await ctx.close();
+}
 await browser.close();
 if (found.size) { console.error('A11Y VIOLATIONS (serious/critical):'); for (const [id, e] of found) console.error(`  - ${id} (${e.v.impact}): ${e.v.help}\n      pages: ${[...e.where].join(', ')}\n      e.g. ${[...e.nodes].slice(0, 3).join(' | ')}`); process.exit(1); }
 console.log('a11y ok: no serious or critical axe violations on 13 pages x dark/light');
