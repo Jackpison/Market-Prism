@@ -12,7 +12,7 @@ const [, , OUT = 'visual-out', BASE = 'http://localhost:8000/index.html', mode] 
 const DIR = process.env.VISUAL_DIR || join(dirname(fileURLToPath(import.meta.url)), 'visual'); mkdirSync(OUT, { recursive: true }); mkdirSync(DIR, { recursive: true });
 const MAX_PIXELS = 0.004, CH_TOL = 24;   // up to 0.4% of pixels may differ by more than 24/255 in any channel (anti-aliasing noise)
 const CASES = [['learn', 'dark', 1360, 900], ['learn', 'light', 1360, 900], ['learn', 'dark', 390, 844], ['learn', 'light', 390, 844], ['about', 'dark', 1360, 900], ['about', 'light', 390, 844]];
-const HIDE = '#tickerbar,#healthbar,#railFoot,.live-badge,[data-live]{visibility:hidden!important}*{animation:none!important;transition:none!important;caret-color:transparent!important}';
+const HIDE = '#healthbar{display:none!important}#tickerbar,#railFoot,.live-badge,[data-live]{visibility:hidden!important}*{animation:none!important;transition:none!important;caret-color:transparent!important}';
 const browser = await chromium.launch(); const failures = [];
 const cmp = async (a, b) => { const pg = await browser.newPage(); const r = await pg.evaluate(async ([x, y, tol]) => {
   const load = async u => { const bm = await createImageBitmap(await (await fetch(u)).blob()); const c = new OffscreenCanvas(bm.width, bm.height), g = c.getContext('2d'); g.drawImage(bm, 0, 0); return g.getImageData(0, 0, bm.width, bm.height); };
