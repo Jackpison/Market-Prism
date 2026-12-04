@@ -43,6 +43,16 @@ def test_per_source_checks():
     assert p["No data"].endswith("C"), p
     assert W.check_sources(tempfile.mkdtemp()) == []                                          # missing files are not this check's job
 
+def test_a_single_failed_day_is_tolerated_but_two_in_a_row_are_reported():
+    d = tree(5, 3)
+    json.dump({"generated": iso(3), "status": {"arxiv": {"state": "failed"}}}, open(os.path.join(d, "data/macro_data.json"), "w"))
+    os.makedirs(os.path.join(d, "data/history"), exist_ok=True); log = os.path.join(d, "data/history/sources_log.csv")
+    def write(rows): open(log, "w").write("date,source,ok,fail,state\n" + "".join("%s,arxiv,%s\n" % r for r in rows))
+    write([("2026-12-03", "13,0,live"), ("2026-12-04", "0,4,failed")]); assert dict(W.check_sources(d)).get("Core sources") is None   # worked yesterday: tolerated
+    write([("2026-12-02", "0,4,failed"), ("2026-12-03", "0,4,failed"), ("2026-12-04", "0,4,failed")]); assert "arxiv" in dict(W.check_sources(d))["Core sources"]
+    write([("2026-12-04", "0,4,failed")]); assert "arxiv" in dict(W.check_sources(d))["Core sources"]                                       # no earlier day: report
+    os.remove(log); assert "arxiv" in dict(W.check_sources(d))["Core sources"]                                                               # no log: report
+
 def test_main_writes_outputs_and_body():
     real = dt.datetime.now(dt.timezone.utc)                         # main() reads the real clock
     d = tree(200, 3, base=real); out = os.path.join(d, "out.txt"); body = os.path.join(d, "body.md")

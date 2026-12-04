@@ -115,9 +115,9 @@ def src_arxiv(t):
     url = "https://export.arxiv.org/api/query?search_query=all:%s&sortBy=submittedDate&sortOrder=descending&max_results=300" % Q(t["arxiv"])
     for attempt in range(3):                          # arXiv asks clients for one request per ~3s and answers 429 beyond that: wait and retry, 15s then 30s
         TH["arxiv"].wait()
-        try: x = get(url, tries=1); break
+        try: x = get(url, tries=1, timeout=45); break          # arXiv is slow at times: a longer read timeout, and retries for timeouts and server errors too
         except Exception as e:
-            if attempt < 2 and "429" in str(e): time.sleep(15 * (attempt + 1)); continue
+            if attempt < 2 and any(m in str(e).lower() for m in ("429", "timed out", "http error 5", "temporarily")): time.sleep(15 * (attempt + 1)); continue
             raise
     ns = {"a": "http://www.w3.org/2005/Atom"}
     days = [parse_day(e.find("a:published", ns).text) for e in ET.fromstring(x).findall("a:entry", ns)]

@@ -27,12 +27,24 @@ OPTIONAL = {"gdelt", "gdelt_tone", "reddit", "formd", "sec"}
 # An indicator is reported only when its latest observation is far older than its cadence implies (generous: publication lags are normal).
 MAX_OBS_AGE_DAYS = {"daily": 10, "weekly": 21, "monthly": 100, "quarterly": 200}
 
+def recovered_yesterday(root, source):
+    """True when `source` was working on the day before its latest logged day: a single failed run (a timeout, a rate limit) is not worth an issue,
+    two failed days in a row is. Without a readable log the failure is reported."""
+    try:
+        import csv
+        with open(os.path.join(root, "data/history/sources_log.csv"), newline="") as f: rows = [r for r in csv.DictReader(f) if r.get("source") == source]
+        days = sorted({r["date"] for r in rows})
+        if len(days) < 2: return False
+        prev = [r for r in rows if r["date"] == days[-2]][-1]
+        return prev.get("state") in ("live", "partial")
+    except Exception: return False
+
 def check_sources(root=ROOT):
     """Core data sources that failed in the last trend run, and indicators whose newest observation is unusually old."""
     problems = []
     try:
         st = json.load(open(os.path.join(root, "data/macro_data.json"))).get("status") or {}
-        bad = sorted(k for k, v in st.items() if k not in OPTIONAL and isinstance(v, dict) and v.get("state") == "failed")
+        bad = sorted(k for k, v in st.items() if k not in OPTIONAL and isinstance(v, dict) and v.get("state") == "failed" and not recovered_yesterday(root, k))
         if bad: problems.append(("Core sources", "failed in the last trend run: " + ", ".join(bad)))
     except Exception: pass                                           # unreadable files are already reported by check()
     try:
