@@ -27,8 +27,8 @@ def snapshot(latest, macro):
     if macro: s["quads"] = {t["id"]: t.get("quadrant") for t in macro.get("trends", [])}
     return s
 
-CONFIRM_RUNS = 2          # a new quadrant must be seen on this many consecutive runs before it counts
-COOLDOWN_H = 48           # one trend cannot raise another quadrant alert inside this window
+CONFIRM_RUNS = 3          # a new quadrant must be seen on this many consecutive runs before it counts
+COOLDOWN_H = 168          # one trend cannot raise another quadrant alert inside this window (a week: trends near a boundary were re-alerting every 2-4 days)
 
 def debounce(prev, cur, now):
     """Quadrant scores sit near the 50/50 boundaries, so a trend can flip back and forth between runs. Turn raw quadrants into

@@ -32,10 +32,16 @@ def test_quadrant_flipflop_is_debounced():
     ev, s1 = run(st, t0 + dt.timedelta(hours=6), s0); assert ev == [] and s1["quads"]["t1"] == d       # first sighting: pending only
     ev, s2 = run(d, t0 + dt.timedelta(hours=12), s1); assert ev == []                                  # flipped back: never alerted
     _, s2 = run(st, t0 + dt.timedelta(hours=18), s2)
-    ev, s3 = run(st, t0 + dt.timedelta(hours=24), s2); assert len(ev) == 1 and ev[0]["severity"] == "warning", ev   # confirmed twice
-    _, s4 = run(d, t0 + dt.timedelta(hours=30), s3)
-    ev, s5 = run(d, t0 + dt.timedelta(hours=36), s4); assert ev == [], ev                              # confirmed, but inside the 48h cooldown
+    _, s2 = run(st, t0 + dt.timedelta(hours=24), s2); assert s2["quads"]["t1"] == d                    # seen twice: still pending
+    ev, s3 = run(st, t0 + dt.timedelta(hours=30), s2); assert len(ev) == 1 and ev[0]["severity"] == "warning", ev   # confirmed three times
+    _, s4 = run(d, t0 + dt.timedelta(hours=36), s3); _, s4 = run(d, t0 + dt.timedelta(hours=42), s4)
+    ev, s5 = run(d, t0 + dt.timedelta(hours=48), s4); assert ev == [], ev                              # confirmed, but inside the 7-day cooldown
     assert s5["quads"]["t1"] == d
+    _, s6 = run(st, t0 + dt.timedelta(days=3), s5); _, s6 = run(st, t0 + dt.timedelta(days=3, hours=6), s6)
+    ev, s7 = run(st, t0 + dt.timedelta(days=3, hours=12), s6); assert ev == [], ev                     # flipping back again inside a week stays quiet
+    _, s8 = run(d, t0 + dt.timedelta(days=9), s7); _, s8 = run(d, t0 + dt.timedelta(days=9, hours=6), s8); _, s8 = run(d, t0 + dt.timedelta(days=9, hours=12), s8)
+    _, s9 = run(st, t0 + dt.timedelta(days=17), s8); _, s9 = run(st, t0 + dt.timedelta(days=17, hours=6), s9)
+    ev, _ = run(st, t0 + dt.timedelta(days=17, hours=12), s9); assert len(ev) == 1, ev                # a week after its last confirmed move it can alert again
 def test_unscored_indicator_red_is_info_only():
     l = LATEST("Watch", 30, ["b"]); l["indicators"][[i["id"] for i in l["indicators"]].index("b")]["weight"] = 0
     ev = A.diff(A.snapshot(LATEST("Watch", 30, []), None), A.snapshot(l, None), l, None, NOW)
