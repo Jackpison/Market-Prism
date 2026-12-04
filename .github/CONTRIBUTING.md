@@ -7,7 +7,7 @@ Thanks for helping. This is a static site (vanilla ES modules, no build step) wi
 - **No invented data sources.** Use free, citable sources; label proxies and experimental data as such.
 - **Status is never colour alone** (label plus shape), text meets WCAG AA in both themes, and motion respects `prefers-reduced-motion`.
 - Keep `css/theme.css` loading last, tokens as hex, and the legacy token names.
-- Thresholds in `scripts/_indicator_defs.py` are heuristics. If you change one, explain why and regenerate with `scripts/build_indicators.py` and `scripts/build_methodology.py`.
+- Thresholds in `scripts/defs/indicator_defs.py` are heuristics. If you change one, explain why and regenerate with `scripts/build_indicators.py` and `scripts/build_methodology.py`.
 
 ## Set up
 ```bash

@@ -5,7 +5,7 @@
 |---|---|---|
 | year | int | calendar year |
 | headline | string | key events and market-relevant facts |
-| summary | string (500-1000 chars) | curated narrative for the year, written in `scripts/_year_summaries_*.py`; 2026 is generated from data until the year closes |
+| summary | string (500-1000 chars) | curated narrative for the year, written in `scripts/defs/year_summaries_*.py`; 2026 is generated from data until the year closes |
 | regime | string | short label for the market/cycle phase |
 | impact | 0-5 | subjective market/economic significance (0 = not yet rated) |
 | tags | string[] | topics for filtering (e.g. `dotcom`, `fed`, `oil`) |

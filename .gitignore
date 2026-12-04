@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 dist/
+
+# local hand-off notes for other chats and tools
+MarketTrends-Handoff*.md

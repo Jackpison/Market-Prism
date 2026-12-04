@@ -60,6 +60,7 @@ New here? Open **Learn**, which starts on a guide with a glossary, or press `Ctr
 - **Details:** KPI numbers tick up briefly on load (the final text is always the true value); pill and sidebar navs have a sliding indicator; toasts show time left, pause on hover, swipe away and offer Undo; line charts show a hover dot and zoom when you drag across them (double-click to reset); empty states say what to do next; the phone dock slides away while you scroll down.
 - **Built-in help:** a four-step first-run tour (shown once, replay from the palette) and a guide, glossary and methodology page under Learn.
 - **Fresh and honest data:** rows show their observation date, and a clock badge appears when a series is older than usual for its schedule. Optional sources can fail without raising the site-wide health banner.
+- **Alerts on the site (Overview):** the last 14 days of regime, indicator and trend alerts, with one row per trend (latest state, last move, moves in 30 days), a Follow button and a My trends filter (stored in this browser only), and links that open the trend (`#narratives/<id>`). Trend moves no longer open GitHub issues; they stay in `data/alerts.json` and the Atom feed. Regime history is listed under History in context.
 - **History in context (Overview):** what moved the composite over the last 3 months, which regimes followed earlier days in today's regime, and the past months whose category scores looked most like today (`js/insights.js`, computed in the browser from the daily history; small, overlapping samples, so shown as illustration, not forecast).
 - **Experimental indicators (weight 0, shown but not scored):** GEX, CCC high-yield spread, continuing jobless claims, VIX term structure (VIX / VIX3M) and SOFR minus fed funds. Promote one to a scored indicator only after its backtest and behaviour look sensible.
 - **Daily history, 1990 to today:** the Overview chart can show the composite by day, week or month over 1, 5, 10 years or everything, and a "Where today sits" card says how today compares (share of days with a lower score, time in the current regime, 12-month range, share of days in each regime). Values before the first live day are *reconstructed* from today's data with today's scoring; from then on each day is logged as it happens. The Radar composite chart and every indicator drawer have the same Day / Week / Month and 1Y / 5Y / 10Y / Max controls (a series is never offered finer than it is published). Files: `data/history/composite_daily.csv`, `data/history/ind/<id>.csv`, `indicators_log.csv`, `sources_log.csv` (details in `docs/data-schema.md`).
@@ -160,13 +161,13 @@ js/                   main.js boots everything; shell, palette, shortcuts, secna
   widgets/            one module per page: overview, earlyWarning, yieldCurve, stressTest, narratives, capitalFlows, network, smartMoney, ticker
   charts/             SVG chart helpers (gauge, radar, heatmap, line, yield, spark)
 vendor/               Chart.js, vis-network, fonts, licences (no third-party requests at runtime)
-config/               indicators.json (generated from scripts/_indicator_defs.py), trends.json, network.json
-scripts/              data pipeline: fetch_*.py, build_*.py, backtest.py, alerts.py (+ _*defs, _years and _year_summaries_* modules)
+config/               indicators.json (generated from scripts/defs/indicator_defs.py), trends.json, network.json
+scripts/              data pipeline: fetch_*.py, build_*.py, backtest.py, alerts.py (hand-edited definitions live in scripts/defs/)
 data/                 macro/ market/ (raw series) · indicators/ (computed) · yearly/ monthly/ (curated history) · alerts.json, feed.xml
 docs/                 00 guide, 01-08 research notes, 09 methodology (generated), device-checklist.md, data-schema.md, img/ (README screenshots)
 tests/                unit tests, data validation, contrast gate, browser smoke, feature, axe and visual tests (baselines in tests/visual), screenshot tool
 sw.js                 offline service worker (network first)
-CONTRIBUTING.md, robots.txt, sitemap.xml, .github/ (issue templates, CODEOWNERS, Dependabot)
+.github/CONTRIBUTING.md, robots.txt, sitemap.xml, .github/ (issue templates, CODEOWNERS, Dependabot)
 img/, favicon.svg     icons, manifest and social image
 .github/workflows/    scheduled data runs, alerts, watchdog, CI, single-file release (+ actions/commit-data)
 dist/                 generated single-file build (git-ignored)

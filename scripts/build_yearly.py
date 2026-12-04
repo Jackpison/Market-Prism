@@ -1,11 +1,11 @@
-"""Builds data/yearly/overview.json from scripts/_years.py (headline, regime, tags), the hand-written narratives in scripts/_year_summaries_*.py,
+"""Builds data/yearly/overview.json from scripts/defs/years.py (headline, regime, tags), the hand-written narratives in scripts/defs/year_summaries_*.py,
 and per-year numbers computed from data/market/*.csv (so the figures in the UI are never typed by hand).
 Run: python3 scripts/build_yearly.py"""
 import csv, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..")
-sys.path.insert(0, HERE)
-from _years import Y
-import _year_summaries_1926_1950 as s1, _year_summaries_1951_1975 as s2, _year_summaries_1976_2000 as s3, _year_summaries_2001_2025 as s4
+sys.path.insert(0, os.path.join(HERE, "defs"))
+from years import Y
+import year_summaries_1926_1950 as s1, year_summaries_1951_1975 as s2, year_summaries_1976_2000 as s3, year_summaries_2001_2025 as s4
 SUMMARIES = {**s1.S, **s2.S, **s3.S, **s4.S}
 MIN_LEN, MAX_LEN = 500, 1000
 

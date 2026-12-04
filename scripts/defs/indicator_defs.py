@@ -1,4 +1,4 @@
-"""Source of truth for config/indicators.json. Run: python3 scripts/_indicator_defs.py"""
+"""Source of truth for config/indicators.json. Run: python3 scripts/defs/indicator_defs.py"""
 import json, os
 CATS = [
  {"id":"curve","name":"Yield curve","weight":0.20},
@@ -147,5 +147,5 @@ I(id="gex",name="Dealer gamma exposure, GEX (experimental)",cat="vol",calc="sque
   sources=["FRED SOFR (NY Fed) and DFF (effective fed funds)"],track="Daily; SOFR starts April 2018."),]
 cfg={"version":1,"note":"Thresholds are heuristics for monitoring, not forecasts. Edit and rerun scripts/build_indicators.py.","regimes":[{"max":25,"label":"Calm"},{"max":45,"label":"Watch"},{"max":65,"label":"Elevated"},{"max":101,"label":"Critical"}],"categories":CATS,"indicators":IND,
  "stale_days":{"daily":10,"weekly":16,"monthly":70,"quarterly":130}}
-out=os.path.join(os.path.dirname(__file__),"..","config","indicators.json")
+out=os.path.join(os.path.dirname(__file__),"..","..","config","indicators.json")
 json.dump(cfg,open(out,"w"),indent=1,ensure_ascii=False); print(len(IND),"indicators written")

@@ -1,4 +1,4 @@
-"""Source of truth for config/trends.json and config/network.json. Run: python3 scripts/_trend_defs.py"""
+"""Source of truth for config/trends.json and config/network.json. Run: python3 scripts/defs/trend_defs.py"""
 import json, os
 def T(**k): return k
 TRENDS = [
@@ -107,6 +107,6 @@ GRAPHS = [
          E("core","deposit","competes for balances"),E("core","cards","bypasses rails"),E("issuer","depeg","redemption risk")]),
 ]
 here = os.path.dirname(__file__)
-json.dump(cfg, open(os.path.join(here, "..", "config", "trends.json"), "w"), indent=1, ensure_ascii=False)
-json.dump({"note": "Editorial hypothesis maps, not computed causality. Live quotes are overlaid from data/macro_data.json.", "graphs": GRAPHS}, open(os.path.join(here, "..", "config", "network.json"), "w"), indent=1, ensure_ascii=False)
+json.dump(cfg, open(os.path.join(here, "..", "..", "config", "trends.json"), "w"), indent=1, ensure_ascii=False)
+json.dump({"note": "Editorial hypothesis maps, not computed causality. Live quotes are overlaid from data/macro_data.json.", "graphs": GRAPHS}, open(os.path.join(here, "..", "..", "config", "network.json"), "w"), indent=1, ensure_ascii=False)
 print(len(TRENDS), "trends,", len(BENCH), "benchmarks,", len(GRAPHS), "graphs")
