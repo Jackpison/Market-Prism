@@ -1,6 +1,16 @@
 {
- "generated": "2026-12-04T07:51Z",
+ "generated": "2026-12-04T11:08Z",
  "events": [
+  {
+   "ts": "2026-12-04T11:08Z",
+   "kind": "quadrant",
+   "severity": "info",
+   "trend": "grid_storage",
+   "from": "Smart Money Stealth",
+   "to": "Dormant / Seed",
+   "title": "Grid-scale energy storage: Smart Money Stealth -> Dormant / Seed",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants. Shown on the site and in the feed; it does not open a GitHub issue."
+  },
   {
    "ts": "2026-12-03T21:39Z",
    "kind": "quadrant",

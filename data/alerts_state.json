@@ -1,44 +1,23 @@
 {
  "regime": "Watch",
- "composite": 32.3,
+ "composite": 32.8,
  "red": [],
  "quads": {
   "ai_infra": "Smart Money Stealth",
-  "ai_power": "Retail Hype / Bubble",
+  "ai_power": "Dormant / Seed",
   "smr_nuclear": "Dormant / Seed",
   "uranium": "Dormant / Seed",
   "copper": "Dormant / Seed",
-  "gold": "Smart Money Stealth",
-  "grid_storage": "Smart Money Stealth",
-  "quantum": "Retail Hype / Bubble",
-  "humanoid": "Smart Money Stealth",
+  "gold": "Dormant / Seed",
+  "grid_storage": "Dormant / Seed",
+  "quantum": "Mainstream Trend",
+  "humanoid": "Dormant / Seed",
   "glp1": "Smart Money Stealth",
   "crypto_defi": "Retail Hype / Bubble",
   "stablecoins": "Dormant / Seed",
   "agentic_ai": "Retail Hype / Bubble"
  },
- "pending": {
-  "ai_power": [
-   "Dormant / Seed",
-   2
-  ],
-  "gold": [
-   "Dormant / Seed",
-   2
-  ],
-  "grid_storage": [
-   "Dormant / Seed",
-   2
-  ],
-  "quantum": [
-   "Mainstream Trend",
-   2
-  ],
-  "humanoid": [
-   "Dormant / Seed",
-   2
-  ]
- },
+ "pending": {},
  "last_alert": {
   "ai_infra": "2026-12-01T01:13Z",
   "humanoid": "2026-12-01T11:01Z",
@@ -46,7 +25,7 @@
   "agentic_ai": "2026-12-03T21:39Z",
   "glp1": "2026-12-01T11:01Z",
   "copper": "2026-11-24T03:56Z",
-  "grid_storage": "2026-11-26T01:40Z",
+  "grid_storage": "2026-12-04T11:08Z",
   "gold": "2026-12-03T21:39Z",
   "quantum": "2026-12-01T11:01Z",
   "ai_power": "2026-12-03T21:39Z"
