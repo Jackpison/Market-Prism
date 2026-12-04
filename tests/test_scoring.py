@@ -58,7 +58,9 @@ def test_every_configured_indicator_has_sane_thresholds():
         if "center" not in i and not i.get("two_sided"):
             worse_up = i["direction"] == "higher_worse"
             assert (i["crit"] > i["warn"]) == worse_up, "%s: crit must lie beyond warn in the 'worse' direction" % i["id"]
-    assert len(CFG["indicators"]) == 23, len(CFG["indicators"])
+    assert len(CFG["indicators"]) == 27, len(CFG["indicators"])
+    exp = sorted(i["id"] for i in CFG["indicators"] if i.get("weight", 1) == 0)
+    assert exp == ["ccc", "ccsa", "gex", "sofrgap", "vixterm"], exp   # new and unvalidated indicators must stay unscored (weight 0)
 if __name__ == "__main__":
     for n, f in list(globals().items()):
         if n.startswith("test_"): f(); print("ok", n)

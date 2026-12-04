@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const root = process.argv[2] || '.';
 const fav = readFileSync(`${root}/favicon.svg`, 'utf8').replace('width="64" height="64"', 'width="132" height="132"');
 const fonts = ['fraunces-latin-wght', 'inter-latin-wght'].map(f => `data:font/woff2;base64,${readFileSync(`${root}/vendor/fonts/${f}.woff2`).toString('base64')}`);
-const chips = ['23 leading indicators', 'Regime gauge', 'Trend radar', '100 years of history'];
+const chips = ['22 scored indicators', 'Regime gauge', 'Trend radar', '100 years of history'];
 const html = `<style>
 @font-face{font-family:F;src:url(${fonts[0]});font-weight:100 900}@font-face{font-family:I;src:url(${fonts[1]});font-weight:100 900}
 *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:radial-gradient(900px 500px at 85% -10%,#2a3270 0%,transparent 60%),linear-gradient(160deg,#0b0d18,#07080b);color:#f4f5f7;font-family:I,sans-serif;padding:70px 80px 100px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}

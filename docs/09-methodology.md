@@ -47,3 +47,7 @@ Every row shows its observation date and a clock badge when a series is older th
 | Consumer sentiment (U. Michigan) | growth | monthly | lower worse | 60.0 | 45.0 |
 | Building permits, yoy | growth | monthly | lower worse | -10.0 | -25.0 |
 | Bank lending standards (SLOOS) | credit | quarterly | higher worse | 10.0 | 30.0 |
+| CCC and lower high-yield spread (experimental) | credit | daily | higher worse | 15.0 | 22.0 |
+| Continuing jobless claims, yoy (experimental) | growth | weekly | higher worse | 10.0 | 25.0 |
+| VIX term structure, VIX / VIX3M (experimental) | vol | daily | higher worse | 1.0 | 1.15 |
+| SOFR minus fed funds rate (experimental) | liquidity | daily | higher worse | 0.15 | 0.4 |

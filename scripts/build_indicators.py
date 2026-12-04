@@ -69,6 +69,14 @@ def metric(ind):
         if not len(a) or not len(b): return Ser([])
         pts = [(d, v / b.at(d)) for d, v in zip(a.d, a.v) if b.at(d)]
         return chg(Ser(pts), ind["days"])
+    if c in ("ratio", "spread"):      # a/b or a-b of the latest b on or before each date of a
+        a_, b_ = first(I["a"]), first(I["b"])
+        if not len(a_) or not len(b_): return Ser([])
+        pts = []
+        for d, v in zip(a_.d, a_.v):
+            w = b_.at(d, max_age=7)
+            if w is not None and (c == "spread" or w): pts.append((d, v / w if c == "ratio" else v - w))
+        return Ser(pts)
     if c == "drawdown":
         s = first(I["main"]); w = ind.get("window", 252); out = []
         for i in range(len(s.d)):

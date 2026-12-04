@@ -20,7 +20,7 @@ const mk = async (opts = {}) => { const ctx = await browser.newContext(opts); aw
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#csvBtn')]);
     const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8'); const lines = csv.trim().split('\n');
     check(lines[0].startsWith('id,name,category,frequency,unit,value,as_of'), 'CSV header wrong: ' + lines[0]);
-    check(lines.length === 24, 'CSV should hold 23 indicators + header, got ' + lines.length); check(/^marketprism-indicators-\d{4}-\d{2}-\d{2}\.csv$/.test(dl.suggestedFilename()), 'CSV filename: ' + dl.suggestedFilename());
+    const nInd = await page.evaluate(async () => (await (await fetch('data/indicators/latest.json')).json()).indicators.length); check(lines.length === nInd + 1, `CSV should hold ${nInd} indicators + header, got ` + lines.length); check(/^marketprism-indicators-\d{4}-\d{2}-\d{2}\.csv$/.test(dl.suggestedFilename()), 'CSV filename: ' + dl.suggestedFilename());
   } catch (e) { failures.push('[radar permalink/csv] ' + e.message.split('\n')[0]); }
   errs.forEach(e => failures.push('[radar] ' + e)); await ctx.close();
 }
@@ -139,12 +139,15 @@ const mk = async (opts = {}) => { const ctx = await browser.newContext(opts); aw
     await page.click('[data-range="12"]'); await page.waitForTimeout(300); const y1 = await pts();
     check(y1.n < 300 && y1.n > 200, 'one year at day resolution should be about 260 points, got ' + y1.n);
     const txt = await page.innerText('#outlookSlot'); check(/of days since 1990 had a lower composite/.test(txt) && /Reconstructed from today/.test(txt) && /Calm\s+\d+%/.test(txt), 'outlook card should state its figures and its reconstruction caveat');
+    await page.waitForSelector('#insightSlot .ia'); const ia = await page.innerText('#insightSlot');
+    check(/What moved the composite/.test(ia) && /Past months that looked like today/.test(ia) && /not a forecast/.test(ia) && (await page.$$('#insightSlot .ia-t tbody tr')).length >= 6, 'insight card should show contributions, transitions and analogues with their caveats');
     const csv = await page.evaluate(async () => (await fetch('data/history/composite_daily.csv')).ok); check(csv, 'history csv should be served');
     const ctx2 = await page.context().browser().newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' }); await ctx2.addInitScript(() => { try { localStorage.setItem('mt-tour-done', '1'); } catch (e) {} });
     const p2 = await ctx2.newPage(); await p2.route('**/composite_daily.csv', r => r.fulfill({ status: 404, body: 'nope' })); const errs2 = []; p2.on('pageerror', e => errs2.push(String(e)));
     await p2.goto(`${BASE}#overview`, { waitUntil: 'networkidle' }); await p2.waitForSelector('#ovComposite'); await p2.waitForTimeout(800);
     check(await p2.$eval('#resRow', el => el.hidden), 'resolution control must stay hidden when the history file is missing');
     check((await p2.evaluate(() => Chart.getChart(document.getElementById('ovComposite')).data.labels.length)) > 20, 'the monthly chart must still draw when the history file is missing');
+    check(await p2.$('#insightSlot .ia') === null, 'no insight card without the history file');
     check(errs2.length === 0, 'no page errors when the history file is missing: ' + errs2.join('; ')); await ctx2.close();
   }
   { // radar + drawer history: resolution/range controls, native-frequency limits, graceful fallback

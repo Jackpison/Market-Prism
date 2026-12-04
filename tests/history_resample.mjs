@@ -1,5 +1,6 @@
 // Pure-node tests for js/history.js (parsing, resampling, "where today sits"). Run: node tests/history_resample.mjs
 import { parseHistory, resample, lastYears, weekKey, autoRes, outlook, parseSeries, nativeRes, allowedRes } from '../js/history.js';
+import { analogues, transitions, contributions } from '../js/insights.js';
 import fs from 'node:fs';
 const fail = []; const check = (ok, msg) => { if (!ok) fail.push(msg); };
 
@@ -45,6 +46,19 @@ const mk = (step, n) => Array.from({ length: n }, (_, i) => ({ d: new Date(Date.
 check(nativeRes(mk(1, 80)) === 'D' && nativeRes(mk(7, 80)) === 'W' && nativeRes(mk(31, 80)) === 'M', 'nativeRes from median spacing');
 check(allowedRes('D').join() === 'D,W,M' && allowedRes('W').join() === 'W,M' && allowedRes('M').join() === 'M', 'allowedRes never offers finer than native');
 const realInd = parseSeries(fs.readFileSync(new URL('../data/history/ind/' + L.indicators[0].id + '.csv', import.meta.url), 'utf8')); check(realInd && realInd.length > 100, 'committed indicator file parses');
+
+// insights: analogues, transitions, contributions
+const syn2 = []; for (let i = 0; i < 1500; i++) { const d = new Date(Date.UTC(2000, 0, 1 + i)).toISOString().slice(0, 10); const c = 20 + 20 * Math.sin(i / 120); syn2.push({ d, c, n: 10, src: 'recon', cats: { a: c, b: c / 2, cc: 50 - c, dd: c + 5 } }); }
+const AN = analogues(syn2); check(AN.length >= 3 && AN.every((x, i) => i === 0 || x.dist >= AN[i - 1].dist), 'analogues come closest first');
+check(AN.every((x, i) => AN.every((y, j) => i === j || Math.abs(Date.parse(x.d) - Date.parse(y.d)) >= 270 * 864e5)), 'analogues are at least 9 months apart');
+check(AN[0].dist < 6 && AN.every(x => x.shared === 4 && x.after.peak12 >= x.after.m3 - 1e-9 || x.after.peak12 >= x.c - 1e-9), 'analogue distances and follow-up are computed');
+check(analogues(syn2.slice(0, 100)).length === 0 && analogues(null).length === 0, 'too little history gives no analogues');
+const TR = transitions(syn2, regimes, 63); check(TR && TR.n > 100 && Math.abs(TR.share.reduce((a, s) => a + s.pct, 0) - 100) < 1e-9, 'transition shares add up to 100%');
+check(transitions(syn2.slice(0, 80), regimes, 63) === null, 'too few samples gives null transitions');
+const CO = contributions(syn2, [{ id: 'a', name: 'A', weight: 0.5 }, { id: 'b', name: 'B', weight: 0.5 }], 63);
+check(CO && Math.abs(CO.list.reduce((a, x) => a + x.points, 0) - (syn2[syn2.length - 1].cats.a * .5 + syn2[syn2.length - 1].cats.b * .5 - syn2[syn2.length - 64].cats.a * .5 - syn2[syn2.length - 64].cats.b * .5)) < 1e-9, 'contributions add up to the change of the weighted score');
+const rAN = analogues(real.rows), rTR = transitions(real.rows, L.regimes, 126), rCO = contributions(real.rows, L.categories.map(c => ({ id: c.id, name: c.name, weight: c.weight })), 63);
+check(rAN.length >= 3 && rTR && rCO && rCO.list.length === L.categories.length, 'insights work on the committed history');
 
 if (fail.length) { console.error('history tests FAILED:\n - ' + fail.join('\n - ')); process.exit(1); }
 console.log('history tests ok: parse, week and month resampling, ranges, outlook statistics, committed file agrees with latest.json');

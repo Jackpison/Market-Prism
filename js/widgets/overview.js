@@ -2,6 +2,7 @@ import { $, $$, esc, getJSON, num, signed, unitFmt, STATUS, scoreColor, cssVar, 
 import { explain } from '../regimeExplain.js';
 import { glossify } from '../glossary.js';
 import { loadHistory, resample, lastYears, autoRes, outlook } from '../history.js';
+import { analogues, transitions, contributions } from '../insights.js';
 import { icon } from '../icons.js';
 import { loadTrends, QUAD_CLASS } from '../trendsData.js';
 import { spark } from '../charts/spark.js';
@@ -137,9 +138,29 @@ function outlookCard(O, L) {
     <ul class="ol-legend">${O.share.map(s => `<li><i style="background:var(${regimeVar(s.label)})" aria-hidden="true"></i>${esc(s.label)} <b>${pc(s.pct)}%</b> of days</li>`).join('')}</ul>
     <p class="oh-note">Reconstructed from today's data with today's scoring, so past values can differ from what was published at the time. ${n0 ? `Early years rest on fewer indicators: ${n0.first.n} of ${scored} in ${yr(n0.first.d)}, ${n0.last.n} now.` : ''} <a href="#learn/methodology">Method and limits</a>. Raw files: <a href="data/history/composite_daily.csv">daily composite</a>.</p></section>`;
 }
+function insightCard(HS, L) {
+  const rows = HS.rows, A = analogues(rows), T3 = transitions(rows, L.regimes, 63), T6 = transitions(rows, L.regimes, 126), T12 = transitions(rows, L.regimes, 252);
+  const C = contributions(rows, L.categories.map(c => ({ id: c.id, name: c.name, weight: c.weight })), 63);
+  if (!A.length && !T6 && !C) return '';
+  const mon = d => { const t = new Date(d + 'T00:00:00Z'); return t.toLocaleString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+  const f0 = v => Math.round(v), sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+  const analog = A.length ? `<div class="ia-blk"><h3>Past months that looked like today</h3>
+    <div class="tw"><table class="ia-t"><thead><tr><th>Month</th><th class="n">Composite then</th><th class="n">+3 months</th><th class="n">+6 months</th><th class="n">+12 months</th><th class="n">Peak in next 12</th></tr></thead><tbody>${A.map(a => `<tr><th scope="row">${esc(mon(a.d))}</th><td class="n">${f0(a.c)}</td><td class="n">${f0(a.after.m3)}</td><td class="n">${f0(a.after.m6)}</td><td class="n">${f0(a.after.m12)}</td><td class="n">${f0(a.after.peak12)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="oh-note">Closest by category scores (${A[0].shared} categories compared), at least 9 months apart. Today's composite is ${f0(L.composite)}. Early years rest on fewer indicators. A handful of similar months is an illustration, not a forecast.</p></div>` : '';
+  const tr = (T, name) => T ? `<tr><th scope="row">${name}</th>${T.share.map(s => `<td class="n">${s.pct < 1 && s.pct > 0 ? '&lt;1' : s.pct.toFixed(0)}%</td>`).join('')}<td class="n muted">${T.n.toLocaleString()}</td></tr>` : '';
+  const trans = T6 ? `<div class="ia-blk"><h3>After ${esc(T6.regime)} days, where the regime was later</h3>
+    <div class="tw"><table class="ia-t"><thead><tr><th>Later</th>${T6.share.map(s => `<th class="n">${esc(s.label)}</th>`).join('')}<th class="n">Days sampled</th></tr></thead><tbody>${tr(T3, '3 months')}${tr(T6, '6 months')}${tr(T12, '12 months')}</tbody></table></div>
+    <p class="oh-note">Share of earlier ${esc(T6.regime)} weekdays since ${HS.rows[0].d.slice(0, 4)} that were in each regime afterwards. Neighbouring days overlap, so there are far fewer independent episodes than days.</p></div>` : '';
+  const maxAbs = C ? Math.max(1, ...C.list.map(x => Math.abs(x.points))) : 1;
+  const contrib = C ? `<div class="ia-blk"><h3>What moved the composite, last 3 months</h3>
+    <p class="muted small">Composite ${f0(C.composite.from)} to ${f0(C.composite.to)} (${sg(C.composite.to - C.composite.from)} points) since ${esc(C.from)}.</p>
+    <ul class="ia-bars">${C.list.map(x => `<li><span class="ia-n">${esc(x.name)}</span><span class="ia-b" aria-hidden="true"><i class="${x.points >= 0 ? 'up' : 'dn'}" style="width:${Math.abs(x.points) / maxAbs * 100}%"></i></span><b class="n">${sg(x.points)} pts</b></li>`).join('')}</ul></div>` : '';
+  return `<section class="card ia"><div class="card-h"><h2>History in context</h2><span class="muted small">computed from the daily history</span></div><div class="ia-grid">${contrib}${trans}</div>${analog}</section>`;
+}
 function showHistory(root, HS, L) {
   const O = outlook(HS.rows, L.regimes), slot = $('#outlookSlot', root);
   if (slot && O) { slot.innerHTML = outlookCard(O, L); glossify(slot); }
+  const isl = $('#insightSlot', root); if (isl) { isl.innerHTML = insightCard(HS, L); glossify(isl); }
   const row = $('#resRow', root); if (row) { row.hidden = false; syncRes(root); }
   const note = $('#ovNote', root); if (note) { const live = O && O.live; note.hidden = false; note.textContent = `Daily values from ${HS.rows[0].d.slice(0, 4)} are reconstructed from today's data${live ? `; rows from ${live} on are logged as they happen` : ''}. Early years use fewer indicators.`; }
 }
@@ -173,7 +194,7 @@ async function load() {
     getJSON('data/indicators/yield_curve.json').catch(() => null), getJSON('data/alerts.json').catch(() => null)]);
   if (!L) { root.innerHTML = '<div class="card"><div class="notice">No indicator data yet. Open the repo Actions tab, run <b>Data · macro indicators</b>, and refresh.</div></div>'; return; }
   D = { L, M, H, BT, Y, A };
-  root.innerHTML = `<div class="bento">${hero(L, BT, H)}${tiles(L)}${regimeCard(L)}<section class="c12" id="outlookSlot"></section><section class="c12" id="watchSlot"></section>${areasCard(L)}${yieldCard(Y)}${attention(L)}${trendsCard(M)}${feedCard(A, M)}</div>`;
+  root.innerHTML = `<div class="bento">${hero(L, BT, H)}${tiles(L)}${regimeCard(L)}<section class="c12" id="outlookSlot"></section><section class="c12" id="insightSlot"></section><section class="c12" id="watchSlot"></section>${areasCard(L)}${yieldCard(Y)}${attention(L)}${trendsCard(M)}${feedCard(A, M)}</div>`;
   glossify(root.querySelector('.oh-text')); glossify(root.querySelector('.rx'));
   renderWatch(); countUp(root); tickNumbers(root);
   loadHistory().then(HS => { if (!HS) return; D.HS = HS; showHistory(root, HS, L); if (window.Chart) buildCharts(D); });

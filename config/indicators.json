@@ -695,6 +695,125 @@
     "FRED DRTSCILM (Federal Reserve Senior Loan Officer Survey)"
    ],
    "track": "Quarterly."
+  },
+  {
+   "id": "ccc",
+   "name": "CCC and lower high-yield spread (experimental)",
+   "cat": "credit",
+   "calc": "level",
+   "inputs": {
+    "main": [
+     "macro/BAMLH0A3HYC.csv"
+    ]
+   },
+   "unit": "%",
+   "freq": "daily",
+   "direction": "higher_worse",
+   "warn": 15.0,
+   "crit": 22.0,
+   "weight": 0.0,
+   "logic": "Not scored (weight 0) until validated. The OAS of the weakest rated high-yield bonds. Yellow above 15%, red above 22% (heuristic).",
+   "why": "The riskiest borrowers feel funding stress first, so this can widen before the broad high-yield index does.",
+   "history": {
+    "2008": "Far above 30% at the peak.",
+    "2020": "Roughly 19-20% in March 2020.",
+    "2022": "Reached the mid-teens."
+   },
+   "sources": [
+    "FRED BAMLH0A3HYC (ICE data; FRED serves only about 3 years of history)"
+   ],
+   "track": "Daily."
+  },
+  {
+   "id": "ccsa",
+   "name": "Continuing jobless claims, yoy (experimental)",
+   "cat": "growth",
+   "calc": "pct_chg",
+   "days": 365,
+   "inputs": {
+    "main": [
+     "macro/CCSA.csv"
+    ]
+   },
+   "unit": "%",
+   "freq": "weekly",
+   "direction": "higher_worse",
+   "warn": 10.0,
+   "crit": 25.0,
+   "weight": 0.0,
+   "logic": "Not scored (weight 0) until validated. Yellow when continuing claims are 10% above a year ago, red at 25%.",
+   "why": "Continuing claims show how hard it is to find a new job once laid off, which turns later than initial claims but is less noisy.",
+   "history": {
+    "2008": "Rose far above +50% yoy.",
+    "2020": "Exploded in spring 2020.",
+    "2022": "Mostly negative or flat yoy."
+   },
+   "sources": [
+    "FRED CCSA (US Dept of Labor)"
+   ],
+   "track": "Weekly, Thursdays (one week behind initial claims)."
+  },
+  {
+   "id": "vixterm",
+   "name": "VIX term structure, VIX / VIX3M (experimental)",
+   "cat": "vol",
+   "calc": "ratio",
+   "inputs": {
+    "a": [
+     "macro/vix.csv"
+    ],
+    "b": [
+     "macro/vix3m.csv"
+    ]
+   },
+   "unit": "x",
+   "freq": "daily",
+   "direction": "higher_worse",
+   "warn": 1.0,
+   "crit": 1.15,
+   "weight": 0.0,
+   "logic": "Not scored (weight 0) until validated. Normally below 1 (near-term fear is lower than three-month fear). Above 1 means the curve is inverted: traders pay more for protection now than later. Yellow above 1.00, red above 1.15.",
+   "why": "An inverted volatility curve marks acute, immediate stress, often at or near sell-off lows, so it is a fear gauge rather than a lead.",
+   "history": {
+    "2008": "Inverted repeatedly in autumn 2008.",
+    "2020": "Sharply inverted in March 2020.",
+    "2022": "Briefly inverted several times."
+   },
+   "sources": [
+    "Yahoo ^VIX and ^VIX3M"
+   ],
+   "track": "Daily."
+  },
+  {
+   "id": "sofrgap",
+   "name": "SOFR minus fed funds rate (experimental)",
+   "cat": "liquidity",
+   "calc": "spread",
+   "inputs": {
+    "a": [
+     "macro/SOFR.csv"
+    ],
+    "b": [
+     "macro/DFF.csv"
+    ]
+   },
+   "unit": "pp",
+   "freq": "daily",
+   "direction": "higher_worse",
+   "warn": 0.15,
+   "crit": 0.4,
+   "weight": 0.0,
+   "logic": "Not scored (weight 0) until validated. The overnight secured rate against the policy rate. Yellow above 0.15pp, red above 0.40pp (heuristic).",
+   "why": "When repo funding costs more than the policy rate, cash is scarce in the plumbing of the system. Spikes preceded the September 2019 repo squeeze.",
+   "history": {
+    "2008": "n/a (SOFR starts in 2018)",
+    "2020": "Spiked in March 2020 before the Fed backstops.",
+    "2022": "Mostly small positive gaps."
+   },
+   "sources": [
+    "FRED SOFR (NY Fed) and DFF (effective fed funds)"
+   ],
+   "track": "Daily; SOFR starts April 2018."
   }
  ],
  "stale_days": {
