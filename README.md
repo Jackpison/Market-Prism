@@ -79,6 +79,7 @@ All free, all fetched by GitHub Actions on a schedule.
 |---|---|
 | FRED (St. Louis Fed) | Treasury yields, spreads, liquidity, financial conditions, claims, sentiment, permits, bank lending standards |
 | Yahoo Finance | Equity, volatility, commodity and FX series, ticker, options skew, 13F holder changes |
+| Coinbase public spot API | Live Bitcoin and Ether prices in the ticker, fetched by the browser every minute (no key, nothing sent but the request; if it fails the last data-run price stays). All other ticker prices are the last daily close |
 | DefiLlama | DeFi TVL, stablecoin supply, DEX volume |
 | Hacker News, GitHub, arXiv, Wikipedia, GDELT, SEC EDGAR (filing mentions, Form D) | Narrative velocity per trend |
 | Y Combinator directory | Early-stage VC clusters |

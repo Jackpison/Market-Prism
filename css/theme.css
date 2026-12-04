@@ -772,3 +772,5 @@ abbr.term:hover{text-decoration-color:var(--acc)}abbr.term:focus-visible{outline
 .al-more summary{cursor:pointer;color:var(--ink2);font-size:13px;padding:8px 0}
 .al-more summary:hover{color:var(--ink)}
 .al-row:last-child{border-bottom:0}
+
+.tk.is-live b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok,#3ddc97);margin-left:6px;vertical-align:middle}

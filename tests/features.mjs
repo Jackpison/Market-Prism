@@ -169,6 +169,17 @@ const mk = async (opts = {}) => { const ctx = await browser.newContext(opts); aw
     check(/Regime history/.test(await page.innerText('#insightSlot')) && (await page.$$('#insightSlot .ia-t')).length >= 3, 'regime history table should be present');
     await page.goto('about:blank');
   }
+  { // ticker: crypto is refreshed live, everything else keeps the data-run price, failures change nothing
+    const mk = async (body, status) => { const c = await page.context().browser().newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' }); await c.addInitScript(() => { try { localStorage.setItem('mt-tour-done', '1'); } catch (e) {} });
+      const q = await c.newPage(); await q.route('https://api.coinbase.com/**', r => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body })); return [c, q]; };
+    let [c1, q1] = await mk(JSON.stringify({ data: { base: 'BTC', currency: 'USD', amount: '51313.00' } }), 200);
+    await q1.goto(`${BASE}#overview`, { waitUntil: 'networkidle' }); await q1.waitForSelector('.tk[data-sym="BTC-USD"].is-live', { timeout: 8000 });
+    check((await q1.innerText('.tk[data-sym="BTC-USD"] .tk-p')) === '51,313', 'ticker should show the live Bitcoin price, got ' + await q1.innerText('.tk[data-sym="BTC-USD"] .tk-p'));
+    check(!(await q1.$('.tk[data-sym="GC=F"].is-live')), 'non-crypto prices must not be marked live'); await c1.close();
+    let [c2, q2] = await mk('nope', 500);
+    await q2.goto(`${BASE}#overview`, { waitUntil: 'networkidle' }); await q2.waitForSelector('.tk[data-sym="BTC-USD"]'); await q2.waitForTimeout(600);
+    check(!(await q2.$('.tk.is-live')) && /\d/.test(await q2.innerText('.tk[data-sym="BTC-USD"] .tk-p')), 'a failing live source must leave the data-run price in place'); await c2.close();
+  }
   { // radar + drawer history: resolution/range controls, native-frequency limits, graceful fallback
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(`${BASE}#radar`, { waitUntil: 'networkidle' }); await page.waitForSelector('#compBox .hc-ctl');
