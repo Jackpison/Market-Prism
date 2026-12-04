@@ -1,6 +1,7 @@
 // Pure-node tests for js/history.js (parsing, resampling, "where today sits"). Run: node tests/history_resample.mjs
 import { parseHistory, resample, lastYears, weekKey, autoRes, outlook, parseSeries, nativeRes, allowedRes } from '../js/history.js';
-import { analogues, transitions, contributions } from '../js/insights.js';
+import { analogues, transitions, contributions, spells } from '../js/insights.js';
+import { recent, trendOf, flips, filterWatched, byDay } from '../js/alertsView.js';
 import fs from 'node:fs';
 const fail = []; const check = (ok, msg) => { if (!ok) fail.push(msg); };
 
@@ -59,6 +60,24 @@ const CO = contributions(syn2, [{ id: 'a', name: 'A', weight: 0.5 }, { id: 'b', 
 check(CO && Math.abs(CO.list.reduce((a, x) => a + x.points, 0) - (syn2[syn2.length - 1].cats.a * .5 + syn2[syn2.length - 1].cats.b * .5 - syn2[syn2.length - 64].cats.a * .5 - syn2[syn2.length - 64].cats.b * .5)) < 1e-9, 'contributions add up to the change of the weighted score');
 const rAN = analogues(real.rows), rTR = transitions(real.rows, L.regimes, 126), rCO = contributions(real.rows, L.categories.map(c => ({ id: c.id, name: c.name, weight: c.weight })), 63);
 check(rAN.length >= 3 && rTR && rCO && rCO.list.length === L.categories.length, 'insights work on the committed history');
+
+// regime spells: a 3-day dip below a boundary must not split a long spell
+const sp = []; for (let i = 0; i < 60; i++) sp.push({ d: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), c: i < 20 ? 10 : i < 23 ? 30 : i < 50 ? 10 : 50, cats: {} });
+const SP = spells(sp, regimes); check(SP.length === 2 && SP[0].regime === 'Elevated' && SP[0].ongoing && SP[1].regime === 'Calm' && SP[1].days === 50 && SP[1].peak === 30, 'spells fold short dips and report the ongoing one first: ' + JSON.stringify(SP));
+check(spells(real.rows, L.regimes).length >= 3, 'real history has several regime spells');
+
+// alerts view helpers
+const NOWMS = Date.parse('2026-12-04T12:00:00Z'), ev = [
+  { ts: '2026-12-03T21:39', kind: 'quadrant', severity: 'info', title: 'Gold: Dormant / Seed -> Smart Money Stealth', detail: '' },
+  { ts: '2026-11-27T01:35', kind: 'quadrant', severity: 'info', trend: 'gold', from: 'Smart Money Stealth', to: 'Dormant / Seed', title: 'Gold: x -> y', detail: '' },
+  { ts: '2026-11-01T01:35', kind: 'quadrant', severity: 'info', trend: 'gold', from: 'a', to: 'b', title: 'Gold: a -> b', detail: '' },
+  { ts: '2026-12-02T10:00', kind: 'regime', severity: 'warning', title: 'Risk regime rose: Watch -> Elevated', detail: '' }];
+const TRS = [{ id: 'gold', name: 'Gold' }];
+check(recent(ev, NOWMS, 14).length === 3 && recent(ev, NOWMS, 14)[0].ts.startsWith('2026-12-03'), 'recent keeps the window and sorts newest first');
+check(trendOf(ev[0], TRS).id === 'gold' && trendOf(ev[0], TRS).to === 'Smart Money Stealth' && trendOf(ev[1], TRS).from === 'Smart Money Stealth' && trendOf(ev[3], TRS) === null, 'trendOf reads fields, falls back to the title, ignores non-trend events');
+check(flips(ev, NOWMS, 30, TRS).gold === 2, 'flips counts trend moves inside the window only');
+check(filterWatched(ev, ['gold'], TRS, true).length === 4 && filterWatched(ev, ['other'], TRS, true).length === 1 && filterWatched(ev, [], TRS, false).length === 4, 'watched filter keeps non-trend events');
+check(byDay(recent(ev, NOWMS, 14)).map(g => g[0]).join() === '2026-12-03,2026-12-02,2026-11-27', 'byDay groups newest first');
 
 if (fail.length) { console.error('history tests FAILED:\n - ' + fail.join('\n - ')); process.exit(1); }
 console.log('history tests ok: parse, week and month resampling, ranges, outlook statistics, committed file agrees with latest.json');

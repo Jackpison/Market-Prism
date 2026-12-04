@@ -1,4 +1,4 @@
-import { $, $$, esc, num, signed, loadScript, cssVar, onTab } from '../util.js';
+import { $, $$, esc, num, signed, loadScript, cssVar, onTab, routeParts } from '../util.js';
 import { loadTrends, loadHistory, SECTORS, HORIZONS, SECTOR_COLOR, QUAD_CLASS, NO_DATA, statusTable } from '../trendsData.js';
 import { spark } from '../charts/spark.js';
 import { icon } from '../icons.js';
@@ -34,6 +34,7 @@ async function load() {
     <div class="chartwrap tall"><canvas id="bench"></canvas></div><div id="bRead" class="notice"></div></section>
    <details class="card c12 covcard"><summary><b>Data coverage</b> (what is live, partial or failed)</summary>${statusTable(D)}<p class="muted small">Social-media feeds such as X/FinTwit are not freely available, so the "FinTwit / VC" stage is inferred from SEC filing mentions and tape attention. Reddit often blocks cloud servers.</p></details></div>`;
   mountDrawer();
+  { const a = routeParts().arg; if (a && D.trends.some(t => t.id === a)) select(a); }
   $('#fH').onchange = e => { F.horizon = e.target.value; refresh(); }; $('#fS').onchange = e => { F.sector = e.target.value; refresh(); };
   $('#fR').onclick = () => { F = { horizon: 'all', sector: 'all', quad: 'all' }; $('#fH').value = 'all'; $('#fS').value = 'all'; syncQ(); refresh(); };
   $$('.qtile', root).forEach(b => b.onclick = () => { F.quad = F.quad === b.dataset.q ? 'all' : b.dataset.q; syncQ(); refresh(); $('#trendGrid').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });

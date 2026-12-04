@@ -150,6 +150,25 @@ const mk = async (opts = {}) => { const ctx = await browser.newContext(opts); aw
     check(await p2.$('#insightSlot .ia') === null, 'no insight card without the history file');
     check(errs2.length === 0, 'no page errors when the history file is missing: ' + errs2.join('; ')); await ctx2.close();
   }
+  { // alerts on the site: grouped trend moves, follow + filter, deep link to the trend, regime history
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${BASE}#overview`, { waitUntil: 'networkidle' }); await page.waitForSelector('#alertSlot .al'); await page.waitForSelector('#insightSlot .ia');
+    const rowsAll = await page.$$eval('#alertSlot .al-row', e => e.length); const trendRows = await page.$$eval('#alertSlot [data-twatch]', e => e.length);
+    check(rowsAll > 0 && rowsAll <= 8 + 5 + 40, 'alerts card should list rows, got ' + rowsAll);
+    const ids = await page.$$eval('#alertSlot [data-twatch]', e => e.map(x => x.dataset.twatch)); check(new Set(ids).size === ids.length, 'one row per trend, no repeats');
+    if (ids.length) {
+      const first = ids[0]; await page.click(`#alertSlot [data-twatch="${first}"]`); await page.waitForSelector(`#alertSlot [data-twatch="${first}"][aria-pressed="true"]`);
+      await page.click('#alertSlot [data-aw="1"]'); await page.waitForTimeout(150);
+      check((await page.$$eval('#alertSlot [data-twatch]', e => e.length)) === 1, 'My trends should show only the followed trend');
+      await page.click('#alertSlot [data-aw="0"]'); await page.click(`#alertSlot [data-twatch="${first}"]`); await page.waitForTimeout(150);
+      check((await page.$$eval('#alertSlot [data-twatch]', e => e.length)) === trendRows, 'unfollowing and showing All restores the list');
+      await page.goto(`${BASE}#narratives/${first}`, { waitUntil: 'networkidle' }); await page.waitForSelector('#ndetail:not([hidden])');
+      check(await page.$eval('#ndetail', e => e.textContent.length > 50), 'the trend deep link should open that trend');
+    }
+    await page.goto(`${BASE}#overview`, { waitUntil: 'networkidle' }); await page.waitForSelector('#insightSlot .ia');
+    check(/Regime history/.test(await page.innerText('#insightSlot')) && (await page.$$('#insightSlot .ia-t')).length >= 3, 'regime history table should be present');
+    await page.goto('about:blank');
+  }
   { // radar + drawer history: resolution/range controls, native-frequency limits, graceful fallback
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(`${BASE}#radar`, { waitUntil: 'networkidle' }); await page.waitForSelector('#compBox .hc-ctl');

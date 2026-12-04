@@ -22,7 +22,7 @@ def test_indicator_red_transitions():
 def test_quadrant_only_watched_moves():
     m1, m2, m3 = MACRO("Dormant / Seed"), MACRO("Smart Money Stealth"), MACRO("Mainstream Trend")
     p = A.snapshot(None, m1)
-    assert A.diff(p, A.snapshot(None, m2), None, m2, NOW)[0]["severity"] == "warning"
+    e = A.diff(p, A.snapshot(None, m2), None, m2, NOW)[0]; assert e["severity"] == "info" and e["trend"] == "t1" and e["to"] == "Smart Money Stealth", e   # visible on the site, never an issue
     assert A.diff(A.snapshot(None, m1), A.snapshot(None, m3), None, m3, NOW) == []        # neither side is a watched quadrant
 def test_quadrant_flipflop_is_debounced():
     t0 = NOW; d, st = "Dormant / Seed", "Smart Money Stealth"
@@ -33,7 +33,7 @@ def test_quadrant_flipflop_is_debounced():
     ev, s2 = run(d, t0 + dt.timedelta(hours=12), s1); assert ev == []                                  # flipped back: never alerted
     _, s2 = run(st, t0 + dt.timedelta(hours=18), s2)
     _, s2 = run(st, t0 + dt.timedelta(hours=24), s2); assert s2["quads"]["t1"] == d                    # seen twice: still pending
-    ev, s3 = run(st, t0 + dt.timedelta(hours=30), s2); assert len(ev) == 1 and ev[0]["severity"] == "warning", ev   # confirmed three times
+    ev, s3 = run(st, t0 + dt.timedelta(hours=30), s2); assert len(ev) == 1 and ev[0]["kind"] == "quadrant", ev   # confirmed three times
     _, s4 = run(d, t0 + dt.timedelta(hours=36), s3); _, s4 = run(d, t0 + dt.timedelta(hours=42), s4)
     ev, s5 = run(d, t0 + dt.timedelta(hours=48), s4); assert ev == [], ev                              # confirmed, but inside the 7-day cooldown
     assert s5["quads"]["t1"] == d

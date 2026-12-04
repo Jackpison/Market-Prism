@@ -2,12 +2,13 @@ import { $, $$, esc, getJSON, num, signed, unitFmt, STATUS, scoreColor, cssVar, 
 import { explain } from '../regimeExplain.js';
 import { glossify } from '../glossary.js';
 import { loadHistory, resample, lastYears, autoRes, outlook } from '../history.js';
-import { analogues, transitions, contributions } from '../insights.js';
+import { analogues, transitions, contributions, spells } from '../insights.js';
+import { recent, trendOf, flips, filterWatched, byDay } from '../alertsView.js';
 import { icon } from '../icons.js';
 import { loadTrends, QUAD_CLASS } from '../trendsData.js';
 import { spark } from '../charts/spark.js';
 import { gauge, gaugeLegend, SEG, REGIME_TEXT, regimeVar } from '../charts/gauge.js';
-import { getWatch, toggleWatch } from '../watch.js';
+import { getWatch, toggleWatch, getTrendWatch, toggleTrendWatch } from '../watch.js';
 import { toast } from '../fx.js';
 import { tickNumbers, emptyState } from '../ui2.js';
 
@@ -75,6 +76,38 @@ function watchCard(L) {
       <div class="t-val">${i.status === 'nodata' ? '–' : unitFmt(i.value, i.unit)}</div><div class="t-foot"><span class="t-d">${signed(i.chg_1m, 2)} <small>1M</small></span>${spark((i.hist || []).slice(-36), STATUS[i.status], 110, 30)}</div></a></div>`;
   }).join('')}</div>`;
 }
+/* ---------------- alerts, on the site itself ---------------- */
+let onlyWatched = false; try { onlyWatched = localStorage.getItem('mt-alerts-watched') === '1'; } catch (e) { /* storage blocked */ }
+const KIND_ICON = { regime: 'gauge', indicator: 'triangle-alert', quadrant: 'trending-up' };
+function alertsCard(A, M, HS, L) {
+  if (!A) return '';
+  const trends = (M && M.trends) || [], now = Date.parse(A.generated || '') || Date.now(), watched = getTrendWatch();
+  const all = recent(A.events, now, 14), moves = flips(A.events, now, 30, trends), names = Object.fromEntries(trends.map(t => [t.id, t.name]));
+  const system = all.filter(e => !trendOf(e, trends));
+  // one row per trend: its latest state, when it last moved, how often it moved
+  const by = new Map();
+  for (const e of all) { const k = trendOf(e, trends); if (!k) continue; if (!by.has(k.id)) by.set(k.id, { id: k.id, to: k.to, last: e.ts, n: 0 }); by.get(k.id).n++; }
+  let rows = [...by.values()]; if (onlyWatched) rows = rows.filter(r => watched.includes(r.id));
+  const shown = rows.slice(0, 5), more = rows.slice(5);
+  let head = '';
+  if (HS && HS.rows.length > 6) { const a = HS.rows[HS.rows.length - 6], b = HS.rows[HS.rows.length - 1], d = b.c - a.c; head = `<p class="muted small">Composite ${Math.round(a.c)} to ${Math.round(b.c)} over the last week (${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)}), regime <b>${esc(L.regime)}</b>.</p>`; }
+  const sys = e => `<li class="al-row ${esc(e.severity)}"><span class="f-ic ${esc(e.severity)}">${icon(KIND_ICON[e.kind] || 'bell', 15)}</span><span class="al-b"><b>${esc(e.title)}</b><small>${esc(String(e.ts).slice(0, 10))} · ${esc(e.detail)}</small></span></li>`;
+  const tr = r => {
+    const w = watched.includes(r.id), m = moves[r.id] || r.n, noisy = m >= 3;
+    return `<li class="al-row"><span class="f-ic">${icon('trending-up', 15)}</span><span class="al-b"><b><a href="#narratives/${esc(encodeURIComponent(r.id))}">${esc(names[r.id] || r.id)}</a></b>
+      <small>Now ${esc(r.to || 'unknown')} · last moved ${esc(String(r.last).slice(0, 10))} · ${m} move${m === 1 ? '' : 's'} in 30 days${noisy ? ' <span class="al-flip">(sits near a quadrant boundary)</span>' : ''}</small></span>
+      <button type="button" class="star-btn al-w" data-twatch="${esc(r.id)}" aria-pressed="${w}" title="${w ? 'Stop following' : 'Follow'} ${esc(names[r.id] || r.id)}">${icon('star', 14)}<span>${w ? 'Following' : 'Follow'}</span></button></li>`;
+  };
+  const sysHtml = system.length ? `<h3 class="al-day">Regime and indicator alerts</h3><ul class="al-list">${system.slice(0, 8).map(sys).join('')}</ul>` : '';
+  const trHtml = rows.length ? `<h3 class="al-day">Trend moves, ${rows.length} trend${rows.length === 1 ? '' : 's'}</h3><ul class="al-list">${shown.map(tr).join('')}</ul>${more.length ? `<details class="al-more"><summary>Show ${more.length} more</summary><ul class="al-list">${more.map(tr).join('')}</ul></details>` : ''}`
+    : `<p class="muted small">${onlyWatched ? 'No moves for the trends you follow in the last 14 days. Follow trends from the list under "All".' : ''}</p>`;
+  const empty = !system.length && !rows.length && !onlyWatched ? '<p class="muted small">No alerts in the last 14 days.</p>' : '';
+  return `<section class="card al"><div class="card-h"><h2>Alerts, last 14 days</h2><div class="seg" id="alWatchSeg" role="group" aria-label="Which alerts to show">
+      <button type="button" data-aw="0" aria-pressed="${!onlyWatched}" class="${onlyWatched ? '' : 'on'}">All</button><button type="button" data-aw="1" aria-pressed="${onlyWatched}" class="${onlyWatched ? 'on' : ''}">My trends</button></div></div>
+    ${head}${sysHtml}${trHtml}${empty}
+    <p class="oh-note">Regime changes and scored-indicator breaches also open a GitHub issue. Trend moves stay here and in the <a href="data/feed.xml">feed</a>. Follow a trend to filter on it; that choice is stored in this browser only.</p></section>`;
+}
+function renderAlerts() { const el = $('#alertSlot'); if (el && D) { el.innerHTML = alertsCard(D.A, D.M, D.HS, D.L); glossify(el); } }
 function renderWatch() { const el = $('#watchSlot'); if (el && D) el.innerHTML = watchCard(D.L); }
 function attention(L) {
   const rows = [...L.indicators].filter(i => i.status !== 'nodata' && i.score != null).sort((a, b) => b.score - a.score).slice(0, 8);
@@ -141,7 +174,8 @@ function outlookCard(O, L) {
 function insightCard(HS, L) {
   const rows = HS.rows, A = analogues(rows), T3 = transitions(rows, L.regimes, 63), T6 = transitions(rows, L.regimes, 126), T12 = transitions(rows, L.regimes, 252);
   const C = contributions(rows, L.categories.map(c => ({ id: c.id, name: c.name, weight: c.weight })), 63);
-  if (!A.length && !T6 && !C) return '';
+  const SP = spells(rows, L.regimes).slice(0, 8);
+  if (!A.length && !T6 && !C && !SP.length) return '';
   const mon = d => { const t = new Date(d + 'T00:00:00Z'); return t.toLocaleString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }); };
   const f0 = v => Math.round(v), sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
   const analog = A.length ? `<div class="ia-blk"><h3>Past months that looked like today</h3>
@@ -155,7 +189,9 @@ function insightCard(HS, L) {
   const contrib = C ? `<div class="ia-blk"><h3>What moved the composite, last 3 months</h3>
     <p class="muted small">Composite ${f0(C.composite.from)} to ${f0(C.composite.to)} (${sg(C.composite.to - C.composite.from)} points) since ${esc(C.from)}.</p>
     <ul class="ia-bars">${C.list.map(x => `<li><span class="ia-n">${esc(x.name)}</span><span class="ia-b" aria-hidden="true"><i class="${x.points >= 0 ? 'up' : 'dn'}" style="width:${Math.abs(x.points) / maxAbs * 100}%"></i></span><b class="n">${sg(x.points)} pts</b></li>`).join('')}</ul></div>` : '';
-  return `<section class="card ia"><div class="card-h"><h2>History in context</h2><span class="muted small">computed from the daily history</span></div><div class="ia-grid">${contrib}${trans}</div>${analog}</section>`;
+  const hist = SP.length ? `<div class="ia-blk"><h3>Regime history</h3><div class="tw"><table class="ia-t"><thead><tr><th>Regime</th><th>From</th><th>To</th><th class="n">Weekdays</th><th class="n">Peak</th></tr></thead><tbody>${SP.map(s => `<tr><th scope="row"><span class="ia-dot" style="background:var(${regimeVar(s.regime)})" aria-hidden="true"></span>${esc(s.regime)}</th><td>${esc(s.from)}</td><td>${s.ongoing ? 'now' : esc(s.to)}</td><td class="n">${s.days}</td><td class="n">${Math.round(s.peak)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="oh-note">Runs of weekdays in one regime. Dips shorter than two weeks are folded into the surrounding regime so a score hovering on a boundary does not look like many changes.</p></div>` : '';
+  return `<section class="card ia"><div class="card-h"><h2>History in context</h2><span class="muted small">computed from the daily history</span></div><div class="ia-grid">${contrib}${trans}</div>${hist}${analog}</section>`;
 }
 function showHistory(root, HS, L) {
   const O = outlook(HS.rows, L.regimes), slot = $('#outlookSlot', root);
@@ -194,12 +230,16 @@ async function load() {
     getJSON('data/indicators/yield_curve.json').catch(() => null), getJSON('data/alerts.json').catch(() => null)]);
   if (!L) { root.innerHTML = '<div class="card"><div class="notice">No indicator data yet. Open the repo Actions tab, run <b>Data · macro indicators</b>, and refresh.</div></div>'; return; }
   D = { L, M, H, BT, Y, A };
-  root.innerHTML = `<div class="bento">${hero(L, BT, H)}${tiles(L)}${regimeCard(L)}<section class="c12" id="outlookSlot"></section><section class="c12" id="insightSlot"></section><section class="c12" id="watchSlot"></section>${areasCard(L)}${yieldCard(Y)}${attention(L)}${trendsCard(M)}${feedCard(A, M)}</div>`;
+  root.innerHTML = `<div class="bento">${hero(L, BT, H)}${tiles(L)}${regimeCard(L)}<section class="c12" id="alertSlot"></section><section class="c12" id="outlookSlot"></section><section class="c12" id="insightSlot"></section><section class="c12" id="watchSlot"></section>${areasCard(L)}${yieldCard(Y)}${attention(L)}${trendsCard(M)}${feedCard(A, M)}</div>`;
   glossify(root.querySelector('.oh-text')); glossify(root.querySelector('.rx'));
-  renderWatch(); countUp(root); tickNumbers(root);
-  loadHistory().then(HS => { if (!HS) return; D.HS = HS; showHistory(root, HS, L); if (window.Chart) buildCharts(D); });
+  renderWatch(); renderAlerts(); countUp(root); tickNumbers(root);
+  loadHistory().then(HS => { if (!HS) return; D.HS = HS; showHistory(root, HS, L); renderAlerts(); if (window.Chart) buildCharts(D); });
   try { await loadScript('vendor/chart.umd.js'); buildCharts(D); } catch (e) { console.warn('[overview] charts unavailable', e); }
   root.addEventListener('click', e => {
+    const tw = e.target.closest('[data-twatch]');
+    if (tw) { const on = toggleTrendWatch(tw.dataset.twatch); toast(on ? 'Following this trend' : 'Stopped following', { action: 'Undo', onAction: () => toggleTrendWatch(tw.dataset.twatch) }); return; }
+    const aw = e.target.closest('[data-aw]');
+    if (aw) { onlyWatched = aw.dataset.aw === '1'; try { localStorage.setItem('mt-alerts-watched', onlyWatched ? '1' : '0'); } catch (x) { /* storage blocked */ } renderAlerts(); return; }
     const u = e.target.closest('[data-unwatch]');
     if (u) { const id = u.dataset.unwatch; toggleWatch(id); toast('Removed from watchlist', { action: 'Undo', onAction: () => toggleWatch(id) }); return; }
     const r = e.target.closest('[data-range]');
@@ -211,5 +251,6 @@ async function load() {
 export function initOverview() {
   onTab('overview', load);
   document.addEventListener('watchchange', renderWatch);
+  document.addEventListener('trendwatchchange', renderAlerts);
   document.addEventListener('themechange', () => { if (loaded && D && window.Chart) buildCharts(D); });
 }

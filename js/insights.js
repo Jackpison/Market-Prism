@@ -48,3 +48,19 @@ export function contributions(rows, cats, back = 63) {
   const list = cats.map(c => ({ id: c.id, name: c.name, from: a.cats[c.id], to: b.cats[c.id], points: (pb[c.id] || 0) - (pa[c.id] || 0) }));
   return { from: a.d, to: b.d, composite: { from: a.c, to: b.c }, list: list.sort((x, y) => Math.abs(y.points) - Math.abs(x.points)) };
 }
+
+/** Regime history from the daily file: runs of consecutive weekdays in one regime. Runs shorter than `minDays` are folded into the surrounding regime,
+ *  so a score hovering on a boundary does not show up as dozens of tiny spells. Returns newest first: [{ regime, from, to, days, peak, ongoing }]. */
+export function spells(rows, regimes, minDays = 10) {
+  if (!rows || rows.length < 2) return [];
+  const runs = []; for (const r of rows) { const g = regimeOf(regimes, r.c), l = runs[runs.length - 1]; if (l && l.regime === g) { l.to = r.d; l.n++; l.peak = Math.max(l.peak, r.c); } else runs.push({ regime: g, from: r.d, to: r.d, n: 1, peak: r.c }); }
+  const out = [];
+  for (let i = 0; i < runs.length; i++) {
+    const r = runs[i], last = i === runs.length - 1;
+    if (r.n < minDays && !last && out.length) { const p = out[out.length - 1]; p.to = r.to; p.n += r.n; p.peak = Math.max(p.peak, r.peak); continue; }
+    const p = out[out.length - 1];
+    if (p && p.regime === r.regime) { p.to = r.to; p.n += r.n; p.peak = Math.max(p.peak, r.peak); } else out.push({ ...r });
+  }
+  return out.map((s, i, a) => ({ regime: s.regime, from: s.from, to: s.to, days: Math.round((day(s.to) - day(s.from)) / DAYMS) + 1, peak: s.peak, ongoing: i === a.length - 1 })).reverse();
+}
+const DAYMS = 864e5;

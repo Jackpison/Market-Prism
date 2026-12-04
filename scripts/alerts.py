@@ -67,8 +67,8 @@ def diff(prev, cur, latest, macro, now, muted=()):
         for k, q in cur["quads"].items():
             p = prev["quads"].get(k)
             if p is None or p == q or k in muted or not ({p, q} & WATCHED_QUADS): continue
-            ev.append({"ts": ts, "kind": "quadrant", "severity": "warning" if q in WATCHED_QUADS else "info", "title": "%s: %s -> %s" % (tn.get(k, k), p or "n/a", q or "n/a"),
-                       "detail": "Narrative velocity vs capital score moved the trend between quadrants."})
+            ev.append({"ts": ts, "kind": "quadrant", "severity": "info", "trend": k, "from": p, "to": q, "title": "%s: %s -> %s" % (tn.get(k, k), p or "n/a", q or "n/a"),
+                       "detail": "Narrative velocity vs capital score moved the trend between quadrants. Shown on the site and in the feed; it does not open a GitHub issue."})
     return ev
 
 def atom(events, now):
