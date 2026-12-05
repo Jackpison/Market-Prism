@@ -8,8 +8,8 @@
   "smr_nuclear": "Dormant / Seed",
   "uranium": "Dormant / Seed",
   "copper": "Dormant / Seed",
-  "gold": "Dormant / Seed",
-  "grid_storage": "Dormant / Seed",
+  "gold": "Smart Money Stealth",
+  "grid_storage": "Smart Money Stealth",
   "quantum": "Mainstream Trend",
   "humanoid": "Dormant / Seed",
   "glp1": "Smart Money Stealth",
@@ -18,17 +18,13 @@
   "agentic_ai": "Retail Hype / Bubble"
  },
  "pending": {
-  "copper": [
-   "Smart Money Stealth",
-   2
+  "quantum": [
+   "Retail Hype / Bubble",
+   1
   ],
-  "gold": [
+  "humanoid": [
    "Smart Money Stealth",
-   2
-  ],
-  "grid_storage": [
-   "Smart Money Stealth",
-   2
+   1
   ]
  },
  "last_alert": {
