@@ -11,7 +11,7 @@
   "gold": "Smart Money Stealth",
   "grid_storage": "Smart Money Stealth",
   "quantum": "Mainstream Trend",
-  "humanoid": "Dormant / Seed",
+  "humanoid": "Smart Money Stealth",
   "glp1": "Smart Money Stealth",
   "crypto_defi": "Retail Hype / Bubble",
   "stablecoins": "Dormant / Seed",
@@ -19,12 +19,8 @@
  },
  "pending": {
   "quantum": [
-   "Retail Hype / Bubble",
-   2
-  ],
-  "humanoid": [
-   "Smart Money Stealth",
-   2
+   "Dormant / Seed",
+   1
   ]
  },
  "last_alert": {
