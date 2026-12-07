@@ -10,7 +10,7 @@
   "copper": "Dormant / Seed",
   "gold": "Smart Money Stealth",
   "grid_storage": "Smart Money Stealth",
-  "quantum": "Mainstream Trend",
+  "quantum": "Dormant / Seed",
   "humanoid": "Smart Money Stealth",
   "glp1": "Smart Money Stealth",
   "crypto_defi": "Retail Hype / Bubble",
@@ -18,11 +18,11 @@
   "agentic_ai": "Retail Hype / Bubble"
  },
  "pending": {
-  "quantum": [
+  "agentic_ai": [
    "Dormant / Seed",
    2
   ],
-  "agentic_ai": [
+  "crypto_defi": [
    "Dormant / Seed",
    1
   ]
