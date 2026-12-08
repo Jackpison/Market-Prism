@@ -15,12 +15,16 @@
   "glp1": "Smart Money Stealth",
   "crypto_defi": "Retail Hype / Bubble",
   "stablecoins": "Dormant / Seed",
-  "agentic_ai": "Retail Hype / Bubble"
+  "agentic_ai": "Mainstream Trend"
  },
  "pending": {
-  "agentic_ai": [
-   "Mainstream Trend",
-   2
+  "gold": [
+   "Dormant / Seed",
+   1
+  ],
+  "humanoid": [
+   "Dormant / Seed",
+   1
   ]
  },
  "last_alert": {
