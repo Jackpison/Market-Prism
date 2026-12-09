@@ -17,7 +17,20 @@
   "stablecoins": "Dormant / Seed",
   "agentic_ai": "Mainstream Trend"
  },
- "pending": {},
+ "pending": {
+  "copper": [
+   "Smart Money Stealth",
+   1
+  ],
+  "humanoid": [
+   "Dormant / Seed",
+   1
+  ],
+  "crypto_defi": [
+   "Dormant / Seed",
+   1
+  ]
+ },
  "last_alert": {
   "ai_infra": "2026-12-01T01:13Z",
   "humanoid": "2026-12-01T11:01Z",
