@@ -1,6 +1,6 @@
 {
  "regime": "Watch",
- "composite": 34.6,
+ "composite": 35.5,
  "red": [],
  "quads": {
   "ai_infra": "Smart Money Stealth",
@@ -20,15 +20,15 @@
  "pending": {
   "copper": [
    "Smart Money Stealth",
-   1
+   2
   ],
   "humanoid": [
    "Dormant / Seed",
-   1
+   2
   ],
   "crypto_defi": [
    "Dormant / Seed",
-   1
+   2
   ]
  },
  "last_alert": {
