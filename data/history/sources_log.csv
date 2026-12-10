@@ -208,12 +208,12 @@ date,source,ok,fail,state
 2026-12-09,defillama_tvl,1,0,live
 2026-12-09,formd,0,4,failed
 2026-12-09,fred,47,0,live
-2026-12-09,gdelt,1,5,partial
+2026-12-09,gdelt,2,4,partial
 2026-12-09,gdelt_tone,0,1,failed
 2026-12-09,github,13,0,live
 2026-12-09,hn,13,0,live
 2026-12-09,inst13f,42,0,live
-2026-12-09,options,39,7,partial
+2026-12-09,options,38,8,partial
 2026-12-09,reddit,0,4,unconfigured
 2026-12-09,sec,13,0,live
 2026-12-09,wiki,13,0,live
