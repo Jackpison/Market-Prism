@@ -1,6 +1,26 @@
 {
- "generated": "2026-12-10T10:34Z",
+ "generated": "2026-12-10T13:09Z",
  "events": [
+  {
+   "ts": "2026-12-10T13:09Z",
+   "kind": "quadrant",
+   "severity": "info",
+   "trend": "copper",
+   "from": "Dormant / Seed",
+   "to": "Smart Money Stealth",
+   "title": "Copper shortage thesis: Dormant / Seed -> Smart Money Stealth",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants. Shown on the site and in the feed; it does not open a GitHub issue."
+  },
+  {
+   "ts": "2026-12-10T13:09Z",
+   "kind": "quadrant",
+   "severity": "info",
+   "trend": "humanoid",
+   "from": "Smart Money Stealth",
+   "to": "Dormant / Seed",
+   "title": "Humanoid robots & physical AI: Smart Money Stealth -> Dormant / Seed",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants. Shown on the site and in the feed; it does not open a GitHub issue."
+  },
   {
    "ts": "2026-12-04T11:08Z",
    "kind": "quadrant",

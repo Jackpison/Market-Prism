@@ -7,37 +7,29 @@
   "ai_power": "Dormant / Seed",
   "smr_nuclear": "Dormant / Seed",
   "uranium": "Dormant / Seed",
-  "copper": "Dormant / Seed",
+  "copper": "Smart Money Stealth",
   "gold": "Dormant / Seed",
   "grid_storage": "Smart Money Stealth",
   "quantum": "Dormant / Seed",
-  "humanoid": "Smart Money Stealth",
+  "humanoid": "Dormant / Seed",
   "glp1": "Smart Money Stealth",
   "crypto_defi": "Retail Hype / Bubble",
   "stablecoins": "Dormant / Seed",
   "agentic_ai": "Mainstream Trend"
  },
  "pending": {
-  "copper": [
-   "Smart Money Stealth",
-   2
-  ],
-  "humanoid": [
+  "agentic_ai": [
    "Dormant / Seed",
-   2
-  ],
-  "crypto_defi": [
-   "Dormant / Seed",
-   2
+   1
   ]
  },
  "last_alert": {
   "ai_infra": "2026-12-01T01:13Z",
-  "humanoid": "2026-12-01T11:01Z",
+  "humanoid": "2026-12-10T13:09Z",
   "crypto_defi": "2026-12-03T21:39Z",
   "agentic_ai": "2026-12-03T21:39Z",
   "glp1": "2026-12-01T11:01Z",
-  "copper": "2026-11-24T03:56Z",
+  "copper": "2026-12-10T13:09Z",
   "grid_storage": "2026-12-04T11:08Z",
   "gold": "2026-12-03T21:39Z",
   "quantum": "2026-12-01T11:01Z",
