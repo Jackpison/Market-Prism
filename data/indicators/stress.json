@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-11T11:38Z",
+ "generated": "2026-12-12T11:54Z",
  "baseline": {
   "cpi_yoy": 3.73,
   "wage_yoy": 2.97,
   "fed_funds": 3.88,
-  "y10": 4.92,
+  "y10": 4.93,
   "mortgage30": 7.23,
-  "hy_oas": 3.65,
+  "hy_oas": 3.76,
   "unemployment": 4.0
  },
  "betas": [
