@@ -1,6 +1,16 @@
 {
- "generated": "2026-12-11T11:39Z",
+ "generated": "2026-12-12T05:13Z",
  "events": [
+  {
+   "ts": "2026-12-12T05:13Z",
+   "kind": "quadrant",
+   "severity": "info",
+   "trend": "crypto_defi",
+   "from": "Retail Hype / Bubble",
+   "to": "Dormant / Seed",
+   "title": "Crypto & DeFi risk-on: Retail Hype / Bubble -> Dormant / Seed",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants. Shown on the site and in the feed; it does not open a GitHub issue."
+  },
   {
    "ts": "2026-12-11T11:39Z",
    "kind": "indicator",
