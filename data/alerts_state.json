@@ -17,16 +17,7 @@
   "stablecoins": "Dormant / Seed",
   "agentic_ai": "Dormant / Seed"
  },
- "pending": {
-  "smr_nuclear": [
-   "Retail Hype / Bubble",
-   1
-  ],
-  "crypto_defi": [
-   "Retail Hype / Bubble",
-   1
-  ]
- },
+ "pending": {},
  "last_alert": {
   "ai_infra": "2026-12-01T01:13Z",
   "humanoid": "2026-12-10T13:09Z",
