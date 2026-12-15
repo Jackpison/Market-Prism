@@ -174,7 +174,22 @@ I(id="gex",name="Dealer gamma exposure, GEX (experimental)",cat="vol",calc="sque
   logic="Not scored (weight 0) until validated. Newspaper-based index (Baker, Bloom and Davis). Yellow above 200, red above 300 (heuristic; the long-run average is about 110).",
   why="Counts how often newspapers pair the economy, policy and uncertainty. High readings come with firms delaying hiring and investment.",
   history={"2008":"Rose through the crisis.","2020":"Record highs in spring 2020.","2022":"Elevated through the inflation and war shocks."},
-  sources=["FRED USEPUINDXM (policyuncertainty.com)"],track="Monthly."),]
+  sources=["FRED USEPUINDXM (policyuncertainty.com)"],track="Monthly."),
+  I(id="gdpnow",name="Atlanta Fed GDPNow estimate (experimental)",cat="growth",calc="level",inputs={"main":["macro/GDPNOW.csv"]},unit="%",freq="quarterly",direction="lower_worse",warn=1.0,crit=0.0,weight=0.0,
+  logic="Not scored (weight 0) until validated. The Atlanta Fed's running estimate of annualised real GDP growth for the quarter in progress. Yellow below 1.0%, red at or below 0% (heuristic). It is a model nowcast and swings with each data release.",
+  why="Official GDP arrives weeks after the quarter ends. GDPNow turns each new data release into a running estimate, so it shows the direction of the economy long before the official figure.",
+  history={"2008":"Not available (the series starts in 2011).","2020":"Fell to about -50% for Q2 2020.","2022":"Hovered near 0% in the first half of 2022."},
+  sources=["FRED GDPNOW (Federal Reserve Bank of Atlanta)"],track="Updated after major releases; FRED keeps the latest estimate for each quarter."),
+  I(id="debtgrowth",name="U.S. federal debt growth, yoy (experimental)",cat="liquidity",calc="pct_chg",days=365,inputs={"main":["macro/DEBTPENNY.csv"]},unit="%",freq="daily",direction="higher_worse",warn=10.0,crit=18.0,weight=0.0,
+  logic="Not scored (weight 0) until validated. Total public debt outstanding against a year ago. Yellow above 10%, red above 18% (heuristic). It jumped in 2008-09 and 2020 as the government borrowed to fight the crisis, so it is mostly a coincident signal, not an early one.",
+  why="Fast debt growth means heavy Treasury issuance, which the market has to absorb, and it is a rough gauge of how much fiscal support is flowing.",
+  history={"2008":"Above 16% yoy through the crisis.","2020":"Above 20% by mid-2020.","2022":"About 7%, the long-run norm."},
+  sources=["U.S. Treasury FiscalData, Debt to the Penny"],track="Daily."),
+  I(id="avgint",name="Average interest rate on federal debt (experimental)",cat="liquidity",calc="level",inputs={"main":["macro/AVGINTMKT.csv"]},unit="%",freq="monthly",direction="higher_worse",warn=4.0,crit=5.0,weight=0.0,
+  logic="Not scored (weight 0) until validated. The average rate the Treasury pays on its marketable debt. Yellow above 4.0%, red above 5.0% (heuristic). It moves slowly because old debt is refinanced gradually.",
+  why="The higher the average rate, the larger the share of tax revenue that goes to interest. It rose from about 1.5% in 2021 as cheap debt rolled over at higher yields.",
+  history={"2008":"About 4% and falling.","2020":"Fell to about 1.6%.","2022":"Began rising from record lows."},
+  sources=["U.S. Treasury FiscalData, Average Interest Rates on Treasury Securities"],track="Monthly."),]
 cfg={"version":1,"note":"Thresholds are heuristics for monitoring, not forecasts. Edit and rerun scripts/build_indicators.py.","regimes":[{"max":25,"label":"Calm"},{"max":45,"label":"Watch"},{"max":65,"label":"Elevated"},{"max":101,"label":"Critical"}],"categories":CATS,"indicators":IND,
  "stale_days":{"daily":10,"weekly":16,"monthly":70,"quarterly":130}}
 out=os.path.join(os.path.dirname(__file__),"..","..","config","indicators.json")

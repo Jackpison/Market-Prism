@@ -22,7 +22,7 @@ FRED = {  # id -> start date (daily series trimmed to keep files small)
  "DGS2":"1990-01-01","DGS3":"1990-01-01","DGS5":"1990-01-01","DGS7":"1990-01-01","DGS10":"1990-01-01","DGS20":"1990-01-01","DGS30":"1990-01-01",
  "WALCL":"2002-01-01","RRPONTSYD":"2013-01-01","WTREGEN":"2002-01-01","BAMLH0A0HYM2":"1996-01-01","BAMLC0A0CM":"1996-01-01",
  "STLFSI4":"1993-12-01","DTWEXBGS":"2006-01-01","T10YIE":"2003-01-01","T5YIFR":"2003-01-01","DCOILWTICO":"1990-01-01",
- "MORTGAGE30US":"1990-01-01","M2SL":"1959-01-01","CES0500000003":"2006-01-01","NFCI":"1990-01-01","BAMLH0A3HYC":"1996-01-01","CCSA":"1990-01-01","SOFR":"2018-04-01","WRESBAL":"2002-01-01","BAMLC0A4CBBB":"1996-01-01","DFII10":"2003-01-01","JTSJOL":"2000-12-01","DRCCLACBS":"1991-01-01","USEPUINDXM":"1985-01-01","DFF":"1990-01-01","BAA10Y":"1986-01-01","IC4WSA":"1990-01-01","UMCSENT":"1986-01-01","PERMIT":"1986-01-01","DRTSCILM":"1990-01-01",
+ "MORTGAGE30US":"1990-01-01","M2SL":"1959-01-01","CES0500000003":"2006-01-01","NFCI":"1990-01-01","BAMLH0A3HYC":"1996-01-01","CCSA":"1990-01-01","SOFR":"2018-04-01","WRESBAL":"2002-01-01","GDPNOW":"2011-01-01","BAMLC0A4CBBB":"1996-01-01","DFII10":"2003-01-01","JTSJOL":"2000-12-01","DRCCLACBS":"1991-01-01","USEPUINDXM":"1985-01-01","DFF":"1990-01-01","BAA10Y":"1986-01-01","IC4WSA":"1990-01-01","UMCSENT":"1986-01-01","PERMIT":"1986-01-01","DRTSCILM":"1990-01-01",
 }
 YAHOO = {"vix":"^VIX","vix3m":"^VIX3M","move":"^MOVE","skew":"^SKEW","copper":"HG=F","gold":"GC=F","dxy":"DX-Y.NYB","kre":"KRE","vnq":"VNQ","spy":"SPY"}
 
@@ -53,8 +53,22 @@ def squeeze():  # unofficial public file; optional
     open(os.path.join(OUT, "squeeze.csv"), "w").write(txt.replace("\r", ""))
     return txt.count("\n") - 1
 
+FISCAL = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/"
+def fiscal(name, path, date_f, val_f):
+    """U.S. Treasury Fiscal Data API (no key). Writes macro/<name>.csv as DATE,<name>. page[size] must be URL-encoded."""
+    d = json.loads(get(FISCAL + path))
+    rows = [(r[date_f], r[val_f]) for r in d["data"] if r.get(val_f) not in (None, "", "null")]
+    if len(rows) < 100: raise RuntimeError("only %d rows" % len(rows))
+    with open(os.path.join(OUT, name + ".csv"), "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["DATE", name]); w.writerows(rows)
+    return len(rows)
+FISCAL_JOBS = [
+    ("fiscal:DEBTPENNY", lambda: fiscal("DEBTPENNY", "v2/accounting/od/debt_to_penny?filter=record_date:gte:2000-01-01&sort=record_date&page%5Bsize%5D=10000&fields=record_date,tot_pub_debt_out_amt", "record_date", "tot_pub_debt_out_amt")),
+    ("fiscal:AVGINTMKT", lambda: fiscal("AVGINTMKT", "v2/accounting/od/avg_interest_rates?filter=security_desc:eq:Total%20Marketable&sort=record_date&page%5Bsize%5D=1000&fields=record_date,security_desc,avg_interest_rate_amt", "record_date", "avg_interest_rate_amt")),
+]
 jobs = [("fred:" + k, (lambda k=k, v=v: fred(k, v))) for k, v in FRED.items()]
 jobs += [("yahoo:" + k, (lambda k=k, v=v: yahoo(k, v))) for k, v in YAHOO.items()]
+jobs += FISCAL_JOBS
 jobs += [("squeeze", squeeze)]
 
 def run(job):

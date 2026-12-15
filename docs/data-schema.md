@@ -50,6 +50,8 @@ All three files are written by `python scripts/build_history.py`, which the dail
 
 Six more weight-0 indicators use FRED series `WRESBAL` (bank reserves), `BAMLC0A4CBBB` (BBB spread; about 3 years of history), `DFII10` (10-year real yield), `JTSJOL` (job openings), `DRCCLACBS` (credit-card delinquency, quarterly) and `USEPUINDXM` (economic policy uncertainty, monthly). Their thresholds are heuristics that have not been backtested, so they stay unscored until reviewed.
 
+Three more use `GDPNOW` (Atlanta Fed GDP nowcast, via FRED) and two files written from the U.S. Treasury FiscalData API (no key): `macro/DEBTPENNY.csv` (total public debt, daily) and `macro/AVGINTMKT.csv` (average interest rate on marketable debt, monthly). Debt growth jumped in 2008-09 and 2020, so it is a coincident signal. All are weight 0 with unbacktested thresholds.
+
 ## data/history/breadth_daily.csv
 
 `date, warn, red, n`: for every weekday since 1990, how many of the scored indicators (weight above 0) had a score of 50 or more (`warn`), 100 or more (`red`), out of the `n` that had data that day. `n` grows over the years, so compare shares, not counts. Regenerated from the raw data on every run by `scripts/build_lead.py`.

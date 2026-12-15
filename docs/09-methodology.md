@@ -57,3 +57,6 @@ Every row shows its observation date and a clock badge when a series is older th
 | Job openings, yoy (experimental) | growth | monthly | lower worse | -10.0 | -25.0 |
 | Credit-card delinquency rate (experimental) | credit | quarterly | higher worse | 4.5 | 6.0 |
 | Economic policy uncertainty (experimental) | vol | monthly | higher worse | 200.0 | 300.0 |
+| Atlanta Fed GDPNow estimate (experimental) | growth | quarterly | lower worse | 1.0 | 0.0 |
+| U.S. federal debt growth, yoy (experimental) | liquidity | daily | higher worse | 10.0 | 18.0 |
+| Average interest rate on federal debt (experimental) | liquidity | monthly | higher worse | 4.0 | 5.0 |

@@ -124,6 +124,22 @@ def test_formd_falls_back_to_search_when_the_archives_host_refuses():
     finally: F._sec_weeks, F.formd_filings = saved
 
 
+def test_fiscal_fetcher_writes_clean_csv_and_rejects_short_answers():
+    import tempfile
+    src = open(os.path.join(ROOT, "scripts", "fetch_macro.py")).read()
+    head = src[:src.index('jobs = [("fred:"')]
+    tmp = tempfile.mkdtemp(); head = re.sub(r"(?m)^OUT\s*=.*$", "OUT=%r" % tmp, head)
+    ns = {}; exec(compile(head, "fetch_macro", "exec"), ns)
+    rows = [{"record_date": "2020-01-%02d" % (1 + i % 28), "v": str(i), "x": "1"} for i in range(150)] + [{"record_date": "2020-02-01", "v": "null"}]
+    ns["get"] = lambda url, **k: json.dumps({"data": rows})
+    assert ns["fiscal"]("TST", "p", "record_date", "v") == 150                      # the null row is dropped
+    lines = open(os.path.join(tmp, "TST.csv")).read().splitlines(); assert lines[0] == "DATE,TST" and len(lines) == 151
+    ns["get"] = lambda url, **k: json.dumps({"data": rows[:5]})
+    try: ns["fiscal"]("TST2", "p", "record_date", "v"); assert False, "a short answer must raise"
+    except RuntimeError as e: assert "only 5" in str(e)
+    assert "page%5Bsize%5D" in src and "page[size]" not in src.split("FISCAL_JOBS")[1].split("]\n")[0]   # brackets must stay URL-encoded
+
+
 if __name__ == "__main__":
     for n, f in list(globals().items()):
         if n.startswith("test_"): f(); print("ok", n)
