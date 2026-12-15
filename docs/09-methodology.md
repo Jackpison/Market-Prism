@@ -51,3 +51,9 @@ Every row shows its observation date and a clock badge when a series is older th
 | Continuing jobless claims, yoy (experimental) | growth | weekly | higher worse | 10.0 | 25.0 |
 | VIX term structure, VIX / VIX3M (experimental) | vol | daily | higher worse | 1.0 | 1.15 |
 | SOFR minus fed funds rate (experimental) | liquidity | daily | higher worse | 0.15 | 0.4 |
+| BBB corporate spread (experimental) | credit | daily | higher worse | 1.75 | 3.0 |
+| 10-year real yield (experimental) | liquidity | daily | higher worse | 2.25 | 3.0 |
+| Bank reserves at the Fed, yoy (experimental) | liquidity | weekly | lower worse | -5.0 | -15.0 |
+| Job openings, yoy (experimental) | growth | monthly | lower worse | -10.0 | -25.0 |
+| Credit-card delinquency rate (experimental) | credit | quarterly | higher worse | 4.5 | 6.0 |
+| Economic policy uncertainty (experimental) | vol | monthly | higher worse | 200.0 | 300.0 |

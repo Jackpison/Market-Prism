@@ -48,6 +48,8 @@ All three files are written by `python scripts/build_history.py`, which the dail
 
 `macro/BAMLH0A3HYC.csv`, `CCSA.csv`, `SOFR.csv`, `DFF.csv` (FRED) and `vix3m.csv` (Yahoo `^VIX3M`) feed the five weight-0 indicators. SOFR starts in April 2018 and FRED serves about 3 years of ICE spread history.
 
+Six more weight-0 indicators use FRED series `WRESBAL` (bank reserves), `BAMLC0A4CBBB` (BBB spread; about 3 years of history), `DFII10` (10-year real yield), `JTSJOL` (job openings), `DRCCLACBS` (credit-card delinquency, quarterly) and `USEPUINDXM` (economic policy uncertainty, monthly). Their thresholds are heuristics that have not been backtested, so they stay unscored until reviewed.
+
 ## data/history/breadth_daily.csv
 
 `date, warn, red, n`: for every weekday since 1990, how many of the scored indicators (weight above 0) had a score of 50 or more (`warn`), 100 or more (`red`), out of the `n` that had data that day. `n` grows over the years, so compare shares, not counts. Regenerated from the raw data on every run by `scripts/build_lead.py`.

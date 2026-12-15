@@ -814,6 +814,176 @@
     "FRED SOFR (NY Fed) and DFF (effective fed funds)"
    ],
    "track": "Daily; SOFR starts April 2018."
+  },
+  {
+   "id": "bbb",
+   "name": "BBB corporate spread (experimental)",
+   "cat": "credit",
+   "calc": "level",
+   "inputs": {
+    "main": [
+     "macro/BAMLC0A4CBBB.csv"
+    ]
+   },
+   "unit": "pp",
+   "freq": "daily",
+   "direction": "higher_worse",
+   "warn": 1.75,
+   "crit": 3.0,
+   "weight": 0.0,
+   "logic": "Not scored (weight 0) until validated. Yellow above 1.75pp over Treasuries, red above 3.0pp (heuristic). BBB is the lowest investment-grade rung, so this shows stress at the edge of the safe-credit market.",
+   "why": "BBB debt is the biggest slice of investment-grade credit and sits one step above junk. Widening here means even decent borrowers are being charged more.",
+   "history": {
+    "2008": "n/a (FRED serves about 3 years of ICE spread history)",
+    "2020": "n/a (same limit)",
+    "2022": "n/a (same limit)"
+   },
+   "sources": [
+    "FRED BAMLC0A4CBBB (ICE data; about 3 years of history)"
+   ],
+   "track": "Daily."
+  },
+  {
+   "id": "realy10",
+   "name": "10-year real yield (experimental)",
+   "cat": "liquidity",
+   "calc": "level",
+   "inputs": {
+    "main": [
+     "macro/DFII10.csv"
+    ]
+   },
+   "unit": "%",
+   "freq": "daily",
+   "direction": "higher_worse",
+   "warn": 2.25,
+   "crit": 3.0,
+   "weight": 0.0,
+   "logic": "Not scored (weight 0) until validated. Yellow above 2.25%, red above 3.0% (heuristic; the series peaked near 2.5% in 2023). A high real yield is tight financial conditions, not stress in itself.",
+   "why": "The inflation-adjusted cost of long money. Rising fast, it pressures valuations, housing and anyone who must refinance.",
+   "history": {
+    "2008": "Spiked briefly in late 2008 as liquidity vanished.",
+    "2020": "Fell below zero as the Fed cut.",
+    "2022": "Rose from about -1% to above 1.5%, the fastest tightening in decades."
+   },
+   "sources": [
+    "FRED DFII10 (US Treasury, via Federal Reserve)"
+   ],
+   "track": "Daily."
+  },
+  {
+   "id": "reserves",
+   "name": "Bank reserves at the Fed, yoy (experimental)",
+   "cat": "liquidity",
+   "calc": "pct_chg",
+   "days": 365,
+   "inputs": {
+    "main": [
+     "macro/WRESBAL.csv"
+    ]
+   },
+   "unit": "%",
+   "freq": "weekly",
+   "direction": "lower_worse",
+   "warn": -5.0,
+   "crit": -15.0,
+   "weight": 0.0,
+   "logic": "Not scored (weight 0) until validated. Yellow when reserves are 5% below a year ago, red at 15% below (heuristic).",
+   "why": "Reserves are the cash banks hold at the Fed. When they shrink quickly the system gets less forgiving, and the 2019 repo squeeze came as reserves approached what banks needed.",
+   "history": {
+    "2008": "Surged after the crisis as the Fed expanded its balance sheet.",
+    "2019": "Fell as the Fed shrank its balance sheet, then the repo market seized in September.",
+    "2022": "Fell as reverse repo absorbed cash."
+   },
+   "sources": [
+    "FRED WRESBAL (Federal Reserve H.4.1)"
+   ],
+   "track": "Weekly, Thursdays (Wednesday level)."
+  },
+  {
+   "id": "jolts",
+   "name": "Job openings, yoy (experimental)",
+   "cat": "growth",
+   "calc": "pct_chg",
+   "days": 365,
+   "inputs": {
+    "main": [
+     "macro/JTSJOL.csv"
+    ]
+   },
+   "unit": "%",
+   "freq": "monthly",
+   "direction": "lower_worse",
+   "warn": -10.0,
+   "crit": -25.0,
+   "weight": 0.0,
+   "logic": "Not scored (weight 0) until validated. Yellow when openings are 10% below a year ago, red at 25% below (heuristic).",
+   "why": "Companies stop posting jobs before they start laying people off, so falling openings can turn ahead of unemployment.",
+   "history": {
+    "2008": "Fell more than 30% yoy through 2008-09.",
+    "2020": "Collapsed in spring 2020, then rebounded.",
+    "2022": "Fell steadily from the 12 million peak."
+   },
+   "sources": [
+    "FRED JTSJOL (BLS JOLTS)"
+   ],
+   "track": "Monthly, with about a 5-week lag."
+  },
+  {
+   "id": "ccdelinq",
+   "name": "Credit-card delinquency rate (experimental)",
+   "cat": "credit",
+   "calc": "level",
+   "inputs": {
+    "main": [
+     "macro/DRCCLACBS.csv"
+    ]
+   },
+   "unit": "%",
+   "freq": "quarterly",
+   "direction": "higher_worse",
+   "warn": 4.5,
+   "crit": 6.0,
+   "weight": 0.0,
+   "logic": "Not scored (weight 0) until validated. Yellow above 4.5% of card balances delinquent, red above 6.0% (heuristic).",
+   "why": "Households miss card payments before they miss mortgage payments, so this shows strain on the consumer early, though quarterly and late.",
+   "history": {
+    "2008": "Climbed above 6% in 2009-10.",
+    "2020": "Fell as stimulus and forbearance held payments up.",
+    "2022": "Rose from record lows as savings ran out."
+   },
+   "sources": [
+    "FRED DRCCLACBS (Federal Reserve, commercial banks)"
+   ],
+   "track": "Quarterly, about 2 months after quarter-end."
+  },
+  {
+   "id": "epu",
+   "name": "Economic policy uncertainty (experimental)",
+   "cat": "vol",
+   "calc": "level",
+   "inputs": {
+    "main": [
+     "macro/USEPUINDXM.csv"
+    ]
+   },
+   "unit": "idx",
+   "freq": "monthly",
+   "direction": "higher_worse",
+   "warn": 200.0,
+   "crit": 300.0,
+   "weight": 0.0,
+   "logic": "Not scored (weight 0) until validated. Newspaper-based index (Baker, Bloom and Davis). Yellow above 200, red above 300 (heuristic; the long-run average is about 110).",
+   "why": "Counts how often newspapers pair the economy, policy and uncertainty. High readings come with firms delaying hiring and investment.",
+   "history": {
+    "2008": "Rose through the crisis.",
+    "2020": "Record highs in spring 2020.",
+    "2022": "Elevated through the inflation and war shocks."
+   },
+   "sources": [
+    "FRED USEPUINDXM (policyuncertainty.com)"
+   ],
+   "track": "Monthly."
   }
  ],
  "stale_days": {
