@@ -22,7 +22,7 @@
    "hit": 10,
    "median_lead": 178,
    "precision": 0.33,
-   "warn_days": 2390
+   "warn_days": 2392
   },
   "t10y2y": {
    "covered": 11,
@@ -78,7 +78,7 @@
    "hit": 3,
    "median_lead": 133,
    "precision": 0.06,
-   "warn_days": 1451
+   "warn_days": 1453
   },
   "cugold": {
    "covered": 7,

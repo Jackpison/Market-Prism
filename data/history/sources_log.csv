@@ -263,7 +263,7 @@ date,source,ok,fail,state
 2026-12-15,defillama_stable,1,0,live
 2026-12-15,defillama_tvl,1,0,live
 2026-12-15,formd,0,4,failed
-2026-12-15,fred,47,0,live
+2026-12-15,fred,57,0,live
 2026-12-15,gdelt,0,4,failed
 2026-12-15,github,13,0,live
 2026-12-15,hn,13,0,live
