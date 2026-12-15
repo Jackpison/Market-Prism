@@ -1,7 +1,9 @@
 {
  "regime": "Watch",
- "composite": 37.6,
- "red": [],
+ "composite": 39.2,
+ "red": [
+  "gex"
+ ],
  "quads": {
   "ai_infra": "Smart Money Stealth",
   "ai_power": "Dormant / Seed",
@@ -20,19 +22,19 @@
  "pending": {
   "ai_infra": [
    "Dormant / Seed",
-   1
+   2
   ],
   "copper": [
    "Smart Money Stealth",
-   1
+   2
   ],
   "gold": [
    "Dormant / Seed",
-   1
+   2
   ],
   "agentic_ai": [
    "Mainstream Trend",
-   1
+   2
   ]
  },
  "last_alert": {

@@ -1,6 +1,13 @@
 {
- "generated": "2026-12-15T00:38Z",
+ "generated": "2026-12-15T06:53Z",
  "events": [
+  {
+   "ts": "2026-12-15T06:53Z",
+   "kind": "indicator",
+   "severity": "info",
+   "title": "Dealer gamma exposure, GEX (experimental) turned RED",
+   "detail": "Crossed its critical threshold. Experimental indicator, not part of the composite score."
+  },
   {
    "ts": "2026-12-12T21:40Z",
    "kind": "quadrant",
