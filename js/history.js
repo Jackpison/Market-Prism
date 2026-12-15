@@ -88,3 +88,11 @@ export function loadIndicator(id, base = 'data/history/ind/') {
   if (!_s[id]) _s[id] = fetch(base + encodeURIComponent(id) + '.csv').then(r => r.ok ? r.text() : null).then(parseSeries).catch(() => null);
   return _s[id];
 }
+
+let _lead = null;
+/** data/history/lead_times.json (per-indicator lead statistics), or null when missing. */
+export const loadLeadTimes = () => _lead || (_lead = fetch('data/history/lead_times.json').then(r => r.ok ? r.json() : null).catch(() => null));
+
+let _br = null;
+/** Text of data/history/breadth_daily.csv, or '' when missing. */
+export const loadBreadth = () => _br || (_br = fetch('data/history/breadth_daily.csv').then(r => r.ok ? r.text() : '').catch(() => ''));

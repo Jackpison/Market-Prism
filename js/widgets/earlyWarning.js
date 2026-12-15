@@ -5,7 +5,8 @@ import { drawRadar } from '../charts/radar.js';
 import { drawHeatmap } from '../charts/heatmap.js';
 import { lineChart } from '../charts/linechart.js';
 import { mountHistory } from '../charts/histchart.js';
-import { loadHistory, loadIndicator, nativeRes } from '../history.js';
+import { loadHistory, loadIndicator, nativeRes, loadLeadTimes } from '../history.js';
+import { leadLine } from '../insights.js';
 import { spark } from '../charts/spark.js';
 import { gauge, gaugeLegend, REGIME_TEXT, regimeVar } from '../charts/gauge.js';
 import { isWatched, toggleWatch } from '../watch.js';
@@ -243,6 +244,11 @@ function select(id, from) {
   try { history.replaceState(null, '', '#radar/' + encodeURIComponent(id)); } catch (e) { /* sandboxed frame: no permalink */ }
   glossify(el);
   el.hidden = false; $('#dScrim').hidden = false; document.body.classList.add('drawer-open'); el.scrollTop = 0; $('#closeD').focus();
+  loadLeadTimes().then(lt => {                      // how this indicator behaved before past rises to Elevated
+    const line = leadLine(lt && lt.indicators && lt.indicators[id], lt && lt.window_days), h3 = [...el.querySelectorAll('h3')].find(x => x.textContent.trim() === 'Historical relevance');
+    if (!line || selId !== id || !h3 || el.querySelector('#leadD')) return;
+    h3.insertAdjacentHTML('beforebegin', `<h3>Before past rises</h3><p id="leadD" class="muted">${esc(line)} <span class="small">The composite includes this indicator and there are few episodes, so read this as description, not a forecast.</span></p>`);
+  });
   if ((r.hist || []).length > 2) {
     const lines = [];
     if (r.center != null) { lines.push({ y: r.center + r.warn, cls: 'warn' }, { y: r.center - r.warn, cls: 'warn' }, { y: r.center + r.crit, cls: 'bad' }, { y: r.center - r.crit, cls: 'bad' }); }

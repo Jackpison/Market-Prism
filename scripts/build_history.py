@@ -15,6 +15,7 @@ Rows already written are never changed, except today's own rows when the script 
 import csv, datetime as dt, json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import build_indicators as B
+import build_lead as LEAD
 
 START = dt.date(1990, 1, 1)
 HIST = B.P("data", "history")
@@ -144,6 +145,7 @@ def main():
     write_rows(COMPOSITE, head, rows)
 
     print("indicator series: %d files in data/history/ind" % write_indicator_series(cfg))
+    nb, ne = LEAD.build(cfg, weekdays(START, today), LEAD.read_composite(COMPOSITE), os.path.dirname(COMPOSITE)); print("breadth: %d days, lead times over %d episodes" % (nb, ne))
 
     L = load_json("data/indicators/latest.json")
     if L:

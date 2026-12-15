@@ -64,3 +64,22 @@ export function spells(rows, regimes, minDays = 10) {
   return out.map((s, i, a) => ({ regime: s.regime, from: s.from, to: s.to, days: Math.round((day(s.to) - day(s.from)) / DAYMS) + 1, peak: s.peak, ongoing: i === a.length - 1 })).reverse();
 }
 const DAYMS = 864e5;
+
+/** One honest sentence about how an indicator behaved before past rises to Elevated (data/history/lead_times.json), or null with too few episodes covered. */
+export function leadLine(st, windowDays = 180, minCovered = 5) {
+  if (!st || !(st.covered >= minCovered)) return null;
+  const lead = st.median_lead != null && st.median_lead < windowDays - 5 ? `, typically about ${st.median_lead} days before` : '';
+  const first = st.hit === 0 ? `It was not in warning beforehand in any of the ${st.covered} past rises to Elevated it covers.`
+    : `It was already in warning in the ${Math.round(windowDays / 30)} months before ${st.hit} of the ${st.covered} past rises to Elevated it covers${lead}.`;
+  const prec = st.precision != null && st.warn_days > 0 ? ` On days it warned, a rise followed within ${Math.round(windowDays / 30)} months ${Math.round(st.precision * 100)}% of the time.` : '';
+  return first + prec;
+}
+
+/** Breadth (data/history/breadth_daily.csv: date,warn,red,n): how many scored indicators are in warning today, and how unusual that is. Share, not count, because the number of indicators with data grows over the years. */
+export function breadthStats(csv) {
+  const rows = String(csv || '').trim().split(/\r?\n/).slice(1).map(l => l.split(',')).filter(c => c.length >= 4 && /^\d{4}-\d{2}-\d{2}$/.test(c[0]) && +c[3] >= 8)
+    .map(c => ({ d: c[0], warn: +c[1], red: +c[2], n: +c[3], f: +c[1] / +c[3] }));
+  if (rows.length < 250) return null;
+  const t = rows[rows.length - 1], below = rows.filter(r => r.f < t.f).length, peak = rows.reduce((m, r) => r.f > m.f ? r : m, rows[0]);
+  return { today: t, pctBelow: Math.round(below / rows.length * 100), peak, days: rows.length, first: rows[0].d };
+}

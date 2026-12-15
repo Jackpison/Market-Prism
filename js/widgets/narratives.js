@@ -1,5 +1,5 @@
 import { $, $$, esc, num, signed, loadScript, cssVar, onTab, routeParts } from '../util.js';
-import { loadTrends, loadHistory, SECTORS, HORIZONS, SECTOR_COLOR, QUAD_CLASS, NO_DATA, statusTable } from '../trendsData.js';
+import { loadTrends, loadHistory, SECTORS, HORIZONS, SECTOR_COLOR, QUAD_CLASS, NO_DATA, statusTable, loadSourceLog, reliability } from '../trendsData.js';
 import { spark } from '../charts/spark.js';
 import { icon } from '../icons.js';
 import { emptyState } from '../ui2.js';
@@ -15,7 +15,7 @@ function prevNvs(id) { const today = D.generated.slice(0, 10), p = [...H].revers
 async function load() {
   if (loaded) return; loaded = true; const root = $('#view-narratives');
   D = await loadTrends(); if (!D) { root.innerHTML = `<div class="card"><h2>Narratives</h2><div class="notice">${NO_DATA}</div></div>`; return; }
-  H = await loadHistory();
+  H = await loadHistory(); const relCache = reliability(await loadSourceLog());
   const Q = [['Smart Money Stealth', 'Capital is ahead of attention', 'stealth'], ['Mainstream Trend', 'Money and attention agree', 'main'], ['Retail Hype / Bubble', 'Attention is ahead of capital', 'hype'], ['Dormant / Seed', 'Little of either so far', 'dormant']];
   const qn = q => D.trends.filter(t => t.quadrant === q).length;
   root.innerHTML = `<div class="bento">
@@ -32,7 +32,7 @@ async function load() {
     <div class="controls"><label>Trend <select id="bT"></select></label><label>Historical cycle <select id="bB">${D.benchmarks.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></label>
     <label>Lookback <input type="range" id="bL" min="60" max="400" step="10" value="180"> <b id="bLv">180</b> days</label></div>
     <div class="chartwrap tall"><canvas id="bench"></canvas></div><div id="bRead" class="notice"></div></section>
-   <details class="card c12 covcard"><summary><b>Data coverage</b> (what is live, partial or failed)</summary>${statusTable(D)}<p class="muted small">Social-media feeds such as X/FinTwit are not freely available, so the "FinTwit / VC" stage is inferred from SEC filing mentions and tape attention. Reddit often blocks cloud servers.</p></details></div>`;
+   <details class="card c12 covcard"><summary><b>Data coverage</b> (what is live, partial or failed)</summary>${statusTable(D, relCache)}<p class="muted small">Social-media feeds such as X/FinTwit are not freely available, so the "FinTwit / VC" stage is inferred from SEC filing mentions and tape attention. Reddit often blocks cloud servers.</p></details></div>`;
   mountDrawer();
   { const a = routeParts().arg; if (a && D.trends.some(t => t.id === a)) select(a); }
   $('#fH').onchange = e => { F.horizon = e.target.value; refresh(); }; $('#fS').onchange = e => { F.sector = e.target.value; refresh(); };

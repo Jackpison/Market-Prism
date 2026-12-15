@@ -91,6 +91,35 @@ def test_indicator_series_files_match_the_dashboard_value_and_are_ascending():
         assert abs(float(rd[-1]["value"]) - L[ind["id"]]["value"]) < max(0.02, abs(L[ind["id"]]["value"]) * 0.002), (ind["id"], rd[-1], L[ind["id"]]["value"])
 
 
+
+
+import build_lead as LEAD
+
+
+def test_lead_episodes_need_a_quiet_gap():
+    d = lambda n: D(2000, 1, 1) + dt.timedelta(days=n)
+    rows = [(d(i), 30) for i in range(10)] + [(d(10), 50)] + [(d(11 + i), 50) for i in range(5)] + [(d(30), 30)] + [(d(60), 50)] + [(d(300), 30), (d(400), 50)]
+    assert LEAD.episodes(rows) == [d(10), d(400)]          # day 60 follows 44 days below the level: same episode (quiet gap is 90 days)
+
+
+def test_lead_stats():
+    d = lambda n: D(2000, 1, 1) + dt.timedelta(days=n)
+    eps = [d(400), d(900)]
+    scores = [(d(i), 60 if i == 340 else 10) for i in range(0, 1000, 10)]      # warns 60 days before the first episode only
+    st = LEAD.lead_stats(scores, eps)
+    assert (st["covered"], st["hit"], st["median_lead"], st["warn_days"]) == (2, 1, 60, 1)
+    assert st["precision"] == 1.0
+    assert LEAD.lead_stats([(d(0), 10)], eps)["covered"] == 0                  # no data in either window
+
+
+def test_committed_breadth_and_lead_files():
+    doc = json.load(open(os.path.join(ROOT, "data", "history", "lead_times.json")))
+    assert len(doc["episodes"]) >= 5
+    for k, v in doc["indicators"].items(): assert v["hit"] <= v["covered"], k
+    rows = open(os.path.join(ROOT, "data", "history", "breadth_daily.csv")).read().strip().splitlines()
+    assert rows[0] == "date,warn,red,n" and len(rows) > 9000
+
+
 if __name__ == "__main__":
     for n, f in list(globals().items()):
         if n.startswith("test_"): f(); print("ok", n)

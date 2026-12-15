@@ -167,6 +167,9 @@ const mk = async (opts = {}) => { const ctx = await browser.newContext(opts); aw
     }
     await page.goto(`${BASE}#overview`, { waitUntil: 'networkidle' }); await page.waitForSelector('#insightSlot .ia');
     check(/Regime history/.test(await page.innerText('#insightSlot')) && (await page.$$('#insightSlot .ia-t')).length >= 3, 'regime history table should be present');
+    check(/Breadth: how many indicators are warning/.test(await page.innerText('#insightSlot')) && /of \d+<\/b> scored indicators are in warning/.test(await page.$eval('#insightSlot', e => e.innerHTML)), 'the breadth line should show today\'s count');
+    await page.goto(`${BASE}#narratives`, { waitUntil: 'networkidle' }); await page.waitForSelector('.covcard');
+    check((await page.$$eval('.covcard th', t => t.map(x => x.textContent))).includes('30 days') && /\d+ of \d+/.test(await page.$eval('.covcard tbody', e => e.textContent)), 'the source table should show days worked in the last 30');
     await page.goto('about:blank');
   }
   { // ticker: crypto is refreshed live, everything else keeps the data-run price, failures change nothing
@@ -193,10 +196,11 @@ const mk = async (opts = {}) => { const ctx = await browser.newContext(opts); aw
     await page.goto(`${BASE}#radar/m2yoy`, { waitUntil: 'networkidle' }); await page.waitForSelector('#dchartBox .hc-ctl');
     check(await page.$eval('#dchartBox [data-k=res] [data-v=D]', b => b.disabled) && await page.$eval('#dchartBox [data-k=res] [data-v=W]', b => b.disabled), 'a monthly indicator must not offer day or week resolution');
     check(await page.$$eval('#dchartBox svg .ln, #dchartBox svg path', e => e.length) > 0, 'the drawer history chart should draw');
+    await page.waitForSelector('#leadD'); check(/past rises to Elevated/.test(await page.innerText('#leadD')) && /not a forecast/.test(await page.innerText('#leadD')), 'the drawer should say how the indicator behaved before past rises');
     const ctx3 = await page.context().browser().newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' }); await ctx3.addInitScript(() => { try { localStorage.setItem('mt-tour-done', '1'); } catch (e) {} });
     const p3 = await ctx3.newPage(); await p3.route(/\/data\/history\//, r => r.fulfill({ status: 404, body: 'nope' })); const errs3 = []; p3.on('pageerror', e => errs3.push(String(e)));
     await p3.goto(`${BASE}#radar/hyoas`, { waitUntil: 'networkidle' }); await p3.waitForSelector('#dchart', { state: 'attached' }); await p3.waitForTimeout(600);
-    check(!(await p3.$('#dchartBox'))  && !(await p3.$('#compBox .hc-ctl')) && errs3.length === 0, 'radar and drawer must keep their monthly charts when the history files are missing: ' + errs3.join('; ')); await ctx3.close();
+    check(!(await p3.$('#dchartBox'))  && !(await p3.$('#leadD')) && !(await p3.$('#compBox .hc-ctl')) && errs3.length === 0, 'radar and drawer must keep their monthly charts when the history files are missing: ' + errs3.join('; ')); await ctx3.close();
     await page.goto('about:blank');   // leave no open drawer or hash state for the blocks that follow
   }
   { // experimental (weight 0) indicators must never be named as a source of pressure or as a category's highest

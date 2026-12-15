@@ -122,6 +122,19 @@ for f in sorted(os.listdir(os.path.join(ROOT, "data", "history", "ind"))) if os.
     rr = rows_of("data/history/ind/" + f); dd = [r.get("date") for r in rr]
     if dd != sorted(set(dd)) or any(not r.get("value") for r in rr): err("data/history/ind/" + f, "dates must be unique and ascending with a value on every row")
 
+br = rows_of("data/history/breadth_daily.csv")
+bd = [r.get("date") for r in br]
+if bd != sorted(set(bd)): err("data/history/breadth_daily.csv", "dates must be unique and ascending")
+for r in br:
+    try: w, rd, n = int(r["warn"]), int(r["red"]), int(r["n"])
+    except Exception: err("data/history/breadth_daily.csv", "non-numeric counts on %s" % r.get("date")); break
+    if not (0 <= rd <= w <= n): err("data/history/breadth_daily.csv", "need red <= warn <= n on %s" % r.get("date")); break
+try:
+    lt = json.load(open(os.path.join(ROOT, "data", "history", "lead_times.json")))
+    for k, v in lt["indicators"].items():
+        if not (0 <= v["hit"] <= v["covered"]): err("data/history/lead_times.json", "hit must be within covered for " + k)
+except Exception as e: err("data/history/lead_times.json", "missing or unreadable (%s)" % e)
+
 # ---- yearly history: every year has a 500-1000 character narrative and consistent fields ----
 yrs = load("data/yearly/overview.json")
 if yrs:

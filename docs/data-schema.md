@@ -48,6 +48,14 @@ All three files are written by `python scripts/build_history.py`, which the dail
 
 `macro/BAMLH0A3HYC.csv`, `CCSA.csv`, `SOFR.csv`, `DFF.csv` (FRED) and `vix3m.csv` (Yahoo `^VIX3M`) feed the five weight-0 indicators. SOFR starts in April 2018 and FRED serves about 3 years of ICE spread history.
 
+## data/history/breadth_daily.csv
+
+`date, warn, red, n`: for every weekday since 1990, how many of the scored indicators (weight above 0) had a score of 50 or more (`warn`), 100 or more (`red`), out of the `n` that had data that day. `n` grows over the years, so compare shares, not counts. Regenerated from the raw data on every run by `scripts/build_lead.py`.
+
+## data/history/lead_times.json
+
+How each scored indicator behaved before past rises of the composite to Elevated (45). `episodes` lists the dates the composite first reached 45 after at least 90 days below it. Per indicator: `covered` (episodes with any score in the 180 days before), `hit` (of those, warned at some point in that window), `median_lead` (days before the episode of the first warning in the window; a value near 180 only means "already warning when the window opened"), `precision` (share of its warning days followed by an episode within 180 days) and `warn_days`. Descriptive only: few episodes, overlapping windows, revised data, and the composite includes each indicator, so it is partly circular.
+
 ## data/history/ind/<id>.csv
 
 One file per indicator: `date, value`. The value is the derived number the dashboard shows for that indicator (for example a year-on-year change or a drawdown, not the raw series), at the series' own native frequency since 1990, or since the source starts (FRED serves only about 3 years of credit spreads). Unlike the logs these files are regenerated from the raw data on every run, so data revisions flow through. The drawer draws the warn and critical lines from `latest.json`, and only offers day or week resolution when the series is really published that often.

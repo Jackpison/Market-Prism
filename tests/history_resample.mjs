@@ -37,7 +37,8 @@ const calm = syn.slice(0, 20).map(r => ({ ...r })); for (let i = 20; i < 35; i++
 const real = parseHistory(fs.readFileSync(new URL('../data/history/composite_daily.csv', import.meta.url), 'utf8'));
 const L = JSON.parse(fs.readFileSync(new URL('../data/indicators/latest.json', import.meta.url), 'utf8'));
 check(real && real.rows.length > 9000 && real.rows.every((r, i) => i === 0 || r.d > real.rows[i - 1].d), 'the committed history parses and is strictly ascending');
-check(Math.abs(real.rows[real.rows.length - 1].c - L.composite) < 0.11, `latest history row (${real.rows[real.rows.length - 1].c}) must equal latest.json composite (${L.composite})`);
+const genDow = new Date(L.generated).getUTCDay(), lastRow = real.rows[real.rows.length - 1];   // history logs weekdays only: a weekend data run has no row of its own
+check(genDow === 0 || genDow === 6 ? lastRow.d >= new Date(Date.parse(L.generated) - 3 * 864e5).toISOString().slice(0, 10) : Math.abs(lastRow.c - L.composite) < 0.11, `latest history row (${real.rows[real.rows.length - 1].c}) must equal latest.json composite (${L.composite})`);
 const RO = outlook(real.rows, L.regimes); check(RO && RO.regime === L.regime, 'outlook regime should equal latest.json regime');
 
 // per-indicator series
@@ -78,6 +79,33 @@ check(trendOf(ev[0], TRS).id === 'gold' && trendOf(ev[0], TRS).to === 'Smart Mon
 check(flips(ev, NOWMS, 30, TRS).gold === 2, 'flips counts trend moves inside the window only');
 check(filterWatched(ev, ['gold'], TRS, true).length === 4 && filterWatched(ev, ['other'], TRS, true).length === 1 && filterWatched(ev, [], TRS, false).length === 4, 'watched filter keeps non-trend events');
 check(byDay(recent(ev, NOWMS, 14)).map(g => g[0]).join() === '2026-12-03,2026-12-02,2026-11-27', 'byDay groups newest first');
+
+// ---- source reliability (trendsData.reliability) ----
+{
+  const { reliability } = await import('../js/trendsData.js');
+  const csv = ['date,source,ok,fail,state', '2026-11-01,hn,5,0,live', '2026-12-10,hn,5,0,live', '2026-12-10,formd,0,4,failed', '2026-12-11,formd,0,4,failed', '2026-12-11,hn,0,5,failed', '2026-12-12,hn,3,2,partial'].join('\n');
+  const r = reliability(csv, 30);
+  check(JSON.stringify(r.hn) === JSON.stringify({ worked: 2, days: 3 }), 'reliability: window and worked days');          // 2026-11-01 is outside the 30-day window
+  check(JSON.stringify(r.formd) === JSON.stringify({ worked: 0, days: 2 }), 'reliability: a source that always fails');
+  check(Object.keys(reliability('', 30)).length === 0 && Object.keys(reliability('junk\nx,y', 30)).length === 0, 'reliability: empty or junk input gives nothing');
+}
+
+// ---- lead line and breadth ----
+{
+  const { leadLine, breadthStats } = await import('../js/insights.js');
+  check(leadLine({ covered: 3, hit: 3, median_lead: 50, precision: .2, warn_days: 9 }) === null, 'leadLine: too few episodes gives nothing');
+  check(/already in warning in the 6 months before 7 of the 9 .* about 43 days before/.test(leadLine({ covered: 9, hit: 7, median_lead: 43, precision: .09, warn_days: 100 })), 'leadLine: hit count and typical lead');
+  check(!/typically/.test(leadLine({ covered: 11, hit: 10, median_lead: 178, precision: .3, warn_days: 100 })), 'leadLine: a lead at the window cap is not reported as a number');
+  check(/not in warning beforehand in any of the 11/.test(leadLine({ covered: 11, hit: 0, median_lead: null, precision: 0, warn_days: 5 })), 'leadLine: never warned first');
+  const lines = ['date,warn,red,n']; for (let i = 0; i < 400; i++) lines.push(`2025-${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')},${i === 399 ? 6 : i % 4},0,20`);
+  const B = breadthStats(lines.join('\n'));
+  check(B && B.today.warn === 6 && B.today.n === 20 && B.pctBelow === 100 && B.peak.warn === 6, 'breadthStats: today, percentile and peak');
+  check(breadthStats('') === null && breadthStats('date,warn,red,n\n2025-01-01,1,0,20') === null, 'breadthStats: empty or too short gives null');
+  const real = breadthStats(fs.readFileSync(new URL('../data/history/breadth_daily.csv', import.meta.url), 'utf8'));
+  check(real && real.today.n >= 20 && real.today.warn <= real.today.n && real.pctBelow >= 0 && real.pctBelow <= 100, 'the committed breadth file parses');
+  const lt = JSON.parse(fs.readFileSync(new URL('../data/history/lead_times.json', import.meta.url), 'utf8'));
+  check(lt.episodes.length >= 5 && Object.values(lt.indicators).every(v => v.hit <= v.covered), 'lead_times.json: episodes present and hits never exceed covered');
+}
 
 if (fail.length) { console.error('history tests FAILED:\n - ' + fail.join('\n - ')); process.exit(1); }
 console.log('history tests ok: parse, week and month resampling, ranges, outlook statistics, committed file agrees with latest.json');

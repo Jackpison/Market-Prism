@@ -109,6 +109,21 @@ def test_gdelt_circuit_breaker_and_arxiv_backoff():
         except Exception as e: assert "429" not in str(e), e              # an empty feed may fail later in zstat, but not on the 429
         assert 15 in sleeps, sleeps
     finally: F.get, F.time.sleep = og, os_; F._GD.update(exhausted=0, dead=None)
+def test_formd_falls_back_to_search_when_the_archives_host_refuses():
+    calls = []
+    saved = (F._sec_weeks, F.formd_filings)
+    def boom(): raise RuntimeError("HTTP Error 403: Forbidden")
+    F._sec_weeks = lambda q, forms: (calls.append((q, forms)), [1, 2, 1, 3, 2, 1, 2, 4])[1]; F.formd_filings = boom
+    try:
+        z = F.src_formd({"query": "x", "vc_terms": ["fusion", "small modular"]})
+        assert calls == [('"fusion"', "D"), ('"small modular"', "D")] and z["last"] == 8
+        def other(): raise RuntimeError("only 3 daily indexes retrieved")
+        F.formd_filings = other
+        try: F.src_formd({"query": "x", "vc_terms": ["fusion"]}); assert False, "other errors must not trigger the fallback"
+        except RuntimeError as e: assert "only 3" in str(e)
+    finally: F._sec_weeks, F.formd_filings = saved
+
+
 if __name__ == "__main__":
     for n, f in list(globals().items()):
         if n.startswith("test_"): f(); print("ok", n)

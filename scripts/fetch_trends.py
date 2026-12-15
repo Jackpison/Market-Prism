@@ -235,9 +235,22 @@ def formd_terms(t):
     generic = {"shortage", "squeeze", "crunch", "thesis", "demand", "supply", "price", "prices", "bid", "revival", "boom", "rally", "risk"}
     terms = t.get("vc_terms") or [w for w in re.findall(r"[A-Za-z][A-Za-z\-]{3,}", t["query"]) if w.lower() not in generic]
     return [re.compile(r"(?<![A-Za-z])" + re.escape(x.strip()) + r"(?![A-Za-z])", re.I) for x in terms]
+def _formd_via_search(t):
+    """Fallback when the EDGAR Archives host returns 403: weekly Form D hits for the trend's name keywords from efts search (same host as src_sec). Coarse: a hit means the term appears in the filing, mostly the entity name."""
+    terms = [x.pattern for x in formd_terms(t)][:3]
+    terms = [re.sub(r"\\(.)", r"\1", re.sub(r"\(\?<!\[A-Za-z\]\)|\(\?!\[A-Za-z\]\)", "", x)) for x in terms]
+    v = [0] * 8
+    for term in terms:
+        v = [a + b for a, b in zip(v, _sec_weeks('"%s"' % term, "D"))]
+    if sum(v) == 0: raise RuntimeError("no Form D hits for this trend's keywords (search fallback)")
+    return _weekly_z(v)
 def src_formd(t):
     """Weekly count of new Form D filers whose NAME contains a trend keyword (e.g. 'Fusion Energy Fund LP'). Names are a coarse proxy: Form D carries no business description."""
-    rx = formd_terms(t); rows = formd_filings()
+    try: rows = formd_filings()
+    except RuntimeError as e:
+        if "403" not in str(e): raise
+        return _formd_via_search(t)             # the Archives host refuses this runner: count via the full-text search endpoint that works for src_sec
+    rx = formd_terms(t)
     v = []
     for w in range(7, -1, -1):
         e = END - dt.timedelta(days=7 * w); s0 = e - dt.timedelta(days=6)
