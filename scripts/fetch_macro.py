@@ -62,13 +62,34 @@ def fiscal(name, path, date_f, val_f):
     with open(os.path.join(OUT, name + ".csv"), "w", newline="") as f:
         w = csv.writer(f); w.writerow(["DATE", name]); w.writerows(rows)
     return len(rows)
+def gscpi_parse(cells):
+    """cells: iterable of (date_cell, value_cell) from the NY Fed sheet. Keeps rows with a 'DD-Mon-YYYY' text date and a number; header and blank rows are skipped."""
+    out = []
+    for d, v in cells:
+        if not isinstance(d, str) or not isinstance(v, (int, float)) or isinstance(v, bool): continue
+        try: out.append((time.strftime("%Y-%m-%d", time.strptime(d.strip(), "%d-%b-%Y")), round(float(v), 4)))
+        except ValueError: continue
+    return out
+def gscpi():
+    """NY Fed Global Supply Chain Pressure Index (monthly, standard deviations from the average). Published only as a legacy .xls, so this needs the small pure-Python xlrd package (installed by the workflow); without it the series fails and the indicator goes stale."""
+    try: import xlrd
+    except ImportError: raise RuntimeError("xlrd is not installed (pip install xlrd)")
+    req = urllib.request.Request("https://www.newyorkfed.org/medialibrary/research/interactives/gscpi/downloads/gscpi_data.xlsx", headers=UA)
+    with urllib.request.urlopen(req, timeout=40) as r: blob = r.read()
+    if blob[:4] != b"\xd0\xcf\x11\xe0": raise RuntimeError("not an Excel 97-2003 file (the NY Fed may have changed the format)")
+    sh = xlrd.open_workbook(file_contents=blob).sheet_by_index(0)
+    rows = gscpi_parse((sh.cell_value(r, 0), sh.cell_value(r, 1)) for r in range(sh.nrows))
+    if len(rows) < 100: raise RuntimeError("only %d rows" % len(rows))
+    with open(os.path.join(OUT, "GSCPI.csv"), "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["DATE", "GSCPI"]); w.writerows(rows)
+    return len(rows)
 FISCAL_JOBS = [
     ("fiscal:DEBTPENNY", lambda: fiscal("DEBTPENNY", "v2/accounting/od/debt_to_penny?filter=record_date:gte:2000-01-01&sort=record_date&page%5Bsize%5D=10000&fields=record_date,tot_pub_debt_out_amt", "record_date", "tot_pub_debt_out_amt")),
     ("fiscal:AVGINTMKT", lambda: fiscal("AVGINTMKT", "v2/accounting/od/avg_interest_rates?filter=security_desc:eq:Total%20Marketable&sort=record_date&page%5Bsize%5D=1000&fields=record_date,security_desc,avg_interest_rate_amt", "record_date", "avg_interest_rate_amt")),
 ]
 jobs = [("fred:" + k, (lambda k=k, v=v: fred(k, v))) for k, v in FRED.items()]
 jobs += [("yahoo:" + k, (lambda k=k, v=v: yahoo(k, v))) for k, v in YAHOO.items()]
-jobs += FISCAL_JOBS
+jobs += FISCAL_JOBS + [("nyfed:GSCPI", gscpi)]
 jobs += [("squeeze", squeeze)]
 
 def run(job):

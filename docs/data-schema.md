@@ -52,6 +52,8 @@ Six more weight-0 indicators use FRED series `WRESBAL` (bank reserves), `BAMLC0A
 
 Three more use `GDPNOW` (Atlanta Fed GDP nowcast, via FRED) and two files written from the U.S. Treasury FiscalData API (no key): `macro/DEBTPENNY.csv` (total public debt, daily) and `macro/AVGINTMKT.csv` (average interest rate on marketable debt, monthly). Debt growth jumped in 2008-09 and 2020, so it is a coincident signal. All are weight 0 with unbacktested thresholds.
 
+`macro/GSCPI.csv` is the New York Fed's Global Supply Chain Pressure Index (monthly, standard deviations from average). The NY Fed publishes it only as a legacy `.xls` file, so `fetch_macro.py` reads it with `xlrd`, which the data workflow installs (pinned 2.0.2). If xlrd is missing or the format changes, that series fails and the indicator goes stale rather than breaking the run.
+
 ## data/history/breadth_daily.csv
 
 `date, warn, red, n`: for every weekday since 1990, how many of the scored indicators (weight above 0) had a score of 50 or more (`warn`), 100 or more (`red`), out of the `n` that had data that day. `n` grows over the years, so compare shares, not counts. Regenerated from the raw data on every run by `scripts/build_lead.py`.

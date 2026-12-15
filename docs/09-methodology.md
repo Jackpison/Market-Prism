@@ -60,3 +60,4 @@ Every row shows its observation date and a clock badge when a series is older th
 | Atlanta Fed GDPNow estimate (experimental) | growth | quarterly | lower worse | 1.0 | 0.0 |
 | U.S. federal debt growth, yoy (experimental) | liquidity | daily | higher worse | 10.0 | 18.0 |
 | Average interest rate on federal debt (experimental) | liquidity | monthly | higher worse | 4.0 | 5.0 |
+| Global supply chain pressure (NY Fed, experimental) | cross | monthly | higher worse | 1.0 | 2.0 |

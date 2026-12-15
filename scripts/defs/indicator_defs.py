@@ -189,7 +189,12 @@ I(id="gex",name="Dealer gamma exposure, GEX (experimental)",cat="vol",calc="sque
   logic="Not scored (weight 0) until validated. The average rate the Treasury pays on its marketable debt. Yellow above 4.0%, red above 5.0% (heuristic). It moves slowly because old debt is refinanced gradually.",
   why="The higher the average rate, the larger the share of tax revenue that goes to interest. It rose from about 1.5% in 2021 as cheap debt rolled over at higher yields.",
   history={"2008":"About 4% and falling.","2020":"Fell to about 1.6%.","2022":"Began rising from record lows."},
-  sources=["U.S. Treasury FiscalData, Average Interest Rates on Treasury Securities"],track="Monthly."),]
+  sources=["U.S. Treasury FiscalData, Average Interest Rates on Treasury Securities"],track="Monthly."),
+  I(id="gscpi",name="Global supply chain pressure (NY Fed, experimental)",cat="cross",calc="level",inputs={"main":["macro/GSCPI.csv"]},unit="sd",freq="monthly",direction="higher_worse",warn=1.0,crit=2.0,weight=0.0,
+  logic="Not scored (weight 0) until validated. New York Fed index in standard deviations from its long-run average (0 is normal). Yellow above +1, red above +2 (heuristic). Values above +2 occurred only in 2021-22.",
+  why="Shipping delays and shortages push goods prices up. The index peaked at 4.4 in late 2021, just before inflation hit a 40-year high.",
+  history={"2008":"Below zero as trade collapsed.","2020":"Rose through 2020 as supply chains broke.","2022":"Peaked at 4.4 in December 2021, then eased through 2022-23."},
+  sources=["Federal Reserve Bank of New York, GSCPI (published as an .xls file; read with xlrd)"],track="Monthly, early in the following month."),]
 cfg={"version":1,"note":"Thresholds are heuristics for monitoring, not forecasts. Edit and rerun scripts/build_indicators.py.","regimes":[{"max":25,"label":"Calm"},{"max":45,"label":"Watch"},{"max":65,"label":"Elevated"},{"max":101,"label":"Critical"}],"categories":CATS,"indicators":IND,
  "stale_days":{"daily":10,"weekly":16,"monthly":70,"quarterly":130}}
 out=os.path.join(os.path.dirname(__file__),"..","..","config","indicators.json")

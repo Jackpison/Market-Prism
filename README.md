@@ -25,7 +25,7 @@ Live site: **https://jackpison.github.io/Market-Prism/** · Atom alerts feed: [`
 | Area | What you get |
 |---|---|
 | **Overview** | Composite risk gauge and regime (Calm, Watch, Elevated, Critical), what is driving it, 5-year composite chart with regime bands, key indicator tiles, risk by area, yield-curve comparison, trend radar, recent changes, and your own watchlist |
-| **Radar** | 22 scored leading indicators (plus 14 experimental ones that are shown but not scored), measured against warning and critical thresholds, a filterable matrix, a detail drawer for each indicator (logic, thresholds, history, sources), a 15-year heatmap and a backtested track record against recessions and bear markets |
+| **Radar** | 22 scored leading indicators (plus 15 experimental ones that are shown but not scored), measured against warning and critical thresholds, a filterable matrix, a detail drawer for each indicator (logic, thresholds, history, sources), a 15-year heatmap and a backtested track record against recessions and bear markets |
 | **Yield curve** | Month-end Treasury curves since 1990 with a scrubber, inversion and steepening markers |
 | **Stress test** | Inflation, rates, oil and credit shocks with modelled impact and its uncertainty |
 | **Trends** | Narrative velocity vs capital backing for 13 themes, a Smart Money Inflow Index, DeFi liquidity, VC clusters, an asset-propagation network, a smart-money signal stream and a past-cycle overlay |
@@ -79,6 +79,7 @@ All free, all fetched by GitHub Actions on a schedule.
 | Source | Used for |
 |---|---|
 | FRED (St. Louis Fed) | Treasury yields, spreads, liquidity, financial conditions, claims, sentiment, permits, bank lending standards |
+| New York Fed | Global Supply Chain Pressure Index (monthly, `.xls`, read with `xlrd`) |
 | U.S. Treasury FiscalData | Total public debt (daily), average interest rate on federal debt (monthly); no key needed |
 | Yahoo Finance | Equity, volatility, commodity and FX series, ticker, options skew, 13F holder changes |
 | Coinbase public spot API | Live Bitcoin and Ether prices in the ticker, fetched by the browser every minute (no key, nothing sent but the request; if it fails the last data-run price stays). All other ticker prices are the last daily close |

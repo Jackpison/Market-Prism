@@ -27,6 +27,9 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python scripts/fetch_market_data.py
         continue-on-error: true
+      - name: Install xlrd (the NY Fed publishes its supply-chain index as a legacy .xls)
+        run: pip install xlrd==2.0.2
+        continue-on-error: true
       - name: Daily macro series
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}

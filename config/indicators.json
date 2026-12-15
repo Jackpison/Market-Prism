@@ -1069,6 +1069,34 @@
     "U.S. Treasury FiscalData, Average Interest Rates on Treasury Securities"
    ],
    "track": "Monthly."
+  },
+  {
+   "id": "gscpi",
+   "name": "Global supply chain pressure (NY Fed, experimental)",
+   "cat": "cross",
+   "calc": "level",
+   "inputs": {
+    "main": [
+     "macro/GSCPI.csv"
+    ]
+   },
+   "unit": "sd",
+   "freq": "monthly",
+   "direction": "higher_worse",
+   "warn": 1.0,
+   "crit": 2.0,
+   "weight": 0.0,
+   "logic": "Not scored (weight 0) until validated. New York Fed index in standard deviations from its long-run average (0 is normal). Yellow above +1, red above +2 (heuristic). Values above +2 occurred only in 2021-22.",
+   "why": "Shipping delays and shortages push goods prices up. The index peaked at 4.4 in late 2021, just before inflation hit a 40-year high.",
+   "history": {
+    "2008": "Below zero as trade collapsed.",
+    "2020": "Rose through 2020 as supply chains broke.",
+    "2022": "Peaked at 4.4 in December 2021, then eased through 2022-23."
+   },
+   "sources": [
+    "Federal Reserve Bank of New York, GSCPI (published as an .xls file; read with xlrd)"
+   ],
+   "track": "Monthly, early in the following month."
   }
  ],
  "stale_days": {

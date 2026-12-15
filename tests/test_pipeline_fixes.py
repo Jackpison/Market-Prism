@@ -140,6 +140,16 @@ def test_fiscal_fetcher_writes_clean_csv_and_rejects_short_answers():
     assert "page%5Bsize%5D" in src and "page[size]" not in src.split("FISCAL_JOBS")[1].split("]\n")[0]   # brackets must stay URL-encoded
 
 
+def test_gscpi_parser_skips_header_blanks_and_bad_cells():
+    src = open(os.path.join(ROOT, "scripts", "fetch_macro.py")).read()
+    import tempfile
+    head = re.sub(r"(?m)^OUT\s*=.*$", "OUT=%r" % tempfile.mkdtemp(), src[:src.index('jobs = [("fred:"')])
+    ns = {}; exec(compile(head, "fetch_macro", "exec"), ns)
+    cells = [("Date", "GSCPI"), ("", ""), ("31-Jan-1998", -1.1783953973935377), ("28-Feb-1998", 0), ("not a date", 1.0), ("31-Mar-1998", "n/a"), ("30-Apr-1998", True)]
+    assert ns["gscpi_parse"](cells) == [("1998-01-31", -1.1784), ("1998-02-28", 0.0)]
+    assert "xlrd==2.0.2" in open(os.path.join(ROOT, ".github", "workflows", "fetch-data.yml")).read()      # the workflow must install the parser
+
+
 if __name__ == "__main__":
     for n, f in list(globals().items()):
         if n.startswith("test_"): f(); print("ok", n)
