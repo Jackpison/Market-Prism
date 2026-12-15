@@ -1,6 +1,16 @@
 {
- "generated": "2026-12-15T06:53Z",
+ "generated": "2026-12-15T16:07Z",
  "events": [
+  {
+   "ts": "2026-12-15T16:07Z",
+   "kind": "quadrant",
+   "severity": "info",
+   "trend": "ai_infra",
+   "from": "Smart Money Stealth",
+   "to": "Dormant / Seed",
+   "title": "Generative AI infrastructure: Smart Money Stealth -> Dormant / Seed",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants. Shown on the site and in the feed; it does not open a GitHub issue."
+  },
   {
    "ts": "2026-12-15T06:53Z",
    "kind": "indicator",
