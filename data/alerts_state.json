@@ -1,6 +1,6 @@
 {
  "regime": "Watch",
- "composite": 39.4,
+ "composite": 38.6,
  "red": [
   "gex"
  ],
@@ -22,11 +22,11 @@
  "pending": {
   "grid_storage": [
    "Dormant / Seed",
-   1
+   2
   ],
   "agentic_ai": [
    "Retail Hype / Bubble",
-   1
+   2
   ]
  },
  "last_alert": {
