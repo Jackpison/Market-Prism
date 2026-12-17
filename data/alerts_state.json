@@ -1,6 +1,6 @@
 {
  "regime": "Watch",
- "composite": 38.6,
+ "composite": 38.9,
  "red": [
   "gex"
  ],
@@ -22,11 +22,11 @@
  "pending": {
   "ai_infra": [
    "Smart Money Stealth",
-   1
+   2
   ],
   "agentic_ai": [
    "Smart Money Stealth",
-   1
+   2
   ]
  },
  "last_alert": {
