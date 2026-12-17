@@ -27,7 +27,7 @@
  "summary": {
   "months": 203,
   "months_with_vintage": 203,
-  "mean_abs_diff": 0.89,
+  "mean_abs_diff": 0.9,
   "max_abs_diff": 6.7,
   "max_abs_diff_month": "2020-04",
   "regime_differs_months": 8

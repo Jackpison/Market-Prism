@@ -106,7 +106,7 @@
    "hit": 10,
    "median_lead": 139,
    "precision": 0.14,
-   "warn_days": 2674
+   "warn_days": 2673
   },
   "move": {
    "covered": 7,
@@ -162,7 +162,7 @@
    "hit": 4,
    "median_lead": 99,
    "precision": 0.17,
-   "warn_days": 1543
+   "warn_days": 1577
   },
   "sloos": {
    "covered": 11,
