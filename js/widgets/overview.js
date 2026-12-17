@@ -1,8 +1,8 @@
 import { $, $$, esc, getJSON, num, signed, unitFmt, STATUS, scoreColor, cssVar, loadScript, onTab } from '../util.js';
 import { explain } from '../regimeExplain.js';
 import { glossify } from '../glossary.js';
-import { loadHistory, resample, lastYears, autoRes, outlook, loadBreadth } from '../history.js';
-import { analogues, transitions, contributions, spells, breadthStats } from '../insights.js';
+import { loadHistory, resample, lastYears, autoRes, outlook, loadBreadth, loadAsof } from '../history.js';
+import { analogues, transitions, contributions, spells, breadthStats, asofStats } from '../insights.js';
 import { recent, trendOf, flips, filterWatched, byDay } from '../alertsView.js';
 import { icon } from '../icons.js';
 import { loadTrends, QUAD_CLASS } from '../trendsData.js';
@@ -171,11 +171,11 @@ function outlookCard(O, L) {
     <ul class="ol-legend">${O.share.map(s => `<li><i style="background:var(${regimeVar(s.label)})" aria-hidden="true"></i>${esc(s.label)} <b>${pc(s.pct)}%</b> of days</li>`).join('')}</ul>
     <p class="oh-note">Reconstructed from today's data with today's scoring, so past values can differ from what was published at the time. ${n0 ? `Early years rest on fewer indicators: ${n0.first.n} of ${scored} in ${yr(n0.first.d)}, ${n0.last.n} now.` : ''} <a href="#learn/methodology">Method and limits</a>. Raw files: <a href="data/history/composite_daily.csv">daily composite</a>.</p></section>`;
 }
-function insightCard(HS, L, BR) {
+function insightCard(HS, L, BR, AS) {
   const rows = HS.rows, A = analogues(rows), T3 = transitions(rows, L.regimes, 63), T6 = transitions(rows, L.regimes, 126), T12 = transitions(rows, L.regimes, 252);
   const C = contributions(rows, L.categories.map(c => ({ id: c.id, name: c.name, weight: c.weight })), 63);
   const SP = spells(rows, L.regimes).slice(0, 8);
-  if (!A.length && !T6 && !C && !SP.length && !BR) return '';
+  if (!A.length && !T6 && !C && !SP.length && !BR && !AS) return '';
   const mon = d => { const t = new Date(d + 'T00:00:00Z'); return t.toLocaleString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }); };
   const f0 = v => Math.round(v), sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
   const analog = A.length ? `<div class="ia-blk"><h3>Past months that looked like today</h3>
@@ -195,12 +195,16 @@ function insightCard(HS, L, BR) {
   const breadth = BR ? `<div class="ia-blk"><h3>Breadth: how many indicators are warning</h3>
     <p><b>${BR.today.warn} of ${BR.today.n}</b> scored indicators are in warning today${BR.today.red ? ` (${BR.today.red} in red)` : ''}. That share is higher than on ${BR.pctBelow}% of weekdays since ${esc(BR.first.slice(0, 4))}. The widest it has been was ${BR.peak.warn} of ${BR.peak.n} in ${esc(mon2(BR.peak.d))}.</p>
     <p class="oh-note">A warning is a score of 50 or more. Counted as a share because the number of indicators with data grows over the years, and early years rest on fewer of them.</p></div>` : '';
-  return `<section class="card ia"><div class="card-h"><h2>History in context</h2><span class="muted small">computed from the daily history</span></div><div class="ia-grid">${contrib}${trans}</div>${breadth}${hist}${analog}</section>`;
+  const asof = AS ? `<div class="ia-blk"><h3>As first published vs revised</h3>
+    <p>At the ${AS.n} month-ends from ${esc(mon2(AS.first))} to ${esc(mon2(AS.last))}, the composite computed from the data that existed then differed from today's reconstruction by <b>${AS.meanAbs.toFixed(1)} points</b> on average. The largest gap was ${Math.abs(AS.max.asof - AS.max.revised).toFixed(0)} points in ${esc(mon2(AS.max.d))}, and the regime label differed in <b>${AS.regimeDiff} of ${AS.n}</b> months.</p>
+    <div class="tw"><table class="ia-t"><thead><tr><th>Month</th><th class="n">As first published</th><th class="n">Today's data</th><th>Regime then → now</th></tr></thead><tbody>${AS.worst.map(w => `<tr><th scope="row">${esc(mon2(w.d))}</th><td class="n">${w.asof.toFixed(0)}</td><td class="n">${w.revised.toFixed(0)}</td><td>${w.from === w.to ? esc(w.from) + ' both' : esc(w.from) + ' → ' + esc(w.to)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="oh-note">The five largest gaps. Only the inputs that get revised (money supply, unemployment, jobless claims, consumer sentiment, building permits and the two financial-conditions indices) are taken as they stood then; market prices are never revised. Where the archive has no earlier version of a series, today's value is used for that month.</p></div>` : '';
+  return `<section class="card ia"><div class="card-h"><h2>History in context</h2><span class="muted small">computed from the daily history</span></div><div class="ia-grid">${contrib}${trans}</div>${breadth}${asof}${hist}${analog}</section>`;
 }
-function showHistory(root, HS, L, BRS) {
+function showHistory(root, HS, L, BRS, ASS) {
   const O = outlook(HS.rows, L.regimes), slot = $('#outlookSlot', root);
   if (slot && O) { slot.innerHTML = outlookCard(O, L); glossify(slot); }
-  const isl = $('#insightSlot', root); if (isl) { isl.innerHTML = insightCard(HS, L, BRS); glossify(isl); }
+  const isl = $('#insightSlot', root); if (isl) { isl.innerHTML = insightCard(HS, L, BRS, ASS); glossify(isl); }
   const row = $('#resRow', root); if (row) { row.hidden = false; syncRes(root); }
   const note = $('#ovNote', root); if (note) { const live = O && O.live; note.hidden = false; note.textContent = `Daily values from ${HS.rows[0].d.slice(0, 4)} are reconstructed from today's data${live ? `; rows from ${live} on are logged as they happen` : ''}. Early years use fewer indicators.`; }
 }
@@ -237,7 +241,7 @@ async function load() {
   root.innerHTML = `<div class="bento">${hero(L, BT, H)}${tiles(L)}${regimeCard(L)}<section class="c12" id="alertSlot"></section><section class="c12" id="outlookSlot"></section><section class="c12" id="insightSlot"></section><section class="c12" id="watchSlot"></section>${areasCard(L)}${yieldCard(Y)}${attention(L)}${trendsCard(M)}${feedCard(A, M)}</div>`;
   glossify(root.querySelector('.oh-text')); glossify(root.querySelector('.rx'));
   renderWatch(); renderAlerts(); countUp(root); tickNumbers(root);
-  Promise.all([loadHistory(), loadBreadth()]).then(([HS, br]) => { if (!HS) return; D.HS = HS; showHistory(root, HS, L, breadthStats(br)); renderAlerts(); if (window.Chart) buildCharts(D); });
+  Promise.all([loadHistory(), loadBreadth(), loadAsof()]).then(([HS, br, as]) => { if (!HS) return; D.HS = HS; showHistory(root, HS, L, breadthStats(br), asofStats(as, L.regimes)); renderAlerts(); if (window.Chart) buildCharts(D); });
   try { await loadScript('vendor/chart.umd.js'); buildCharts(D); } catch (e) { console.warn('[overview] charts unavailable', e); }
   root.addEventListener('click', e => {
     const tw = e.target.closest('[data-twatch]');

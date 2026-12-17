@@ -62,6 +62,14 @@ Three more use `GDPNOW` (Atlanta Fed GDP nowcast, via FRED) and two files writte
 
 How each scored indicator behaved before past rises of the composite to Elevated (45). `episodes` lists the dates the composite first reached 45 after at least 90 days below it. Per indicator: `covered` (episodes with any score in the 180 days before), `hit` (of those, warned at some point in that window), `median_lead` (days before the episode of the first warning in the window; a value near 180 only means "already warning when the window opened"), `precision` (share of its warning days followed by an episode within 180 days) and `warn_days`. Descriptive only: few episodes, overlapping windows, revised data, and the composite includes each indicator, so it is partly circular.
 
+## data/history/composite_asof.csv, indicators_asof.csv, vintage_coverage.json
+
+Release-date history: the composite as it would have been computed at each month-end from the data that existed then, next to today's reconstruction. Built by `scripts/build_vintage.py` from FRED's archive (ALFRED, no key).
+
+`composite_asof.csv` has `date, asof, revised, n_vint`: the month-end composite from vintage data, the month-end composite from today's data, and how many of the seven revision-prone inputs had a true vintage that month (0 means both columns are identical). `indicators_asof.csv` has `date, id, asof_value, asof_score, revised_value, revised_score` for the indicators built on those inputs. `vintage_coverage.json` lists the first month each series has a vintage and summary differences.
+
+Only the inputs that get revised are swapped: money supply (`M2SL`), unemployment (`UNRATE`, behind the Sahm rule), 4-week jobless claims (`IC4WSA`), consumer sentiment (`UMCSENT`), building permits (`PERMIT`) and the two financial-conditions indices (`NFCI`, `STLFSI4`). Market prices and rates are not revised. A series with no vintage that early (the archive starts later for some) falls back to today's data for that month. The as-of columns are frozen once written; the revised columns are recomputed every run. The workflow adds the newest completed month-end each month; the first backfill from January 2010 is slow (about 10 seconds per request).
+
 ## data/history/ind/<id>.csv
 
 One file per indicator: `date, value`. The value is the derived number the dashboard shows for that indicator (for example a year-on-year change or a drawdown, not the raw series), at the series' own native frequency since 1990, or since the source starts (FRED serves only about 3 years of credit spreads). Unlike the logs these files are regenerated from the raw data on every run, so data revisions flow through. The drawer draws the warn and critical lines from `latest.json`, and only offers day or week resolution when the series is really published that often.

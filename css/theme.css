@@ -779,3 +779,6 @@ abbr.term:hover{text-decoration-color:var(--acc)}abbr.term:focus-visible{outline
 .tk.is-live .tk-c{color:var(--ok,#3ddc97)}
 :root[data-theme=light] .tk-c,:root[data-mode=light] .tk-c{color:var(--muted)}
 :root[data-theme=light] .tk.is-live .tk-c,:root[data-mode=light] .tk.is-live .tk-c{color:var(--ok)}
+
+/* release-date history and breadth blocks sit below the two-column grid */
+.ia > .ia-blk{margin-top:22px}

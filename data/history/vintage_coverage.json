@@ -1,0 +1,36 @@
+{
+ "generated": "2026-12-17",
+ "start": "2010-01-31",
+ "series": {
+  "M2SL": {
+   "first_month": "2010-01"
+  },
+  "UNRATE": {
+   "first_month": "2010-01"
+  },
+  "IC4WSA": {
+   "first_month": "2010-01"
+  },
+  "UMCSENT": {
+   "first_month": "2010-01"
+  },
+  "PERMIT": {
+   "first_month": "2010-01"
+  },
+  "NFCI": {
+   "first_month": "2011-05"
+  },
+  "STLFSI4": {
+   "first_month": "2022-11"
+  }
+ },
+ "summary": {
+  "months": 203,
+  "months_with_vintage": 203,
+  "mean_abs_diff": 0.89,
+  "max_abs_diff": 6.7,
+  "max_abs_diff_month": "2020-04",
+  "regime_differs_months": 8
+ },
+ "note": "As-of values use FRED/ALFRED vintages for the revision-prone inputs only; other inputs are never revised. A series with no vintage that early falls back to today's data for that month."
+}

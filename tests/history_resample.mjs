@@ -107,5 +107,18 @@ check(byDay(recent(ev, NOWMS, 14)).map(g => g[0]).join() === '2026-12-03,2026-12
   check(lt.episodes.length >= 5 && Object.values(lt.indicators).every(v => v.hit <= v.covered), 'lead_times.json: episodes present and hits never exceed covered');
 }
 
+// ---- as first published vs revised ----
+{
+  const { asofStats } = await import('../js/insights.js');
+  const regimes = [{ max: 25, label: 'Calm' }, { max: 45, label: 'Watch' }, { max: 65, label: 'Elevated' }, { max: 101, label: 'Critical' }];
+  const L = ['date,asof,revised,n_vint']; for (let i = 0; i < 20; i++) L.push(`2012-${String(1 + (i % 12)).padStart(2, '0')}-28,${30 + i},${30 + i - (i === 7 ? 6 : 1)},${i === 3 ? 0 : 2}`);
+  const A = asofStats(L.join('\n'), regimes);
+  check(A && A.n === 19 && Math.abs(A.max.asof - A.max.revised) === 6 && A.worst.length === 5 && A.worst[0].d === L[8].split(',')[0], 'asofStats: months without a vintage are left out and the largest gap comes first');
+  check(A.regimeDiff >= 1 && A.worst[0].from !== undefined, 'asofStats: regime labels compared');
+  check(asofStats('', regimes) === null && asofStats('date,asof,revised,n_vint\n2012-01-31,30,29,2', regimes) === null, 'asofStats: too little data gives null');
+  const p = new URL('../data/history/composite_asof.csv', import.meta.url);
+  if (fs.existsSync(p)) { const R = asofStats(fs.readFileSync(p, 'utf8'), regimes); check(R && R.n > 100 && R.meanAbs >= 0 && R.meanAbs < 15, 'the committed as-of file parses and the typical gap is sane'); }
+}
+
 if (fail.length) { console.error('history tests FAILED:\n - ' + fail.join('\n - ')); process.exit(1); }
 console.log('history tests ok: parse, week and month resampling, ranges, outlook statistics, committed file agrees with latest.json');

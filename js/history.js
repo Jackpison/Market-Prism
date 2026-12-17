@@ -96,3 +96,7 @@ export const loadLeadTimes = () => _lead || (_lead = fetch('data/history/lead_ti
 let _br = null;
 /** Text of data/history/breadth_daily.csv, or '' when missing. */
 export const loadBreadth = () => _br || (_br = fetch('data/history/breadth_daily.csv').then(r => r.ok ? r.text() : '').catch(() => ''));
+
+let _as = null;
+/** Text of data/history/composite_asof.csv, or '' when missing. */
+export const loadAsof = () => _as || (_as = fetch('data/history/composite_asof.csv').then(r => r.ok ? r.text() : '').catch(() => ''));

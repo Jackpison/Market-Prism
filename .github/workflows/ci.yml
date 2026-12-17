@@ -44,6 +44,8 @@ jobs:
         run: python tests/test_digest.py
       - name: History file and logging tests
         run: python tests/test_history.py
+      - name: Release-date history tests
+        run: python tests/test_vintage.py
       - name: Design-token contrast (WCAG AA)
         run: python tests/check_contrast.py
       - name: Backtest runs on committed data

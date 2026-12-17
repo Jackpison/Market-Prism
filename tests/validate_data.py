@@ -135,6 +135,15 @@ try:
         if not (0 <= v["hit"] <= v["covered"]): err("data/history/lead_times.json", "hit must be within covered for " + k)
 except Exception as e: err("data/history/lead_times.json", "missing or unreadable (%s)" % e)
 
+ao = rows_of("data/history/composite_asof.csv") if os.path.exists(os.path.join(ROOT, "data", "history", "composite_asof.csv")) else []
+if ao:
+    ad = [r.get("date") for r in ao]
+    if ad != sorted(set(ad)): err("data/history/composite_asof.csv", "dates must be unique and ascending")
+    for r in ao:
+        try: a, rv, nv = float(r["asof"]), float(r["revised"]), int(r["n_vint"])
+        except Exception: err("data/history/composite_asof.csv", "non-numeric values on %s" % r.get("date")); break
+        if not (0 <= a <= 100 and 0 <= rv <= 100 and 0 <= nv <= 7): err("data/history/composite_asof.csv", "value out of range on %s" % r.get("date")); break
+
 # ---- yearly history: every year has a 500-1000 character narrative and consistent fields ----
 yrs = load("data/yearly/overview.json")
 if yrs:

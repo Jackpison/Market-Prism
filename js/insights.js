@@ -83,3 +83,18 @@ export function breadthStats(csv) {
   const t = rows[rows.length - 1], below = rows.filter(r => r.f < t.f).length, peak = rows.reduce((m, r) => r.f > m.f ? r : m, rows[0]);
   return { today: t, pctBelow: Math.round(below / rows.length * 100), peak, days: rows.length, first: rows[0].d };
 }
+
+/** "As first published vs revised" (data/history/composite_asof.csv: date,asof,revised,n_vint). Only months that rest on at least one true vintage count.
+ *  -> { n, first, last, meanAbs, max: {d, asof, revised}, regimeDiff, worst: [{d, asof, revised, from, to}] } or null with too little data. */
+export function asofStats(csv, regimes) {
+  const label = c => (regimes.find(r => c < r.max) || regimes[regimes.length - 1]).label;
+  const rows = String(csv || '').trim().split(/\r?\n/).slice(1).map(l => l.split(',')).filter(c => c.length >= 4 && /^\d{4}-\d{2}-\d{2}$/.test(c[0]) && c[1] !== '' && c[2] !== '' && +c[3] > 0)
+    .map(c => ({ d: c[0], asof: +c[1], revised: +c[2] })).filter(r => isFinite(r.asof) && isFinite(r.revised));
+  if (rows.length < 12) return null;
+  const diff = r => Math.abs(r.asof - r.revised), sorted = [...rows].sort((a, b) => diff(b) - diff(a));
+  return {
+    n: rows.length, first: rows[0].d, last: rows[rows.length - 1].d, meanAbs: rows.reduce((s, r) => s + diff(r), 0) / rows.length,
+    max: sorted[0], regimeDiff: rows.filter(r => label(r.asof) !== label(r.revised)).length,
+    worst: sorted.slice(0, 5).map(r => ({ ...r, from: label(r.asof), to: label(r.revised) })),
+  };
+}
