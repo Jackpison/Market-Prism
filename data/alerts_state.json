@@ -15,18 +15,14 @@
   "quantum": "Dormant / Seed",
   "humanoid": "Dormant / Seed",
   "glp1": "Smart Money Stealth",
-  "crypto_defi": "Dormant / Seed",
+  "crypto_defi": "Retail Hype / Bubble",
   "stablecoins": "Dormant / Seed",
   "agentic_ai": "Smart Money Stealth"
  },
  "pending": {
-  "crypto_defi": [
-   "Retail Hype / Bubble",
-   2
-  ],
   "agentic_ai": [
    "Mainstream Trend",
-   1
+   2
   ]
  },
  "last_alert": {
