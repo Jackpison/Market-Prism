@@ -280,9 +280,10 @@ date,source,ok,fail,state
 2026-12-16,defillama_dex,1,0,live
 2026-12-16,defillama_stable,1,0,live
 2026-12-16,defillama_tvl,1,0,live
-2026-12-16,formd,11,2,partial
+2026-12-16,formd,9,4,partial
 2026-12-16,fred,57,0,live
-2026-12-16,gdelt,4,4,partial
+2026-12-16,gdelt,2,4,partial
+2026-12-16,gdelt_tone,0,2,failed
 2026-12-16,github,13,0,live
 2026-12-16,hn,13,0,live
 2026-12-16,inst13f,42,0,live
