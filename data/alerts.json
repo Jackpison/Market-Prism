@@ -1,6 +1,13 @@
 {
- "generated": "2026-12-17T22:06Z",
+ "generated": "2026-12-18T01:36Z",
  "events": [
+  {
+   "ts": "2026-12-18T01:36Z",
+   "kind": "indicator",
+   "severity": "info",
+   "title": "Dealer gamma exposure, GEX (experimental) recovered from red",
+   "detail": "Back below its critical threshold."
+  },
   {
    "ts": "2026-12-16T16:52Z",
    "kind": "quadrant",
