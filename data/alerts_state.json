@@ -20,15 +20,23 @@
  "pending": {
   "agentic_ai": [
    "Dormant / Seed",
+   2
+  ],
+  "ai_infra": [
+   "Smart Money Stealth",
    1
   ],
-  "copper": [
-   "Dormant / Seed",
-   2
+  "ai_power": [
+   "Smart Money Stealth",
+   1
   ],
-  "crypto_defi": [
-   "Dormant / Seed",
-   2
+  "gold": [
+   "Smart Money Stealth",
+   1
+  ],
+  "quantum": [
+   "Smart Money Stealth",
+   1
   ]
  },
  "last_alert": {
