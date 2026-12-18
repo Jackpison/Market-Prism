@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17",
+ "generated": "2026-12-18",
  "window_days": 180,
  "episode_level": 45,
  "episodes": [
@@ -29,7 +29,7 @@
    "hit": 11,
    "median_lead": 179,
    "precision": 0.3,
-   "warn_days": 3679
+   "warn_days": 3680
   },
   "netliq": {
    "covered": 7,
@@ -71,14 +71,14 @@
    "hit": 7,
    "median_lead": 161,
    "precision": 0.16,
-   "warn_days": 1907
+   "warn_days": 1908
   },
   "usd": {
    "covered": 10,
    "hit": 3,
    "median_lead": 133,
    "precision": 0.06,
-   "warn_days": 1454
+   "warn_days": 1455
   },
   "cugold": {
    "covered": 7,
@@ -92,7 +92,7 @@
    "hit": 8,
    "median_lead": 43,
    "precision": 0.09,
-   "warn_days": 1379
+   "warn_days": 1380
   },
   "be10": {
    "covered": 7,
@@ -155,14 +155,14 @@
    "hit": 2,
    "median_lead": 120,
    "precision": 0.13,
-   "warn_days": 819
+   "warn_days": 820
   },
   "permits": {
    "covered": 11,
    "hit": 4,
    "median_lead": 99,
    "precision": 0.17,
-   "warn_days": 1577
+   "warn_days": 1578
   },
   "sloos": {
    "covered": 11,
