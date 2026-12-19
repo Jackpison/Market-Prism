@@ -1,6 +1,16 @@
 {
- "generated": "2026-12-19T01:28Z",
+ "generated": "2026-12-19T03:59Z",
  "events": [
+  {
+   "ts": "2026-12-19T03:59Z",
+   "kind": "quadrant",
+   "severity": "info",
+   "trend": "humanoid",
+   "from": "Dormant / Seed",
+   "to": "Smart Money Stealth",
+   "title": "Humanoid robots & physical AI: Dormant / Seed -> Smart Money Stealth",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants. Shown on the site and in the feed; it does not open a GitHub issue."
+  },
   {
    "ts": "2026-12-19T01:28Z",
    "kind": "quadrant",
