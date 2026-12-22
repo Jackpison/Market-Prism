@@ -1,6 +1,6 @@
 {
  "regime": "Watch",
- "composite": 35.9,
+ "composite": 35.7,
  "red": [],
  "quads": {
   "ai_infra": "Smart Money Stealth",
@@ -20,19 +20,19 @@
  "pending": {
   "agentic_ai": [
    "Mainstream Trend",
-   1
+   2
   ],
   "uranium": [
    "Smart Money Stealth",
-   1
+   2
   ],
   "copper": [
    "Smart Money Stealth",
-   1
+   2
   ],
   "crypto_defi": [
    "Retail Hype / Bubble",
-   1
+   2
   ]
  },
  "last_alert": {
