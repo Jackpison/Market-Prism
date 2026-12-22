@@ -48,9 +48,9 @@ All three files are written by `python scripts/build_history.py`, which the dail
 
 `macro/BAMLH0A3HYC.csv`, `CCSA.csv`, `SOFR.csv`, `DFF.csv` (FRED) and `vix3m.csv` (Yahoo `^VIX3M`) feed the five weight-0 indicators. SOFR starts in April 2018 and FRED serves about 3 years of ICE spread history.
 
-Six more weight-0 indicators use FRED series `WRESBAL` (bank reserves), `BAMLC0A4CBBB` (BBB spread; about 3 years of history), `DFII10` (10-year real yield), `JTSJOL` (job openings), `DRCCLACBS` (credit-card delinquency, quarterly) and `USEPUINDXM` (economic policy uncertainty, monthly). Their thresholds are heuristics that have not been backtested, so they stay unscored until reviewed.
+Six more weight-0 indicators use FRED series `WRESBAL` (bank reserves), `BAMLC0A4CBBB` (BBB spread; about 3 years of history), `DFII10` (10-year real yield), `JTSJOL` (job openings), `DRCCLACBS` (credit-card delinquency, quarterly) and `USEPUINDXM` (economic policy uncertainty, monthly). Their thresholds are heuristics that are not tuned to outcomes (see `docs/08-backtest.md` for how each one did), so they stay unscored.
 
-Three more use `GDPNOW` (Atlanta Fed GDP nowcast, via FRED) and two files written from the U.S. Treasury FiscalData API (no key): `macro/DEBTPENNY.csv` (total public debt, daily) and `macro/AVGINTMKT.csv` (average interest rate on marketable debt, monthly). Debt growth jumped in 2008-09 and 2020, so it is a coincident signal. All are weight 0 with unbacktested thresholds.
+Three more use `GDPNOW` (Atlanta Fed GDP nowcast, via FRED) and two files written from the U.S. Treasury FiscalData API (no key): `macro/DEBTPENNY.csv` (total public debt, daily) and `macro/AVGINTMKT.csv` (average interest rate on marketable debt, monthly). Debt growth jumped in 2008-09 and 2020, so it is a coincident signal. All are weight 0.
 
 `macro/GSCPI.csv` is the New York Fed's Global Supply Chain Pressure Index (monthly, standard deviations from average). The NY Fed publishes it only as a legacy `.xls` file, so `fetch_macro.py` reads it with `xlrd`, which the data workflow installs (pinned 2.0.2). If xlrd is missing or the format changes, that series fails and the indicator goes stale rather than breaking the run.
 
@@ -60,15 +60,22 @@ Three more use `GDPNOW` (Atlanta Fed GDP nowcast, via FRED) and two files writte
 
 ## data/history/lead_times.json
 
-How each scored indicator behaved before past rises of the composite to Elevated (45). `episodes` lists the dates the composite first reached 45 after at least 90 days below it. Per indicator: `covered` (episodes with any score in the 180 days before), `hit` (of those, warned at some point in that window), `median_lead` (days before the episode of the first warning in the window; a value near 180 only means "already warning when the window opened"), `precision` (share of its warning days followed by an episode within 180 days) and `warn_days`. Descriptive only: few episodes, overlapping windows, revised data, and the composite includes each indicator, so it is partly circular.
+How each scored indicator behaved before past rises of the composite to Elevated (45, after at least 90 days below it). For each indicator the rises are found on the composite computed without that indicator. `covered`, `hit` (it warned in the 180 days before, the day itself not counted) and `precision` (share of warning days followed by a rise within 180 days, leaving out days whose outcome is not known yet and days already Elevated) come with their chance levels: `window_rate` for `hit / covered` and `base_rate` for `precision`. Without a clear gap to chance the indicator showed no early-warning value here. `median_lead` is capped at 180. There are only 5 to 12 rises per indicator, and the data are revised and dated by period.
 
 ## data/history/composite_asof.csv, indicators_asof.csv, vintage_coverage.json
 
-Release-date history: the composite as it would have been computed at each month-end from the data that existed then, next to today's reconstruction. Built by `scripts/build_vintage.py` from FRED's archive (ALFRED, no key).
+Release-date history at month-ends since January 2010, built by `scripts/build_vintage.py` from FRED's archive (ALFRED, no key).
 
-`composite_asof.csv` has `date, asof, revised, n_vint`: the month-end composite from vintage data, the month-end composite from today's data, and how many of the seven revision-prone inputs had a true vintage that month (0 means both columns are identical). `indicators_asof.csv` has `date, id, asof_value, asof_score, revised_value, revised_score` for the indicators built on those inputs. `vintage_coverage.json` lists the first month each series has a vintage and summary differences.
+`composite_asof.csv` has `date, asof, known, revised, n_vint`:
 
-Only the inputs that get revised are swapped: money supply (`M2SL`), unemployment (`UNRATE`, behind the Sahm rule), 4-week jobless claims (`IC4WSA`), consumer sentiment (`UMCSENT`), building permits (`PERMIT`) and the two financial-conditions indices (`NFCI`, `STLFSI4`). Market prices and rates are not revised. A series with no vintage that early (the archive starts later for some) falls back to today's data for that month. The as-of columns are frozen once written; the revised columns are recomputed every run. The workflow adds the newest completed month-end each month; the first backfill from January 2010 is slow (about 10 seconds per request).
+- `asof`: the composite from the data that was out at the time.
+- `known`: today's values, but only for the observations that had been released by then. `asof - known` is the effect of revisions.
+- `revised`: the reconstruction as `composite_daily.csv` does it, with figures dated by the period they describe. `known - revised` is the effect of release timing: a 30 April row already contains April unemployment, which came out in May.
+- `n_vint`: how many of the eight late or revised inputs had a true archive version that month.
+
+`indicators_asof.csv` has `date, id, asof_obs, asof_value, asof_score, revised_value, revised_score` (`asof_obs` is the newest observation out by then). `vintage_coverage.json` lists the first month each series has a version and summary differences.
+
+The inputs are `M2SL`, `UNRATE`, `IC4WSA`, `UMCSENT`, `PERMIT`, `DRTSCILM`, `NFCI` and `STLFSI4`. Where the archive has no earlier version (NFCI before May 2011, STLFSI4 before November 2022), today's value is used. As-of columns are frozen once written; the others are recomputed every run. A month where a request fails is left out and retried.
 
 ## data/history/ind/<id>.csv
 

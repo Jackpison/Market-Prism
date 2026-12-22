@@ -804,11 +804,12 @@
    "crit": 0.4,
    "weight": 0.0,
    "logic": "Not scored (weight 0) until validated. The overnight secured rate against the policy rate. Yellow above 0.15pp, red above 0.40pp (heuristic).",
-   "why": "When repo funding costs more than the policy rate, cash is scarce in the plumbing of the system. Spikes preceded the September 2019 repo squeeze.",
+   "why": "When repo funding costs more than the policy rate, cash is scarce in the plumbing of the system. The September 2019 repo squeeze showed up here as a one-day spike.",
    "history": {
     "2008": "n/a (SOFR starts in 2018)",
-    "2020": "Spiked in March 2020 before the Fed backstops.",
-    "2022": "Mostly small positive gaps."
+    "2019": "Jumped to 2.95pp on 17 September 2019, the repo squeeze.",
+    "2020": "Reached 0.29pp in March 2020 before the Fed backstops.",
+    "2022": "Slightly negative all year."
    },
    "sources": [
     "FRED SOFR (NY Fed) and DFF (effective fed funds)"
@@ -859,12 +860,12 @@
    "warn": 2.25,
    "crit": 3.0,
    "weight": 0.0,
-   "logic": "Not scored (weight 0) until validated. Yellow above 2.25%, red above 3.0% (heuristic; the series peaked near 2.5% in 2023). A high real yield is tight financial conditions, not stress in itself.",
+   "logic": "Not scored (weight 0) until validated. Yellow above 2.25%, red above 3.0% (heuristic; the series reached 3.15% in November 2008 and 2.5% in October 2023). A high real yield is tight financial conditions, not stress in itself.",
    "why": "The inflation-adjusted cost of long money. Rising fast, it pressures valuations, housing and anyone who must refinance.",
    "history": {
     "2008": "Spiked briefly in late 2008 as liquidity vanished.",
     "2020": "Fell below zero as the Fed cut.",
-    "2022": "Rose from about -1% to above 1.5%, the fastest tightening in decades."
+    "2022": "Rose from about -1% in March to above 1.5% in the autumn."
    },
    "sources": [
     "FRED DFII10 (US Treasury, via Federal Reserve)"
@@ -885,10 +886,10 @@
    "unit": "%",
    "freq": "weekly",
    "direction": "lower_worse",
-   "warn": -5.0,
-   "crit": -15.0,
+   "warn": -20.0,
+   "crit": -30.0,
    "weight": 0.0,
-   "logic": "Not scored (weight 0) until validated. Yellow when reserves are 5% below a year ago, red at 15% below (heuristic).",
+   "logic": "Not scored (weight 0) until validated. Yellow when reserves are 20% below a year ago, red at 30% below: roughly the lowest tenth and twentieth of readings since 2003.",
    "why": "Reserves are the cash banks hold at the Fed. When they shrink quickly the system gets less forgiving, and the 2019 repo squeeze came as reserves approached what banks needed.",
    "history": {
     "2008": "Surged after the crisis as the Fed expanded its balance sheet.",
@@ -922,7 +923,7 @@
    "history": {
     "2008": "Fell more than 30% yoy through 2008-09.",
     "2020": "Collapsed in spring 2020, then rebounded.",
-    "2022": "Fell steadily from the 12 million peak."
+    "2022": "Slowed from strong growth to a small yoy decline; the larger falls came in 2023."
    },
    "sources": [
     "FRED JTSJOL (BLS JOLTS)"
@@ -942,10 +943,10 @@
    "unit": "%",
    "freq": "quarterly",
    "direction": "higher_worse",
-   "warn": 4.5,
+   "warn": 5.0,
    "crit": 6.0,
    "weight": 0.0,
-   "logic": "Not scored (weight 0) until validated. Yellow above 4.5% of card balances delinquent, red above 6.0% (heuristic).",
+   "logic": "Not scored (weight 0) until validated. Yellow above 5.0% of card balances delinquent (about the highest tenth of readings since 1991), red above 6.0% (heuristic).",
    "why": "Households miss card payments before they miss mortgage payments, so this shows strain on the consumer early, though quarterly and late.",
    "history": {
     "2008": "Climbed above 6% in 2009-10.",
@@ -973,11 +974,11 @@
    "warn": 200.0,
    "crit": 300.0,
    "weight": 0.0,
-   "logic": "Not scored (weight 0) until validated. Newspaper-based index (Baker, Bloom and Davis). Yellow above 200, red above 300 (heuristic; the long-run average is about 110).",
+   "logic": "Not scored (weight 0) until validated. Newspaper-based index (Baker, Bloom and Davis). Yellow above 200, red above 300 (heuristic; the long-run average is about 120).",
    "why": "Counts how often newspapers pair the economy, policy and uncertainty. High readings come with firms delaying hiring and investment.",
    "history": {
     "2008": "Rose through the crisis.",
-    "2020": "Record highs in spring 2020.",
+    "2020": "Reached about 350 in May 2020, a record then; April 2025 was higher, near 460.",
     "2022": "Elevated through the inflation and war shocks."
    },
    "sources": [
@@ -1005,7 +1006,7 @@
    "why": "Official GDP arrives weeks after the quarter ends. GDPNow turns each new data release into a running estimate, so it shows the direction of the economy long before the official figure.",
    "history": {
     "2008": "Not available (the series starts in 2011).",
-    "2020": "Fell to about -50% for Q2 2020.",
+    "2020": "The final estimate for Q2 2020 was about -32%.",
     "2022": "Hovered near 0% in the first half of 2022."
    },
    "sources": [
@@ -1086,11 +1087,11 @@
    "warn": 1.0,
    "crit": 2.0,
    "weight": 0.0,
-   "logic": "Not scored (weight 0) until validated. New York Fed index in standard deviations from its long-run average (0 is normal). Yellow above +1, red above +2 (heuristic). Values above +2 occurred only in 2021-22.",
+   "logic": "Not scored (weight 0) until validated. New York Fed index in standard deviations from its long-run average (0 is normal). Yellow above +1, red above +2 (heuristic). Values above +2 occurred in spring 2020 and in 2021-22.",
    "why": "Shipping delays and shortages push goods prices up. The index peaked at 4.4 in late 2021, just before inflation hit a 40-year high.",
    "history": {
     "2008": "Below zero as trade collapsed.",
-    "2020": "Rose through 2020 as supply chains broke.",
+    "2020": "Jumped to 3.4 in April 2020 as factories and ports shut.",
     "2022": "Peaked at 4.4 in December 2021, then eased through 2022-23."
    },
    "sources": [

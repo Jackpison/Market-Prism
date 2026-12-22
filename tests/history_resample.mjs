@@ -93,10 +93,11 @@ check(byDay(recent(ev, NOWMS, 14)).map(g => g[0]).join() === '2026-12-03,2026-12
 // ---- lead line and breadth ----
 {
   const { leadLine, breadthStats } = await import('../js/insights.js');
-  check(leadLine({ covered: 3, hit: 3, median_lead: 50, precision: .2, warn_days: 9 }) === null, 'leadLine: too few episodes gives nothing');
-  check(/already in warning in the 6 months before 7 of the 9 .* about 43 days before/.test(leadLine({ covered: 9, hit: 7, median_lead: 43, precision: .09, warn_days: 100 })), 'leadLine: hit count and typical lead');
-  check(!/typically/.test(leadLine({ covered: 11, hit: 10, median_lead: 178, precision: .3, warn_days: 100 })), 'leadLine: a lead at the window cap is not reported as a number');
-  check(/not in warning beforehand in any of the 11/.test(leadLine({ covered: 11, hit: 0, median_lead: null, precision: 0, warn_days: 5 })), 'leadLine: never warned first');
+  const ls = o => leadLine({ covered: 9, hit: 6, window_rate: .38, precision: .27, base_rate: .12, warn_days: 100, ...o });
+  check(ls({ covered: 3, hit: 3 }) === null && ls({ window_rate: null }) === null, 'leadLine: too few rises, or no chance level, gives nothing');
+  check(/before 6 of 9 past rises to Elevated \(67%\); any 6-month stretch had a warning 38%/.test(ls({})) && /27% of the time, against 12% for any day: better than chance/.test(ls({})), 'leadLine: hits and follow-through are shown next to chance');
+  check(/about the same as chance/.test(ls({ precision: .13 })) && /worse than chance/.test(ls({ precision: 0 })), 'leadLine: no credit without a clear gap');
+  check(!/After a warning day/.test(ls({ precision: null })), 'leadLine: no follow-through claim without settled warnings');
   const lines = ['date,warn,red,n']; for (let i = 0; i < 400; i++) lines.push(`2025-${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')},${i === 399 ? 6 : i % 4},0,20`);
   const B = breadthStats(lines.join('\n'));
   check(B && B.today.warn === 6 && B.today.n === 20 && B.pctBelow === 100 && B.peak.warn === 6, 'breadthStats: today, percentile and peak');
@@ -111,11 +112,11 @@ check(byDay(recent(ev, NOWMS, 14)).map(g => g[0]).join() === '2026-12-03,2026-12
 {
   const { asofStats } = await import('../js/insights.js');
   const regimes = [{ max: 25, label: 'Calm' }, { max: 45, label: 'Watch' }, { max: 65, label: 'Elevated' }, { max: 101, label: 'Critical' }];
-  const L = ['date,asof,revised,n_vint']; for (let i = 0; i < 20; i++) L.push(`2012-${String(1 + (i % 12)).padStart(2, '0')}-28,${30 + i},${30 + i - (i === 7 ? 6 : 1)},${i === 3 ? 0 : 2}`);
+  const L = ['date,asof,known,revised,n_vint']; for (let i = 0; i < 20; i++) L.push(`2012-${String(1 + (i % 12)).padStart(2, '0')}-28,${30 + i},${31 + i},${30 + i - (i === 7 ? 6 : 1)},${i === 3 ? 0 : 2}`);
   const A = asofStats(L.join('\n'), regimes);
   check(A && A.n === 19 && Math.abs(A.max.asof - A.max.revised) === 6 && A.worst.length === 5 && A.worst[0].d === L[8].split(',')[0], 'asofStats: months without a vintage are left out and the largest gap comes first');
-  check(A.regimeDiff >= 1 && A.worst[0].from !== undefined, 'asofStats: regime labels compared');
-  check(asofStats('', regimes) === null && asofStats('date,asof,revised,n_vint\n2012-01-31,30,29,2', regimes) === null, 'asofStats: too little data gives null');
+  check(Math.abs(A.meanRevision - 1) < 1e-9 && Math.abs(A.meanTiming - (18 * 2 + 7) / 19) < 1e-9 && A.regimeDiff >= 1, 'asofStats: revision and timing effects are separated');
+  check(asofStats('', regimes) === null && asofStats('date,asof,known,revised,n_vint\n2012-01-31,30,30,29,2', regimes) === null, 'asofStats: too little data gives null');
   const p = new URL('../data/history/composite_asof.csv', import.meta.url);
   if (fs.existsSync(p)) { const R = asofStats(fs.readFileSync(p, 'utf8'), regimes); check(R && R.n > 100 && R.meanAbs >= 0 && R.meanAbs < 15, 'the committed as-of file parses and the typical gap is sane'); }
 }

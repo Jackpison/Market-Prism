@@ -116,7 +116,7 @@ def test_formd_falls_back_to_search_when_the_archives_host_refuses():
     F._sec_weeks = lambda q, forms: (calls.append((q, forms)), [1, 2, 1, 3, 2, 1, 2, 4])[1]; F.formd_filings = boom
     try:
         z = F.src_formd({"query": "x", "vc_terms": ["fusion", "small modular"]})
-        assert calls == [('"fusion"', "D"), ('"small modular"', "D")] and z["last"] == 8
+        assert calls == [('"fusion" OR "small modular"', "D")] and z["last"] == 4 and z["via"] == "search"      # one query: a filing matching both counts once
         def other(): raise RuntimeError("only 3 daily indexes retrieved")
         F.formd_filings = other
         try: F.src_formd({"query": "x", "vc_terms": ["fusion"]}); assert False, "other errors must not trigger the fallback"

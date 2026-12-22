@@ -65,14 +65,14 @@ export function spells(rows, regimes, minDays = 10) {
 }
 const DAYMS = 864e5;
 
-/** One honest sentence about how an indicator behaved before past rises to Elevated (data/history/lead_times.json), or null with too few episodes covered. */
+/** How an indicator behaved before past rises to Elevated (data/history/lead_times.json), always next to what chance alone would give. Null with too few rises covered. */
 export function leadLine(st, windowDays = 180, minCovered = 5) {
-  if (!st || !(st.covered >= minCovered)) return null;
-  const lead = st.median_lead != null && st.median_lead < windowDays - 5 ? `, typically about ${st.median_lead} days before` : '';
-  const first = st.hit === 0 ? `It was not in warning beforehand in any of the ${st.covered} past rises to Elevated it covers.`
-    : `It was already in warning in the ${Math.round(windowDays / 30)} months before ${st.hit} of the ${st.covered} past rises to Elevated it covers${lead}.`;
-  const prec = st.precision != null && st.warn_days > 0 ? ` On days it warned, a rise followed within ${Math.round(windowDays / 30)} months ${Math.round(st.precision * 100)}% of the time.` : '';
-  return first + prec;
+  if (!st || !(st.covered >= minCovered) || st.window_rate == null) return null;
+  const mo = Math.round(windowDays / 30), pc = v => Math.round(v * 100) + '%';
+  const first = `It was in warning at some point in the ${mo} months before ${st.hit} of ${st.covered} past rises to Elevated (${pc(st.hit / st.covered)}); any ${mo}-month stretch had a warning ${pc(st.window_rate)} of the time.`;
+  if (st.precision == null || st.base_rate == null) return first;
+  const v = st.precision >= st.base_rate * 1.5 && st.precision - st.base_rate >= 0.05 ? 'better than chance in this small sample' : st.precision <= st.base_rate * 0.67 ? 'worse than chance' : 'about the same as chance';
+  return `${first} After a warning day, a rise followed within ${mo} months ${pc(st.precision)} of the time, against ${pc(st.base_rate)} for any day: ${v}.`;
 }
 
 /** Breadth (data/history/breadth_daily.csv: date,warn,red,n): how many scored indicators are in warning today, and how unusual that is. Share, not count, because the number of indicators with data grows over the years. */
@@ -84,16 +84,18 @@ export function breadthStats(csv) {
   return { today: t, pctBelow: Math.round(below / rows.length * 100), peak, days: rows.length, first: rows[0].d };
 }
 
-/** "As first published vs revised" (data/history/composite_asof.csv: date,asof,revised,n_vint). Only months that rest on at least one true vintage count.
- *  -> { n, first, last, meanAbs, max: {d, asof, revised}, regimeDiff, worst: [{d, asof, revised, from, to}] } or null with too little data. */
+/** "As first published vs today" (data/history/composite_asof.csv: date,asof,known,revised,n_vint). known = today's values limited to what had been released by then,
+ *  so asof - known is the effect of revisions and known - revised the effect of release timing. Only months with at least one true vintage count.
+ *  -> { n, first, last, meanAbs, meanRevision, meanTiming, max, regimeDiff, worst: [{d, asof, known, revised, from, to}] } or null with too little data. */
 export function asofStats(csv, regimes) {
   const label = c => (regimes.find(r => c < r.max) || regimes[regimes.length - 1]).label;
-  const rows = String(csv || '').trim().split(/\r?\n/).slice(1).map(l => l.split(',')).filter(c => c.length >= 4 && /^\d{4}-\d{2}-\d{2}$/.test(c[0]) && c[1] !== '' && c[2] !== '' && +c[3] > 0)
-    .map(c => ({ d: c[0], asof: +c[1], revised: +c[2] })).filter(r => isFinite(r.asof) && isFinite(r.revised));
+  const rows = String(csv || '').trim().split(/\r?\n/).slice(1).map(l => l.split(',')).filter(c => c.length >= 5 && /^\d{4}-\d{2}-\d{2}$/.test(c[0]) && c[1] !== '' && c[2] !== '' && c[3] !== '' && +c[4] > 0)
+    .map(c => ({ d: c[0], asof: +c[1], known: +c[2], revised: +c[3] })).filter(r => isFinite(r.asof) && isFinite(r.known) && isFinite(r.revised));
   if (rows.length < 12) return null;
   const diff = r => Math.abs(r.asof - r.revised), sorted = [...rows].sort((a, b) => diff(b) - diff(a));
   return {
     n: rows.length, first: rows[0].d, last: rows[rows.length - 1].d, meanAbs: rows.reduce((s, r) => s + diff(r), 0) / rows.length,
+    meanRevision: rows.reduce((s, r) => s + Math.abs(r.asof - r.known), 0) / rows.length, meanTiming: rows.reduce((s, r) => s + Math.abs(r.known - r.revised), 0) / rows.length,
     max: sorted[0], regimeDiff: rows.filter(r => label(r.asof) !== label(r.revised)).length,
     worst: sorted.slice(0, 5).map(r => ({ ...r, from: label(r.asof), to: label(r.revised) })),
   };

@@ -34,14 +34,34 @@ def _fake_fetch(bump):
 def test_only_the_revised_input_changes_and_missing_vintages_fall_back():
     base = {i["id"]: B.metric(i) for i in CFG["indicators"]}
     d = D(2026, 3, 31); orig = B.load("market/unemployment_rate.csv")
-    ca, cr, det = V.compute(CFG, d, {"market/unemployment_rate.csv": _fake_fetch(1.0)("UNRATE", d)}, base)
+    ca, det = V.compute(CFG, d, {"market/unemployment_rate.csv": _fake_fetch(1.0)("UNRATE", d)}, base)
     assert list(det) == ["sahm"]                                                   # only the indicator built on the swapped input is recomputed
-    av, asc, rv, rs = det["sahm"]
-    assert av > rv + 0.5 and asc > rs                                              # higher unemployment readings then: a higher Sahm value and score than today's data gives
+    obs, av, asc = det["sahm"]; rv = base["sahm"].at(d)
+    assert obs == orig.d[[x <= d for x in orig.d].index(False) - 1] and av > rv + 0.5 and asc > B.score(next(i for i in CFG["indicators"] if i["id"] == "sahm"), rv)
     assert B._cache["market/unemployment_rate.csv"] is orig                        # the real series is put back afterwards
-    ca0, cr0, det0 = V.compute(CFG, d, {}, base)
-    assert det0 == {} and abs(ca0 - cr0) < 1e-9 and abs(cr0 - cr) < 1e-9          # no vintage: both sides use today's data; "revised" does not depend on the vintage
-    assert ca > ca0                                                                  # the higher Sahm score lifts the as-of composite
+    ca0, det0 = V.compute(CFG, d, {}, base)
+    assert det0 == {} and ca > ca0                                                 # no vintage: today's data; the higher Sahm score lifts the as-of composite
+
+
+def test_known_value_uses_nothing_newer_than_what_was_released():
+    s = B.Ser([(D(2020, 3, 1), 4.4), (D(2020, 4, 1), 14.7)])
+    assert V.known_value(s, D(2020, 4, 30), D(2020, 3, 1), 115) == 4.4             # April's figure came out in May
+    assert V.known_value(s, D(2020, 4, 30), D(2020, 4, 1), 115) == 14.7
+    assert V.known_value(s, D(2020, 9, 30), D(2020, 3, 1), 115) is None            # staleness is still judged from the scoring date
+
+
+def test_a_failed_request_leaves_the_month_out_instead_of_freezing_it():
+    tmp = tempfile.mkdtemp(); saved = (V.HIST, V.F_COMP, V.F_IND, V.F_COV, V.START)
+    V.HIST = tmp; V.F_COMP, V.F_IND, V.F_COV = (os.path.join(tmp, n) for n in ("c.csv", "i.csv", "v.json")); V.START = D(2026, 1, 31)
+    try:
+        ok = _fake_fetch(0.0)
+        def flaky(sid, d):
+            if sid == "UNRATE" and d.month == 2: raise RuntimeError("timeout")
+            return None if sid == "UNRATE" and d.month == 3 else ok(sid, d)        # a sudden "not found" after earlier vintages is a failure too
+        assert V.main(fetch=flaky, today=D(2026, 4, 15), workers=1) == [D(2026, 2, 28), D(2026, 3, 31)]
+        assert [r["date"] for r in csv.DictReader(open(V.F_COMP))] == ["2026-01-31"]
+        assert V.main(fetch=ok, today=D(2026, 4, 15), workers=1) == [] and len(list(csv.DictReader(open(V.F_COMP)))) == 3
+    finally: V.HIST, V.F_COMP, V.F_IND, V.F_COV, V.START = saved
 
 
 def test_main_end_to_end_freezes_asof_and_refreshes_revised():
@@ -55,14 +75,14 @@ def test_main_end_to_end_freezes_asof_and_refreshes_revised():
         # corrupt the revised column and add a month: the as-of values must stay, the revised values must be recomputed
         frozen = {r["date"]: r["asof"] for r in rows}
         with open(V.F_COMP, "w", newline="") as f:
-            w = csv.writer(f); w.writerow(["date", "asof", "revised", "n_vint"]); w.writerows([[r["date"], r["asof"], "99", r["n_vint"]] for r in rows])
+            w = csv.writer(f); w.writerow(V.H_COMP); w.writerows([[r["date"], r["asof"], "99", "99", r["n_vint"]] for r in rows])
         calls = []
         def counting(sid, d): calls.append((sid, d)); return _fake_fetch(1.0)(sid, d)
         V.main(fetch=counting, today=D(2026, 5, 15), workers=2)
         rows2 = list(csv.DictReader(open(V.F_COMP)))
         assert [r["date"] for r in rows2][-1] == "2026-04-30" and len(rows2) == 4
         assert all(r["asof"] == frozen[r["date"]] for r in rows2 if r["date"] in frozen)            # frozen
-        assert all(r["revised"] != "99" for r in rows2)                                              # refreshed
+        assert all(r["revised"] != "99" and r["known"] != "99" for r in rows2)                                              # refreshed
         assert {d for _, d in calls} == {D(2026, 4, 30)} and len(calls) == len(V.REVISED)           # network only for the new month
         cov = json.load(open(V.F_COV)); assert cov["series"]["UNRATE"]["first_month"] == "2026-01" and cov["summary"]["months"] == 4
         ind = list(csv.DictReader(open(V.F_IND))); assert {r["id"] for r in ind} == {"sahm"} and len(ind) == 4

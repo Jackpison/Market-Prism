@@ -105,11 +105,27 @@ def test_lead_episodes_need_a_quiet_gap():
 def test_lead_stats():
     d = lambda n: D(2000, 1, 1) + dt.timedelta(days=n)
     eps = [d(400), d(900)]
-    scores = [(d(i), 60 if i == 340 else 10) for i in range(0, 1000, 10)]      # warns 60 days before the first episode only
-    st = LEAD.lead_stats(scores, eps)
-    assert (st["covered"], st["hit"], st["median_lead"], st["warn_days"]) == (2, 1, 60, 1)
-    assert st["precision"] == 1.0
-    assert LEAD.lead_stats([(d(0), 10)], eps)["covered"] == 0                  # no data in either window
+    st = LEAD.lead_stats([(d(i), 60 if i == 340 else 10) for i in range(1400)], eps)          # warns 60 days before the first episode only
+    assert (st["covered"], st["hit"], st["median_lead"], st["warn_days"], st["precision"]) == (2, 1, 60, 1, 1.0)
+    assert abs(st["base_rate"] - 360 / 1220) < 0.01                                            # 2 x 180 days are followed by an episode, of the 1220 whose outcome is known
+    assert abs(st["window_rate"] - 180 / 1336) < 0.01                                          # chance that a random window contains that one warning
+    assert LEAD.lead_stats([(d(0), 10)], eps)["covered"] == 0                                  # no data in either window
+
+
+def test_lead_stats_day_of_the_rise_and_open_outcomes_do_not_count():
+    d = lambda n: D(2000, 1, 1) + dt.timedelta(days=n)
+    st = LEAD.lead_stats([(d(i), 60 if i == 400 else 10) for i in range(1000)], [d(400)])
+    assert st["hit"] == 0                                                                       # a warning on the day itself is not a warning before
+    st = LEAD.lead_stats([(d(i), 60 if i > 900 else 10) for i in range(1000)], [d(400)])
+    assert st["precision"] is None                                                              # recent warnings: the outcome is not known yet
+    st = LEAD.lead_stats([(d(i), 60 if 400 <= i < 500 else 10) for i in range(1000)], [d(400)], busy={d(i) for i in range(400, 500)})
+    assert st["precision"] is None and st["hit"] == 0                                           # warning only while already Elevated is not held against it
+
+
+def test_an_always_warning_indicator_scores_exactly_chance():
+    d = lambda n: D(2000, 1, 1) + dt.timedelta(days=n)
+    st = LEAD.lead_stats([(d(i), 80) for i in range(1400)], [d(400), d(900)])
+    assert st["hit"] == st["covered"] == 2 and st["window_rate"] == 1.0 and st["precision"] == st["base_rate"]
 
 
 def test_committed_breadth_and_lead_files():

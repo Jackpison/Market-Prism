@@ -247,7 +247,7 @@ function select(id, from) {
   loadLeadTimes().then(lt => {                      // how this indicator behaved before past rises to Elevated
     const line = leadLine(lt && lt.indicators && lt.indicators[id], lt && lt.window_days), h3 = [...el.querySelectorAll('h3')].find(x => x.textContent.trim() === 'Historical relevance');
     if (!line || selId !== id || !h3 || el.querySelector('#leadD')) return;
-    h3.insertAdjacentHTML('beforebegin', `<h3>Before past rises</h3><p id="leadD" class="muted">${esc(line)} <span class="small">The composite includes this indicator and there are few episodes, so read this as description, not a forecast.</span></p>`);
+    h3.insertAdjacentHTML('beforebegin', `<h3>Before past rises</h3><p id="leadD" class="muted">${esc(line)} <span class="small">Measured against the composite with this indicator left out. The rises are few, so read this as description, not a forecast.</span></p>`);
   });
   if ((r.hist || []).length > 2) {
     const lines = [];

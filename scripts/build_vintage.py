@@ -1,18 +1,24 @@
 """Release-date history: what the composite said at each past month-end using only the data that existed then.
 
-The daily composite history before the first live day is reconstructed from today's (revised) data. A handful of the scored indicators are
-revised after publication (money supply, unemployment, jobless claims, consumer sentiment, building permits, and the two financial-conditions
-indices), so a past score can differ from what a reader would have seen at the time. This script asks FRED's archive (ALFRED, no key needed)
-for each of those series as it stood at a month-end, recomputes the affected indicators and the composite from that, and stores both versions.
+The reconstructed composite differs from what a reader would have seen at the time for two separate reasons:
+  timing     observations are dated by the period they describe, not by their release. April unemployment is dated 1 April but came out in
+             May, so a reconstruction for 30 April already uses it.
+  revisions  several series are changed after they are first published.
+This script asks FRED's archive (ALFRED, no key needed) for each late or revised input as it stood at a month-end and recomputes the affected
+indicators and the composite. Three versions are stored so the two effects can be told apart:
+  asof     what the data said then
+  known    today's values, but only for the observations that had been released by then
+  revised  the reconstruction as the daily history does it (today's values, dated by period)
+asof - known is the effect of revisions; known - revised is the effect of timing.
 
-  data/history/composite_asof.csv    date,asof,revised,n_vint     month-end composite from vintage data vs from today's data
-  data/history/indicators_asof.csv   date,id,asof_value,asof_score,revised_value,revised_score
+  data/history/composite_asof.csv    date,asof,known,revised,n_vint
+  data/history/indicators_asof.csv   date,id,asof_obs,asof_value,asof_score,revised_value,revised_score   (asof_obs = newest observation out by then)
   data/history/vintage_coverage.json which series had vintages from which month, and summary differences
 
-Only the revision-prone inputs are swapped; market prices and rates are never revised, so they are used as they are. A series with no vintage
-for a given month (the archive starts later for some) falls back to today's data for that month and does not count in n_vint.
-The as-of columns are frozen once written (a vintage never changes); the revised columns are recomputed every run from the current files.
-Network is used only for months not yet in the file, so a normal run fetches at most the newest month."""
+Market prices and rates are not revised and appear within a day, so they are used as they are. A series with no vintage for a month (the archive
+starts later for some) falls back to today's data for that month and does not count in n_vint.
+The as-of columns are frozen once written (a vintage never changes); known and revised are recomputed every run from the current files.
+Network is used only for months not yet in the file. A month where any request fails is left out and retried on the next run."""
 import csv, datetime as dt, json, os, sys, time, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
@@ -21,10 +27,11 @@ import build_indicators as B
 HIST = B.P("data", "history")
 F_COMP, F_IND, F_COV = (os.path.join(HIST, n) for n in ("composite_asof.csv", "indicators_asof.csv", "vintage_coverage.json"))
 START = dt.date(2010, 1, 31)
+H_COMP = ["date", "asof", "known", "revised", "n_vint"]
+H_IND = ["date", "id", "asof_obs", "asof_value", "asof_score", "revised_value", "revised_score"]
 # input file (as the indicator config names it) -> ALFRED series id
 REVISED = {"macro/M2SL.csv": "M2SL", "market/unemployment_rate.csv": "UNRATE", "macro/NFCI.csv": "NFCI", "macro/STLFSI4.csv": "STLFSI4",
-           "macro/IC4WSA.csv": "IC4WSA", "macro/UMCSENT.csv": "UMCSENT", "macro/PERMIT.csv": "PERMIT"}
-UA = {"User-Agent": "MarketPrism-Research (https://github.com/Jackpison/Market-Prism)"}
+           "macro/IC4WSA.csv": "IC4WSA", "macro/UMCSENT.csv": "UMCSENT", "macro/PERMIT.csv": "PERMIT", "macro/DRTSCILM.csv": "DRTSCILM"}
 
 
 def month_ends(start, today):
@@ -55,10 +62,11 @@ def fetch_vintage(sid, d, tries=3):
     last = None
     for k in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r: pts = parse_vintage(r.read().decode("utf-8", "replace"))
-            return pts or None
+            with urllib.request.urlopen(url, timeout=90) as r: pts = parse_vintage(r.read().decode("utf-8", "replace"))
+            if pts: return pts
+            last = RuntimeError("%s %s: unreadable answer" % (sid, d))
         except urllib.error.HTTPError as e:
-            if e.code in (400, 404): return None
+            if e.code == 404: return None
             last = e
         except Exception as e: last = e
         time.sleep(3 * (k + 1))
@@ -70,10 +78,10 @@ def regime(cfg, c):
 
 
 def compute(cfg, d, vint, base):
-    """Scores at month-end `d`. vint: {input file: [(date, value)]} for the revision-prone inputs that have a vintage for this date.
-    Returns (asof composite, revised composite, {indicator id: (asof value, asof score, revised value, revised score)})."""
+    """Scores at month-end `d`. vint: {input file: [(date, value)]} for the late or revised inputs that have a vintage for this date.
+    Returns (asof composite, {indicator id: (newest observation date out by then, asof value, asof score)})."""
     saved = {rel: B.load(rel) for rel in vint}
-    detail, sa, sr = {}, {}, {}
+    detail, sa = {}, {}
     try:
         for ind in cfg["indicators"]:
             age = cfg["stale_days"][ind["freq"]] + 45
@@ -84,14 +92,12 @@ def compute(cfg, d, vint, base):
                 finally:
                     for rel, ser in saved.items(): B._cache[rel] = ser
                 av = s.at(d, max_age=age); asc = B.score(ind, av)
-                detail[ind["id"]] = (av, asc, rv, rs)
+                detail[ind["id"]] = (max(x[0] for rel, pts in vint.items() if any(rel in vs for vs in ind["inputs"].values()) for x in pts), av, asc)
             else: av, asc = rv, rs
-            if rs is not None: sr[ind["id"]] = rs
             if asc is not None: sa[ind["id"]] = asc
     finally:
         for rel, ser in saved.items(): B._cache[rel] = ser
-    ca, _ = B.composite(cfg, sa); cr, _ = B.composite(cfg, sr)
-    return ca, cr, detail
+    return B.composite(cfg, sa)[0], detail
 
 
 def read_csv(path):
@@ -109,16 +115,21 @@ def write_atomic(path, head, rows):
 fmt = lambda v: "" if v is None else ("%.4f" % v).rstrip("0").rstrip(".")
 
 
+def known_value(ser, d, obs, age):
+    """Today's value of an indicator at `d`, using nothing newer than the observation that was out by then. Every calculation only looks backwards, so reading the finished series at `obs` is enough."""
+    return ser.at(min(d, obs), max_age=age - max(0, (d - obs).days))
+
+
 def summary(cfg, comp):
     """Differences between the two composites over the months that rest on at least one true vintage."""
-    rows = [(r["date"], float(r["asof"]), float(r["revised"]), int(r["n_vint"])) for r in comp if r["asof"] and r["revised"]]
-    used = [r for r in rows if r[3] > 0]
-    if not used: return {"months": len(rows), "months_with_vintage": 0}
-    diffs = [(abs(a - rv), d) for d, a, rv, _ in used]
-    worst = max(diffs)
-    return {"months": len(rows), "months_with_vintage": len(used), "mean_abs_diff": round(sum(x for x, _ in diffs) / len(diffs), 2),
-            "max_abs_diff": round(worst[0], 1), "max_abs_diff_month": worst[1][:7],
-            "regime_differs_months": sum(1 for _, a, rv, _ in used if regime(cfg, a) != regime(cfg, rv))}
+    used = [(r["date"], float(r["asof"]), float(r["known"]), float(r["revised"])) for r in comp if r["asof"] and r["known"] and r["revised"] and int(r["n_vint"]) > 0]
+    if not used: return {"months": len(comp), "months_with_vintage": 0}
+    mean = lambda f: round(sum(abs(f(r)) for r in used) / len(used), 2)
+    worst = max(used, key=lambda r: abs(r[1] - r[3]))
+    return {"months": len(comp), "months_with_vintage": len(used), "mean_abs_diff": mean(lambda r: r[1] - r[3]),
+            "mean_abs_revision": mean(lambda r: r[1] - r[2]), "mean_abs_timing": mean(lambda r: r[2] - r[3]),
+            "max_abs_diff": round(abs(worst[1] - worst[3]), 1), "max_abs_diff_month": worst[0][:7],
+            "regime_differs_months": sum(1 for r in used if regime(cfg, r[1]) != regime(cfg, r[3]))}
 
 
 def main(fetch=fetch_vintage, today=None, workers=8, batch=12):
@@ -128,40 +139,51 @@ def main(fetch=fetch_vintage, today=None, workers=8, batch=12):
     todo = [d for d in month_ends(START, today) if d.isoformat() not in comp]
     print("vintage: %d months in file, %d to fetch" % (len(comp), len(todo)))
     first_vint = json.load(open(F_COV)).get("series", {}) if os.path.exists(F_COV) else {}
+    failed = []
     for i in range(0, len(todo), batch):
         chunk = todo[i:i + batch]; jobs = [(rel, sid, d) for d in chunk for rel, sid in REVISED.items()]
-        with ThreadPoolExecutor(max_workers=workers) as ex: got = list(ex.map(lambda j: fetch(j[1], j[2]), jobs))
-        by = {}
+        def one(j):
+            try: return fetch(j[1], j[2])
+            except Exception as e: return e
+        with ThreadPoolExecutor(max_workers=workers) as ex: got = list(ex.map(one, jobs))
+        by, bad = {}, {}
         for (rel, sid, d), pts in zip(jobs, got):
-            if pts: by.setdefault(d, {})[rel] = pts; first_vint.setdefault(sid, {"first_month": d.isoformat()[:7]})
+            if pts is None and sid in first_vint and first_vint[sid]["first_month"] <= d.isoformat()[:7]: pts = RuntimeError("no vintage although the archive has earlier ones")
+            if isinstance(pts, Exception): bad.setdefault(d, "%s: %s" % (sid, pts))
+            elif pts: by.setdefault(d, {})[rel] = pts; first_vint.setdefault(sid, {"first_month": d.isoformat()[:7]})
         for d in chunk:
-            v = by.get(d, {}); ca, cr, det = compute(cfg, d, v, base)
-            if ca is None or cr is None: continue
-            comp[d.isoformat()] = {"date": d.isoformat(), "asof": fmt(ca), "revised": fmt(cr), "n_vint": str(len(v))}
-            for k, (av, asc, rv, rs) in det.items():
-                ind[(d.isoformat(), k)] = {"date": d.isoformat(), "id": k, "asof_value": fmt(av), "asof_score": fmt(asc), "revised_value": fmt(rv), "revised_score": fmt(rs)}
+            if d in bad: failed.append(d); print("  %s skipped, will retry next run (%s)" % (d, bad[d]), flush=True); continue
+            v = by.get(d, {}); ca, det = compute(cfg, d, v, base)
+            if ca is None: continue
+            comp[d.isoformat()] = {"date": d.isoformat(), "asof": fmt(ca), "n_vint": str(len(v))}
+            for k, (obs, av, asc) in det.items():
+                ind[(d.isoformat(), k)] = {"date": d.isoformat(), "id": k, "asof_obs": obs.isoformat(), "asof_value": fmt(av), "asof_score": fmt(asc)}
         save(cfg, comp, ind, first_vint, base, today)
         print("  saved through %s" % chunk[-1], flush=True)
     save(cfg, comp, ind, first_vint, base, today)
+    return failed
 
 
 def save(cfg, comp, ind, first_vint, base, today):
-    """Write the files. The revised columns are recomputed from the current data every time; the as-of columns are kept as first written."""
+    """Write the files. known and revised are recomputed from the current data every time; the as-of columns are kept as first written."""
+    age = {i["id"]: cfg["stale_days"][i["freq"]] + 45 for i in cfg["indicators"]}; byid = {i["id"]: i for i in cfg["indicators"]}
+    ind = {k: r for k, r in ind.items() if k[1] in byid}
     for dkey, r in comp.items():
-        d = dt.date.fromisoformat(dkey); sr = {}
-        for i in cfg["indicators"]:
-            x = B.score(i, base[i["id"]].at(d, max_age=cfg["stale_days"][i["freq"]] + 45))
-            if x is not None: sr[i["id"]] = x
-        c, _ = B.composite(cfg, sr); r["revised"] = fmt(c)
-    for (dkey, k), r in ind.items():
-        i = next(x for x in cfg["indicators"] if x["id"] == k); d = dt.date.fromisoformat(dkey); age = cfg["stale_days"][i["freq"]] + 45
-        v = base[k].at(d, max_age=age); r["revised_value"] = fmt(v); r["revised_score"] = fmt(B.score(i, v))
+        d = dt.date.fromisoformat(dkey); now, known = {}, {}
+        for k, i in byid.items():
+            v = base[k].at(d, max_age=age[k]); x = B.score(i, v); q = ind.get((dkey, k)); y = x
+            if q is not None:
+                q["revised_value"], q["revised_score"] = fmt(v), fmt(x)
+                y = B.score(i, known_value(base[k], d, dt.date.fromisoformat(q["asof_obs"]), age[k]))
+            if x is not None: now[k] = x
+            if y is not None: known[k] = y
+        r["revised"], r["known"] = fmt(B.composite(cfg, now)[0]), fmt(B.composite(cfg, known)[0])
     os.makedirs(HIST, exist_ok=True)
     cl = sorted(comp.values(), key=lambda r: r["date"]); il = sorted(ind.values(), key=lambda r: (r["date"], r["id"]))
-    write_atomic(F_COMP, ["date", "asof", "revised", "n_vint"], [[r["date"], r["asof"], r["revised"], r["n_vint"]] for r in cl])
-    write_atomic(F_IND, ["date", "id", "asof_value", "asof_score", "revised_value", "revised_score"], [[r["date"], r["id"], r["asof_value"], r["asof_score"], r["revised_value"], r["revised_score"]] for r in il])
+    write_atomic(F_COMP, H_COMP, [[r[k] for k in H_COMP] for r in cl])
+    write_atomic(F_IND, H_IND, [[r[k] for k in H_IND] for r in il])
     doc = {"generated": today.isoformat(), "start": START.isoformat(), "series": first_vint, "summary": summary(cfg, cl),
-           "note": "As-of values use FRED/ALFRED vintages for the revision-prone inputs only; other inputs are never revised. A series with no vintage that early falls back to today's data for that month."}
+           "note": "As-of values use FRED/ALFRED vintages for the inputs that are published late or revised; market prices and rates are used as they are. A series with no vintage that early falls back to today's data for that month."}
     tmp = F_COV + ".tmp"
     with open(tmp, "w") as f: json.dump(doc, f, indent=1)
     os.replace(tmp, F_COV)
