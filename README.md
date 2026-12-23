@@ -44,7 +44,7 @@ Live site: **https://jackpison.github.io/Market-Prism/** · Atom alerts feed: [`
 
 New here? Open **Learn**, which starts on a guide with a glossary, or press `Ctrl/Cmd+K` and choose "Open the guide and glossary" or "Take the quick tour".
 
-1. **Overview:** read the regime and the "What changed" list.
+1. **Overview:** read the regime and the "This week" card.
 2. **Radar:** open any indicator for its chart, thresholds, history and sources. The drawer says how far the value is from the next level, can overlay another indicator with the correlation of their monthly changes, and offers *Copy link* (a permalink such as `#radar/vix`) and *History CSV*. On the matrix, *Export CSV* downloads the rows shown and *All history* downloads every indicator's monthly history in one file.
 3. **Stress test:** try a shock, then read the low-fit warning before the numbers.
 4. **Learn (Docs):** grouped documents with icons and a filter box, an on-page outline that follows your scroll, a reading-progress bar, prev/next, reading time, full-text search with highlighted excerpts, a print layout, and deep links such as `#learn/methodology`: the guide, the methodology and limits, and the research notes.
@@ -67,7 +67,7 @@ New here? Open **Learn**, which starts on a guide with a glossary, or press `Ctr
 - **Daily history, 1990 to today:** the Overview chart can show the composite by day, week or month over 1, 5, 10 years or everything, and a "Where today sits" card says how today compares (share of days with a lower score, time in the current regime, 12-month range, share of days in each regime). Values before the first live day are *reconstructed* from today's data with today's scoring; from then on each day is logged as it happens. The Radar composite chart and every indicator drawer have the same Day / Week / Month and 1Y / 5Y / 10Y / Max controls (a series is never offered finer than it is published). The Overview also shows breadth (how many indicators are in warning, against every day since 1990) and each indicator drawer says how it behaved before past rises to Elevated. The Narratives data-coverage table shows how many of the last 30 days each source worked. The Overview also compares the composite as it would have looked at each past month-end using the data available then (FRED's archive) with today's reconstruction, split into the effect of later revisions and of release timing. Files: `data/history/composite_asof.csv`, `data/history/composite_daily.csv`, `data/history/breadth_daily.csv`, `data/history/lead_times.json`, `data/history/ind/<id>.csv`, `indicators_log.csv`, `sources_log.csv` (details in `docs/data-schema.md`).
 - **Understanding aids:** a "What would move the regime" sensitivity panel on the Overview, an indicator comparison overlay with correlation of monthly changes, inline glossary terms (hover, focus or tap) and full-text search in the Docs.
 - **Shareable and offline:** indicator permalinks, Copy link, CSV export. A small service worker (`sw.js`, network first, nothing precached) shows the last data this browser saw when you are offline; it only registers on http(s).
-- **Notifications:** subscribe to `data/feed.xml` (Atom) in any reader, or Watch the repo's GitHub issues for red-indicator and regime alerts and the weekly digest. There is no push or email service of its own.
+- **Notifications:** subscribe to `data/feed.xml` (Atom) in any reader, or Watch the repo's GitHub issues for red-indicator and regime alerts. The weekly summary is the "This week" card on Overview. There is no push or email service of its own.
 - **Accessible by default:** every status has a label and a shape (never colour alone), text meets WCAG AA in both themes (enforced by `tests/check_contrast.py`), drawers and dialogs move focus in and restore it on close, and there is a skip link.
 
 Design notes: tokens live in `css/theme.css` (dark and light, hex values so charts can append alpha). Type is Archivo throughout, using its width axis for headings, numerals are tabular, icons are an inlined Lucide subset. Fonts and libraries are vendored, so the only third-party request is the live crypto price from Coinbase. Component conventions follow the public documentation of the [AlignUI](https://www.alignui.com/) design system, and interaction ideas (spotlight cards, border beam, shimmer text, animated theme toggle, dock, command palette) are inspired by patterns showcased on [21st.dev](https://21st.dev/), [React Bits](https://reactbits.dev/), [Magic UI](https://magicui.design/), [Uiverse](https://uiverse.io/), [Mobbin](https://mobbin.com/discover/) and [Aceternity UI](https://ui.aceternity.com/). Everything here is an independent vanilla CSS/JS implementation: no code or assets were copied and the project is not affiliated with any of them.
@@ -99,7 +99,6 @@ All free, all fetched by GitHub Actions on a schedule.
 | **Alerts · regime and trend changes** (`alerts.yml`) | After either data run | Single writer for `alerts.json` and `feed.xml`; quadrant alerts need three consecutive runs and a 7 day cooldown, and experimental indicators never open an issue |
 | **CI · tests and checks** (`ci.yml`) | Pull requests, pushes to `main` | Workflow lint, Python tests (pipeline, alerts, watchdog, scoring, trend self-test), data validation, WCAG contrast gate; browser smoke, feature and axe accessibility tests over every page, theme and viewport; uploads a screenshot gallery for review (not a pixel-diff test); on pull requests also builds the single-file site as a preview artifact |
 | **Watchdog · data freshness** (`watchdog.yml`) | Every 6 hours | Opens one issue while data is stale, a core source has failed, an indicator's newest value is unusually old or an indicator has no data; closes it when all is well. Optional sources are ignored |
-| **Digest · weekly summary** (`digest.yml`) | Mondays | Opens one issue with the regime, indicators needing attention and the week's alerts, and closes the previous digest. Watch the repo's issues to get it as email or mobile push |
 | **Release · single-file snapshot** (`release-single.yml`) | Weekdays | Publishes `marketprism.html`, the whole site in one offline file |
 
 Each data run writes a job summary (regime, warnings, source health) to the Actions page. The commit step is a shared composite action (`.github/actions/commit-data`) that retries `pull --rebase` and `push`, so overlapping runs do not drop data. Actions are pinned to major versions and kept current by Dependabot.
@@ -124,7 +123,6 @@ python3 scripts/build_history.py       # daily composite since 1990 + append-onl
 python3 scripts/fetch_trends.py        # trend signals -> data/macro_data.json
 python3 scripts/alerts.py              # change log and feed
 python3 scripts/build_yearly.py        # rebuild data/yearly/overview.json (summaries + computed metrics)
-python3 scripts/digest.py              # preview the weekly digest
 python3 scripts/build_methodology.py   # docs/09-methodology.md from config/indicators.json
 python3 scripts/build_single.py        # one-file offline build -> dist/ (needs Node for esbuild)
 ```
@@ -137,7 +135,6 @@ python3 tests/test_pipeline_fixes.py   # offline tests for source health, backof
 python3 tests/test_alerts.py           # alert detection, debouncing, unscored indicators
 python3 tests/test_watchdog.py         # data-freshness watchdog
 python3 tests/test_scoring.py          # scoring, regime and threshold maths
-python3 tests/test_digest.py           # weekly digest content
 python3 tests/test_history.py          # daily history file, append-only logging, agreement with the backtest
 node tests/regime_explain.mjs .        # composite sensitivity maths (pure, no browser)
 node tests/history_resample.mjs        # day/week/month resampling and "where today sits" maths (pure, no browser)

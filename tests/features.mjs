@@ -153,6 +153,7 @@ const mk = async (opts = {}) => { const ctx = await browser.newContext(opts); aw
   { // alerts on the site: grouped trend moves, follow + filter, deep link to the trend, regime history
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(`${BASE}#overview`, { waitUntil: 'networkidle' }); await page.waitForSelector('#alertSlot .al'); await page.waitForSelector('#insightSlot .ia');
+    await page.waitForSelector('#weekSlot .wk-lead'); check(/regime (is still|moved from)/.test(await page.innerText('#weekSlot .wk-lead')) && (await page.$$('#weekSlot .f-row')).length <= 5, 'the This week card should summarise the last seven days');
     const rowsAll = await page.$$eval('#alertSlot .al-row', e => e.length); const trendRows = await page.$$eval('#alertSlot [data-twatch]', e => e.length);
     check(rowsAll > 0 && rowsAll <= 8 + 5 + 40, 'alerts card should list rows, got ' + rowsAll);
     const ids = await page.$$eval('#alertSlot [data-twatch]', e => e.map(x => x.dataset.twatch)); check(new Set(ids).size === ids.length, 'one row per trend, no repeats');

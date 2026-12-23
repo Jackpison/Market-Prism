@@ -49,6 +49,14 @@ export function contributions(rows, cats, back = 63) {
   return { from: a.d, to: b.d, composite: { from: a.c, to: b.c }, list: list.sort((x, y) => Math.abs(y.points) - Math.abs(x.points)) };
 }
 
+/** The last week in one object: score now against five weekdays earlier, whether the regime changed, and the areas that moved it (0.3 points or more). */
+export function weekSummary(rows, cats, regimes, back = 5) {
+  const C = contributions(rows, cats, back); if (!C) return null;
+  const at = c => (regimes.find(r => c < r.max) || regimes[regimes.length - 1]).label, { from, to } = C.composite, change = to - from;
+  return { since: C.from, until: C.to, from, to, change, dir: Math.abs(change) < 0.5 ? 'flat' : change > 0 ? 'up' : 'down',
+    wasRegime: at(from), regime: at(to), up: C.list.filter(x => x.points >= 0.3), down: C.list.filter(x => x.points <= -0.3) };
+}
+
 /** Regime history from the daily file: runs of consecutive weekdays in one regime. Runs shorter than `minDays` are folded into the surrounding regime,
  *  so a score hovering on a boundary does not show up as dozens of tiny spells. Returns newest first: [{ regime, from, to, days, peak, ongoing }]. */
 export function spells(rows, regimes, minDays = 10) {

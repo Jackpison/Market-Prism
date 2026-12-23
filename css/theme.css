@@ -840,6 +840,12 @@ code,pre{font-family:var(--code)}
 .kpi small{display:block;color:var(--muted);font-size:12.5px;line-height:17px;margin-top:2px}.kpi b.nw{white-space:nowrap}
 table.matrix th.n{white-space:normal;min-width:74px;line-height:16px}
 
+/* weekly summary */
+#weekSlot>.wk-card{height:100%}
+.wk-lead{font-size:15.5px;line-height:23px;margin:0 0 12px;color:var(--ink)}
+.wk{margin:0 0 18px}.wk>div{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.wk dt{color:var(--muted);font-size:13px}.wk dd{margin:0;color:var(--ink2)}.wk dd b{font-weight:600;color:var(--ink)}
+
 /* tour: a corner panel, so the page behind it stays readable and usable */
 .tour{position:fixed;right:24px;bottom:24px;z-index:70}
 .tour-box{width:min(380px,calc(100vw - 24px));margin:0;padding:20px;border-radius:var(--r)}

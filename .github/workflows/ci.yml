@@ -40,8 +40,6 @@ jobs:
         run: python tests/validate_data.py
       - name: Scoring and regime tests
         run: python tests/test_scoring.py
-      - name: Weekly digest tests
-        run: python tests/test_digest.py
       - name: History file and logging tests
         run: python tests/test_history.py
       - name: Release-date history tests

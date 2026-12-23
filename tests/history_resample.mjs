@@ -1,6 +1,6 @@
 // Pure-node tests for js/history.js (parsing, resampling, "where today sits"). Run: node tests/history_resample.mjs
 import { parseHistory, resample, lastYears, weekKey, autoRes, outlook, parseSeries, nativeRes, allowedRes } from '../js/history.js';
-import { analogues, transitions, contributions, spells } from '../js/insights.js';
+import { analogues, transitions, contributions, spells, weekSummary } from '../js/insights.js';
 import { recent, trendOf, flips, filterWatched, byDay } from '../js/alertsView.js';
 import { PLAIN, GUIDE, plainEvent } from '../js/plain.js';
 import { PAGES } from '../js/pages.js';
@@ -121,6 +121,14 @@ check(byDay(recent(ev, NOWMS, 14)).map(g => g[0]).join() === '2026-12-03,2026-12
   check(asofStats('', regimes) === null && asofStats('date,asof,known,revised,n_vint\n2012-01-31,30,30,29,2', regimes) === null, 'asofStats: too little data gives null');
   const p = new URL('../data/history/composite_asof.csv', import.meta.url);
   if (fs.existsSync(p)) { const R = asofStats(fs.readFileSync(p, 'utf8'), regimes); check(R && R.n > 100 && R.meanAbs >= 0 && R.meanAbs < 15, 'the committed as-of file parses and the typical gap is sane'); }
+}
+
+{ // weekly summary: direction, regime change, the areas behind it, and too little history
+  const regs = [{ max: 25, label: 'Calm' }, { max: 45, label: 'Watch' }, { max: 101, label: 'Elevated' }], cats = [{ id: 'a', name: 'A', weight: .5 }, { id: 'b', name: 'B', weight: .5 }];
+  const row = (n, a, b) => ({ d: `2026-12-0${n}`, c: (a + b) / 2, cats: { a, b } }), up = [row(1, 20, 20), row(2, 20, 20), row(3, 20, 20), row(4, 20, 20), row(5, 20, 20), row(6, 50, 16)];
+  const w = weekSummary(up, cats, regs);
+  check(w.dir === 'up' && w.from === 20 && w.to === 33 && w.wasRegime === 'Calm' && w.regime === 'Watch' && w.up[0].id === 'a' && w.down[0].id === 'b' && w.since === '2026-12-01', 'week summary ' + JSON.stringify(w));
+  check(weekSummary(up.slice(0, 5), cats, regs) === null && weekSummary([row(0, 20, 20), ...up.slice(0, 5)], cats, regs).dir === 'flat', 'week summary: too short, or flat');
 }
 
 { // plain-language layer: every indicator and every working page is explained, and alert titles lose the arrow notation

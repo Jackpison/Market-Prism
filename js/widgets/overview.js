@@ -3,7 +3,7 @@ import { $, $$, esc, getJSON, num, signed, unitFmt, STATUS, scoreColor, cssVar, 
 import { explain } from '../regimeExplain.js';
 import { glossify } from '../glossary.js';
 import { loadHistory, resample, lastYears, autoRes, outlook, loadBreadth, loadAsof } from '../history.js';
-import { analogues, transitions, contributions, spells, breadthStats, asofStats } from '../insights.js';
+import { analogues, transitions, contributions, spells, weekSummary, breadthStats, asofStats } from '../insights.js';
 import { recent, trendOf, flips, filterWatched, byDay } from '../alertsView.js';
 import { icon } from '../icons.js';
 import { loadTrends, QUAD_CLASS } from '../trendsData.js';
@@ -11,7 +11,7 @@ import { spark } from '../charts/spark.js';
 import { gauge, gaugeLegend, SEG, REGIME_TEXT, regimeVar } from '../charts/gauge.js';
 import { getWatch, toggleWatch, getTrendWatch, toggleTrendWatch } from '../watch.js';
 import { toast } from '../fx.js';
-import { tickNumbers, emptyState } from '../ui2.js';
+import { tickNumbers } from '../ui2.js';
 
 // Overview: the home page. Everything here is derived from files the pipeline already writes; each block degrades to nothing when its data is missing.
 let loaded = false, D = null, charts = [], range = 60;   // months shown in the hero chart (0 = everything)
@@ -80,7 +80,7 @@ function watchCard(L) {
 /* ---------------- alerts, on the site itself ---------------- */
 let onlyWatched = false; try { onlyWatched = localStorage.getItem('mt-alerts-watched') === '1'; } catch (e) { /* storage blocked */ }
 const KIND_ICON = { regime: 'gauge', indicator: 'triangle-alert', quadrant: 'trending-up' };
-function alertsCard(A, M, HS, L) {
+function alertsCard(A, M) {
   if (!A) return '';
   const trends = (M && M.trends) || [], now = Date.parse(A.generated || '') || Date.now(), watched = getTrendWatch();
   const all = recent(A.events, now, 14), moves = flips(A.events, now, 30, trends), names = Object.fromEntries(trends.map(t => [t.id, t.name]));
@@ -90,8 +90,6 @@ function alertsCard(A, M, HS, L) {
   for (const e of all) { const k = trendOf(e, trends); if (!k) continue; if (!by.has(k.id)) by.set(k.id, { id: k.id, to: k.to, last: e.ts, n: 0 }); by.get(k.id).n++; }
   let rows = [...by.values()]; if (onlyWatched) rows = rows.filter(r => watched.includes(r.id));
   const shown = rows.slice(0, 4), more = rows.slice(4);
-  let head = '';
-  if (HS && HS.rows.length > 6) { const a = HS.rows[HS.rows.length - 6], b = HS.rows[HS.rows.length - 1], d = b.c - a.c; head = `<p class="muted small">Composite ${Math.round(a.c)} to ${Math.round(b.c)} over the last week (${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)}), regime <b>${esc(L.regime)}</b>.</p>`; }
   const sys = e => `<li class="al-row ${esc(e.severity)}"><span class="f-ic ${esc(e.severity)}">${icon(KIND_ICON[e.kind] || 'bell', 15)}</span><span class="al-b"><b>${esc(e.title)}</b><small>${esc(String(e.ts).slice(0, 10))} · ${esc(e.detail)}</small></span></li>`;
   const tr = r => {
     const w = watched.includes(r.id), m = moves[r.id] || r.n, noisy = m >= 3;
@@ -105,10 +103,10 @@ function alertsCard(A, M, HS, L) {
   const empty = !system.length && !rows.length && !onlyWatched ? '<p class="muted small">No alerts in the last 14 days.</p>' : '';
   return `<section class="card al"><div class="card-h"><h2>Alerts, last 14 days</h2><div class="seg" id="alWatchSeg" role="group" aria-label="Which alerts to show">
       <button type="button" data-aw="0" aria-pressed="${!onlyWatched}" class="${onlyWatched ? '' : 'on'}">All</button><button type="button" data-aw="1" aria-pressed="${onlyWatched}" class="${onlyWatched ? 'on' : ''}">My trends</button></div></div>
-    ${head}${sysHtml}${trHtml}${empty}
+    ${sysHtml}${trHtml}${empty}
     <p class="oh-note">Regime changes and scored-indicator breaches also open a GitHub issue. Trend moves stay here and in the <a href="data/feed.xml">feed</a>. Follow a trend to filter on it; that choice is stored in this browser only.</p></section>`;
 }
-function renderAlerts() { const el = $('#alertSlot'); if (el && D) { el.innerHTML = alertsCard(D.A, D.M, D.HS, D.L); glossify(el); } }
+function renderAlerts() { const el = $('#alertSlot'); if (el && D) { el.innerHTML = alertsCard(D.A, D.M); glossify(el); } }
 function renderWatch() { const el = $('#watchSlot'); if (el && D) el.innerHTML = watchCard(D.L); }
 function attention(L) {
   const rows = [...L.indicators].filter(i => i.status !== 'nodata' && i.score != null).sort((a, b) => b.score - a.score).slice(0, 10);
@@ -149,14 +147,22 @@ function trendsCard(M) {
       <span>${t.quadrant ? `<span class="pill ${QUAD_CLASS[t.quadrant]}">${esc(t.quadrant)}</span>` : ''}</span></a>`).join('')}</div>
     <p class="muted small">Attention is how much people talk about a theme; capital is how much money seems to be moving in. "Smart Money Stealth" means money is ahead of the talk.</p></section>`;
 }
-function feedCard(A, M) {
-  const ev = ((A && A.events) || []).slice(0, 9).map(e => ({ ts: e.ts, ...plainEvent(e), sev: e.severity, ic: e.kind === 'regime' ? 'gauge' : e.kind === 'indicator' ? 'triangle-alert' : 'trending-up', href: e.kind === 'quadrant' ? '#narratives' : '#radar' }));
+/** "This week": the weekly digest, worked out in the browser for the last 7 days, so it is never older than the data. The score lines appear once the daily history has loaded. */
+function weekCard({ A, M, HS, L }) {
+  const now = Date.parse(L.generated || '') || Date.now(), W = HS && weekSummary(HS.rows, L.categories.map(c => ({ id: c.id, name: c.name, weight: c.weight })), L.regimes);
+  const hot = L.indicators.filter(i => i.weight !== 0 && (i.status === 'yellow' || i.status === 'red')).sort((a, b) => b.score - a.score);
+  const names = l => l.slice(0, 2).map(x => `<b>${esc(x.name)}</b>`).join(' and ');
+  const lead = W ? `<p class="wk-lead">${W.dir === 'flat' ? `The score barely moved: it is <b>${Math.round(W.to)}</b>.` : `Stress ${W.dir === 'up' ? 'rose' : 'eased'}: the score went from <b>${W.from.toFixed(1)}</b> to <b>${W.to.toFixed(1)}</b>.`}
+      ${W.regime === W.wasRegime ? `The regime is still <b>${esc(W.regime)}</b>.` : `The regime moved from ${esc(W.wasRegime)} to <b>${esc(W.regime)}</b>.`}</p>
+    <dl class="wk">${W.up.length ? `<div><dt>Pushed it up</dt><dd>${names(W.up)}</dd></div>` : ''}${W.down.length ? `<div><dt>Brought it down</dt><dd>${names(W.down)}</dd></div>` : ''}
+      <div><dt>In warning now</dt><dd>${hot.length ? `${hot.length} scored indicators: ${hot.map(i => `<a href="#radar" data-focus="${esc(i.id)}">${esc(i.name.split(',')[0].split('(')[0].trim())}</a>`).join(', ')}` : 'No scored indicators'}</dd></div></dl>` : '';
+  const ev = recent(A && A.events, Math.max(now, Date.parse((A && A.generated) || '') || 0), 7).map(e => ({ ts: e.ts, ...plainEvent(e), sev: e.severity, ic: KIND_ICON[e.kind] || 'bell', href: e.kind === 'quadrant' ? '#narratives' : '#radar' }));
   const sg = ((M && M.signals) || []).filter(s => s.strength === 'High').slice(0, 4).map(s => ({ ts: s.ts, title: s.title, detail: s.trend_name, sev: 'signal', ic: 'fish', href: '#smart' }));
-  const all = [...ev, ...sg].sort((a, b) => String(b.ts).localeCompare(String(a.ts))).slice(0, 9);
-  if (!all.length) return `<section class="card c5"><div class="card-h"><h2>What changed</h2></div>${emptyState('bell', 'Nothing has changed yet', 'Regime moves, indicators turning red and trend quadrant changes appear here as the scheduled runs find them. Subscribe to the <a href="data/feed.xml">Atom feed</a> to get them elsewhere.')}</section>`;
-  return `<section class="card c5"><div class="card-h"><h2>What changed</h2><a href="data/feed.xml" class="more">${icon('bell', 14)} Feed</a></div>
-    <div class="feed one">${all.map((e, n) => `<a class="f-row" style="--i:${n}" href="${e.href}"><span class="f-ic ${e.sev}">${icon(e.ic, 15)}</span><span class="f-body"><b>${esc(e.title)}</b><small>${esc(e.detail || '')}</small></span><time>${esc(rel(e.ts))}</time></a>`).join('')}</div></section>`;
+  const all = [...ev, ...sg].sort((a, b) => String(b.ts).localeCompare(String(a.ts))), top = all.slice(0, 5);
+  return `<div class="card wk-card"><div class="card-h"><h2>This week</h2><a href="data/feed.xml" class="more">${icon('bell', 14)} Feed</a></div>${lead}
+    <h3 class="al-day">Latest events${all.length > top.length ? `, ${top.length} of ${all.length}` : ''}</h3>${top.length ? `<div class="feed one">${top.map((e, n) => `<a class="f-row" style="--i:${n}" href="${e.href}"><span class="f-ic ${esc(e.sev)}">${icon(e.ic, 15)}</span><span class="f-body"><b>${esc(e.title)}</b><small>${esc(e.detail || '')}</small></span><time>${esc(rel(e.ts))}</time></a>`).join('')}</div>` : '<p class="muted small">Nothing was logged in the last 7 days.</p>'}</div>`;
 }
+function renderWeek() { const el = $('#weekSlot'); if (el && D) el.innerHTML = weekCard(D); }
 
 /* ---------------- daily history: resolution control, outlook card ---------------- */
 function syncRes(root) { const r = effRes(); $$('[data-res]', root).forEach(b => { const on = b.dataset.res === r; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
@@ -240,10 +246,10 @@ async function load() {
     getJSON('data/indicators/yield_curve.json').catch(() => null), getJSON('data/alerts.json').catch(() => null)]);
   if (!L) { root.innerHTML = '<div class="card"><div class="notice">No indicator data yet. Open the repo Actions tab, run <b>Data · macro indicators</b>, and refresh.</div></div>'; return; }
   D = { L, M, H, BT, Y, A };
-  root.innerHTML = `<div class="bento">${hero(L, BT, H)}${tiles(L)}<section class="c12" id="watchSlot"></section>${attention(L)}${areasCard(L)}${trendsCard(M)}${yieldCard(Y)}${regimeCard(L)}<section class="c7" id="alertSlot"></section>${feedCard(A, M)}<section class="c12" id="outlookSlot"></section><section class="c12" id="insightSlot"></section></div>`;
+  root.innerHTML = `<div class="bento">${hero(L, BT, H)}${tiles(L)}<section class="c12" id="watchSlot"></section>${attention(L)}${areasCard(L)}<section class="c7" id="alertSlot"></section><section class="c5" id="weekSlot"></section>${trendsCard(M)}${yieldCard(Y)}${regimeCard(L)}<section class="c12" id="outlookSlot"></section><section class="c12" id="insightSlot"></section></div>`;
   glossify(root.querySelector('.oh-text')); glossify(root.querySelector('.rx'));
-  renderWatch(); renderAlerts(); countUp(root); tickNumbers(root);
-  Promise.all([loadHistory(), loadBreadth(), loadAsof()]).then(([HS, br, as]) => { if (!HS) return; D.HS = HS; showHistory(root, HS, L, breadthStats(br), asofStats(as, L.regimes)); renderAlerts(); if (window.Chart) buildCharts(D); });
+  renderWatch(); renderAlerts(); renderWeek(); countUp(root); tickNumbers(root);
+  Promise.all([loadHistory(), loadBreadth(), loadAsof()]).then(([HS, br, as]) => { if (!HS) return; D.HS = HS; showHistory(root, HS, L, breadthStats(br), asofStats(as, L.regimes)); renderWeek(); if (window.Chart) buildCharts(D); });
   try { await loadScript('vendor/chart.umd.js'); buildCharts(D); } catch (e) { console.warn('[overview] charts unavailable', e); }
   root.addEventListener('click', e => {
     const tw = e.target.closest('[data-twatch]');
