@@ -195,6 +195,7 @@ def run_gdelt(trends, path):
         k = keep.get(t["id"]); res[t["id"]] = dict(k["z"], **({"tone": k["tone"]} if k["tone"] is not None else {})) if k and k["z"] else None
         note("gdelt", bool(res[t["id"]]), None if res[t["id"]] else "%s: %s" % (t["id"], why.get(("vol", t["id"]), "no data" if k else "not reached in the time allowed; retried in the next run")))
         if k: note("gdelt_tone", k["tone"] is not None, None if k["tone"] is not None else "%s: %s" % (t["id"], why.get(("tone", t["id"]), "not reached in the time allowed; retried in the next run")))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     json.dump({"day": day, "trends": keep}, open(path, "w"), indent=1)
     print("  gdelt: %d trends kept from earlier today, %d after %d requests (%s) in %.0f s; %d with tone" % (had, len(keep), asked, ", ".join("%d %s" % (n, k) for k, n in sorted(tally.items())) or "none", time.time() - t0, sum(k["tone"] is not None for k in keep.values())))
     return res
