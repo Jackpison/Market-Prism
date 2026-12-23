@@ -11,7 +11,7 @@ The automated tests emulate touch and viewport sizes in Chromium. They cannot se
 - [ ] Rotating the phone redraws charts at the new width.
 
 ## Features
-- [ ] First-run tour appears once, traps focus, and can be closed; "Take the quick tour" replays it.
+- [ ] First-run tour appears once in the corner, leaves the page behind it usable, and can be closed; "Take the quick tour" replays it.
 - [ ] Copy link, Export CSV, All history and History CSV download or copy as expected (some in-app browsers block downloads; say which).
 - [ ] Watchlist add and remove with Undo, toast swipe-to-dismiss.
 
@@ -20,6 +20,8 @@ The automated tests emulate touch and viewport sizes in Chromium. They cannot se
 - [ ] The reading-progress bar and the quick links under the guide title behave; no text is clipped.
 
 ## Understanding aids
+- [ ] "How to read this page" opens and closes by touch, and the choice is remembered on the next page.
+- [ ] The regime scale shows the score above the right band and nothing overlaps at narrow widths.
 - [ ] A dotted glossary term opens its definition when tapped and closes when tapping elsewhere; the definition never runs off screen.
 - [ ] The "What would move the regime" panel stacks into one column and stays readable.
 
