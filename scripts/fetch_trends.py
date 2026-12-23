@@ -178,12 +178,21 @@ def src_gdelt(t):
     except Exception as e: note("gdelt_tone", False, e)
     return z
 
+_EFTS = threading.Lock()
+def efts(q, start, end, forms, frm=0):
+    """One EDGAR full-text search. The endpoint answers 5xx when several uncached searches arrive together, so all callers share one lock (one request in flight) and retry with a growing pause."""
+    u = "https://efts.sec.gov/LATEST/search-index?q=%s&dateRange=custom&startdt=%s&enddt=%s&forms=%s" % (Q(q), start, end, forms) + ("&from=%d" % frm if frm else "")
+    for k in range(4):
+        try:
+            with _EFTS: TH["sec"].wait(); return jget(u, headers={"User-Agent": SEC_UA}, tries=1)["hits"]
+        except Exception as e:
+            if k == 3 or not re.search(r"HTTP Error 5\d\d|timed out|429", str(e)): raise
+            time.sleep(4 * (k + 1))
 def _sec_weeks(q, forms):
     out = []
     for w in range(7, -1, -1):
-        e = END - dt.timedelta(days=7 * w); s = e - dt.timedelta(days=6); TH["sec"].wait()
-        d = jget("https://efts.sec.gov/LATEST/search-index?q=%s&dateRange=custom&startdt=%s&enddt=%s&forms=%s" % (Q(q), s, e, forms), headers={"User-Agent": SEC_UA})
-        out.append(d["hits"]["total"]["value"])
+        e = END - dt.timedelta(days=7 * w)
+        out.append(efts(q, e - dt.timedelta(days=6), e, forms)["total"]["value"])
     return out
 _ctrl = {}; _clock = threading.Lock()
 def sec_control(forms):
@@ -235,12 +244,22 @@ def formd_terms(t):
     generic = {"shortage", "squeeze", "crunch", "thesis", "demand", "supply", "price", "prices", "bid", "revival", "boom", "rally", "risk"}
     terms = t.get("vc_terms") or [w for w in re.findall(r"[A-Za-z][A-Za-z\-]{3,}", t["query"]) if w.lower() not in generic]
     return [re.compile(r"(?<![A-Za-z])" + re.escape(x.strip()) + r"(?![A-Za-z])", re.I) for x in terms]
-def _formd_via_search(t):
-    """Fallback when the EDGAR Archives host returns 403: weekly Form D filings containing any of the trend's name keywords, from efts search (same host as src_sec).
-    One OR query, so a filing that matches two keywords counts once. Not the same basis as the index: it matches the filing's text (issuer, people, addresses), not only the name."""
-    rx = lambda p: re.sub(r"\\(.)", r"\1", p[len(r"(?<![A-Za-z])"):-len(r"(?![A-Za-z])")])
-    v = _sec_weeks(" OR ".join('"%s"' % rx(x.pattern) for x in formd_terms(t)), "D")
-    if sum(v) == 0: raise RuntimeError("no Form D hits for this trend's keywords (search fallback)")
+def _formd_via_search(t, max_pages=6):
+    """Fallback when the EDGAR Archives host returns 403: the same count (new Form D filers whose NAME contains a trend keyword) from EDGAR full-text search.
+    One OR query covers all eight weeks; each hit carries the filer's name and date, so names are matched exactly as with the index and amendments (D/A) are dropped."""
+    rx = formd_terms(t); start = END - dt.timedelta(days=55); v = [0] * 8; seen = set()
+    word = lambda p: re.sub(r"\\(.)", r"\1", p[len(r"(?<![A-Za-z])"):-len(r"(?![A-Za-z])")])
+    q = " OR ".join('"%s"' % word(x.pattern) for x in rx)
+    for page in range(max_pages):
+        h = efts(q, start, END, "D", page * 100); rows = h["hits"]
+        for r in rows:
+            f = r["_source"]; key = f.get("adsh") or r.get("_id")
+            if f.get("form") != "D" or key in seen: continue
+            seen.add(key); names = [re.sub(r"\s*\(CIK.*", "", n) for n in f.get("display_names") or []]
+            k = (dt.date.fromisoformat(f["file_date"]) - start).days // 7
+            if 0 <= k < 8 and any(r_.search(n) for r_ in rx for n in names): v[k] += 1
+        if len(rows) < 100: break
+    if sum(v) == 0: raise RuntimeError("no Form D filer names match this trend's keywords")
     return dict(_weekly_z(v), via="search")
 def src_formd(t):
     """Weekly count of new Form D filers whose NAME contains a trend keyword (e.g. 'Fusion Energy Fund LP'). Names are a coarse proxy: Form D carries no business description."""

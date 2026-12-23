@@ -110,18 +110,34 @@ def test_gdelt_circuit_breaker_and_arxiv_backoff():
         assert 15 in sleeps, sleeps
     finally: F.get, F.time.sleep = og, os_; F._GD.update(exhausted=0, dead=None)
 def test_formd_falls_back_to_search_when_the_archives_host_refuses():
-    calls = []
-    saved = (F._sec_weeks, F.formd_filings)
+    calls = []; saved = (F.efts, F.formd_filings); day = lambda n: (F.END - F.dt.timedelta(days=n)).isoformat()
+    hit = lambda i, name, n, form="D": {"_id": i, "_source": {"adsh": i, "form": form, "file_date": day(n), "display_names": [name + "  (CIK 0001)"]}}
+    page1 = [hit("a", "Fusion Energy Fund LP", 0), hit("a", "Fusion Energy Fund LP", 0), hit("b", "Small Modular Co", 1), hit("c", "Diffusion Labs", 2), hit("d", "Fusion II", 3, "D/A"), hit("e", "Old Fusion", 55)]
+    page1 += [hit("x%d" % i, "Unrelated %d" % i, 10) for i in range(94)]
     def boom(): raise RuntimeError("HTTP Error 403: Forbidden")
-    F._sec_weeks = lambda q, forms: (calls.append((q, forms)), [1, 2, 1, 3, 2, 1, 2, 4])[1]; F.formd_filings = boom
+    F.efts = lambda q, s, e, forms, frm=0: (calls.append((q, forms, frm)), {"hits": page1 if not frm else [hit("z", "Fusion III", 8)]})[1]; F.formd_filings = boom
     try:
         z = F.src_formd({"query": "x", "vc_terms": ["fusion", "small modular"]})
-        assert calls == [('"fusion" OR "small modular"', "D")] and z["last"] == 4 and z["via"] == "search"      # one query: a filing matching both counts once
+        assert calls == [('"fusion" OR "small modular"', "D", 0), ('"fusion" OR "small modular"', "D", 100)], calls      # one query for all weeks, second page only because the first was full
+        assert z["series"] == [1, 0, 0, 0, 0, 0, 1, 2] and z["via"] == "search", z                                       # names only, no amendments, no duplicates, part-words ignored
         def other(): raise RuntimeError("only 3 daily indexes retrieved")
         F.formd_filings = other
         try: F.src_formd({"query": "x", "vc_terms": ["fusion"]}); assert False, "other errors must not trigger the fallback"
         except RuntimeError as e: assert "only 3" in str(e)
-    finally: F._sec_weeks, F.formd_filings = saved
+    finally: F.efts, F.formd_filings = saved
+def test_sec_search_retries_server_errors_only():
+    n = []; saved = (F.jget, F.time.sleep); F.time.sleep = lambda s: None
+    def flaky(u, **k):
+        n.append(u)
+        if len(n) < 3: raise RuntimeError("HTTP Error 500: Internal Server Error")
+        return {"hits": {"total": {"value": 7}}}
+    def refused(u, **k): n.append(u); raise RuntimeError("HTTP Error 403: Forbidden")
+    try:
+        F.jget = flaky; assert F.efts("x", "a", "b", "D")["total"]["value"] == 7 and len(n) == 3
+        n.clear(); F.jget = refused
+        try: F.efts("x", "a", "b", "D"); assert False
+        except RuntimeError: assert len(n) == 1                              # a refusal is not hammered
+    finally: F.jget, F.time.sleep = saved
 
 
 def test_fiscal_fetcher_writes_clean_csv_and_rejects_short_answers():
