@@ -15,14 +15,9 @@
   "glp1": "Smart Money Stealth",
   "crypto_defi": "Dormant / Seed",
   "stablecoins": "Dormant / Seed",
-  "agentic_ai": "Mainstream Trend"
+  "agentic_ai": "Dormant / Seed"
  },
- "pending": {
-  "agentic_ai": [
-   "Dormant / Seed",
-   2
-  ]
- },
+ "pending": {},
  "last_alert": {
   "ai_infra": "2026-12-15T16:07Z",
   "humanoid": "2026-12-19T03:59Z",
