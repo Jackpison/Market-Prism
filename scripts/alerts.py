@@ -87,9 +87,10 @@ def main(now=None):
     log = load(P("data", "alerts.json"), {"events": []})["events"]
     new = diff(prev, cur, latest, macro, now, muted) if prev is not None else []
     log = (new + log)[:200]
-    json.dump({"generated": now.strftime("%Y-%m-%dT%H:%MZ"), "events": log}, open(P("data", "alerts.json"), "w"), indent=1)
-    json.dump(state, open(P("data", "alerts_state.json"), "w"), indent=1)
-    open(P("data", "feed.xml"), "w", encoding="utf-8").write(atom(log, now))
+    if new or state != prev:            # an unchanged log is not rewritten: each commit would trigger another site deploy
+        json.dump({"generated": now.strftime("%Y-%m-%dT%H:%MZ"), "events": log}, open(P("data", "alerts.json"), "w"), indent=1)
+        json.dump(state, open(P("data", "alerts_state.json"), "w"), indent=1)
+        open(P("data", "feed.xml"), "w", encoding="utf-8").write(atom(log, now))
     notify = [e for e in new if e["severity"] in ("warning", "critical")]
     body = os.environ.get("ALERTS_ISSUE_BODY")
     if notify and body:

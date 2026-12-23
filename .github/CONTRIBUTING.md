@@ -21,7 +21,7 @@ python3 tests/check_contrast.py && python3 tests/validate_data.py
 python3 tests/test_pipeline_fixes.py && python3 tests/test_alerts.py && python3 tests/test_watchdog.py
 python3 tests/test_scoring.py && python3 tests/test_history.py && python3 tests/check_workflows.py && node tests/regime_explain.mjs . && node tests/history_resample.mjs
 node tests/smoke.mjs <url> && node tests/features.mjs <url> && node tests/a11y.mjs <url>
-VISUAL_DIR=tests/visual node tests/visual.mjs out <url>   # local runs can differ slightly from CI; after an intended change to Learn or About, run the "Visual baselines" workflow and review its commit
+VISUAL_DIR=tests/visual node tests/visual.mjs out <url>   # local runs can differ slightly from CI; after an intended change to Learn or About, run the "Site · reference screenshots" workflow and review its commit
 python3 scripts/build_single.py
 ```
 For layout, motion or service-worker changes also go through `docs/device-checklist.md` on a real phone.

@@ -82,7 +82,7 @@ let onlyWatched = false; try { onlyWatched = localStorage.getItem('mt-alerts-wat
 const KIND_ICON = { regime: 'gauge', indicator: 'triangle-alert', quadrant: 'trending-up' };
 function alertsCard(A, M) {
   if (!A) return '';
-  const trends = (M && M.trends) || [], now = Date.parse(A.generated || '') || Date.now(), watched = getTrendWatch();
+  const trends = (M && M.trends) || [], now = Math.max(Date.parse(A.generated || '') || 0, Date.parse(D.L.generated || '') || 0) || Date.now(), watched = getTrendWatch();
   const all = recent(A.events, now, 14), moves = flips(A.events, now, 30, trends), names = Object.fromEntries(trends.map(t => [t.id, t.name]));
   const system = all.filter(e => !trendOf(e, trends));
   // one row per trend: its latest state, when it last moved, how often it moved

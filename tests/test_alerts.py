@@ -60,6 +60,8 @@ def test_main_end_to_end_and_feed():
     new = A.main(NOW); assert len(new) == 2
     assert "notify=true" in open(out).read() and os.path.exists(body)
     assert A.main(NOW) == []                                          # unchanged: no repeat alert
+    before = open(A.P('data', 'alerts.json')).read()
+    A.main(NOW + dt.timedelta(hours=6)); assert open(A.P('data', 'alerts.json')).read() == before   # nothing new: the file is left alone, so no empty commit and deploy
     import xml.dom.minidom as md; feed = md.parse(os.path.join(d, "data", "feed.xml")); assert len(feed.getElementsByTagName("entry")) == 2
 if __name__ == "__main__":
     for n, f in list(globals().items()):

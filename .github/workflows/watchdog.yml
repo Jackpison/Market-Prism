@@ -1,12 +1,12 @@
-name: Watchdog · data freshness
-run-name: Data freshness check
+name: Data · freshness watchdog
+run-name: Freshness check, ${{ github.event_name == 'schedule' && 'scheduled' || github.event_name == 'workflow_dispatch' && 'started by hand' || github.event_name }}
 
 # If a data workflow silently stops (rate limits, expired token, a broken push), the site would keep serving old numbers. This job checks the
 # timestamps every 6 hours, opens ONE issue while data is stale, and closes it when the data is fresh again.
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '47 3-21/6 * * *'   # between the trend runs, so each check sees a finished run
 
 permissions:
   contents: read
@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   check:
+    name: Check how old the data is
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -41,7 +42,8 @@ jobs:
         run: |
           gh label create stale-data --color FBCA04 --description "Automated: scheduled data stopped updating" 2>/dev/null || true
           n=$(gh issue list --label stale-data --state open --json number --jq '.[0].number // empty')
-          if [ -n "$n" ]; then gh issue comment "$n" --body-file "$BODY"; else gh issue create --title "$TITLE" --body-file "$BODY" --label stale-data; fi
+          # an open issue is updated in place; a comment every 6 hours would only be noise
+          if [ -n "$n" ]; then gh issue edit "$n" --title "$TITLE" --body-file "$BODY"; else gh issue create --title "$TITLE" --body-file "$BODY" --label stale-data; fi
       - name: Close the issue once data is fresh
         if: steps.wd.outputs.stale == 'false'
         env:

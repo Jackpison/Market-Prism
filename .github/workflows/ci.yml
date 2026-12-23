@@ -1,6 +1,7 @@
-name: CI · tests and checks
+name: Site · tests
 
 on:
+  workflow_dispatch:      # also started by "Site · reference screenshots" after it saves new images
   pull_request:
   push:
     branches: [main]
@@ -29,63 +30,60 @@ jobs:
       - name: Workflow lint (timeouts, permissions, concurrency, pinned actions)
         run: python tests/check_workflows.py
       - name: Pipeline regression tests (GDELT queries, source states, backoff, Form D parser)
+        if: '!cancelled()'
         run: python tests/test_pipeline_fixes.py
       - name: Alert detection tests
+        if: '!cancelled()'
         run: python tests/test_alerts.py
       - name: Data-freshness watchdog tests
+        if: '!cancelled()'
         run: python tests/test_watchdog.py
       - name: Trend pipeline self-test (mocked HTTP; writes to a temp dir, never to data/)
+        if: '!cancelled()'
         run: TRENDS_OUT="$RUNNER_TEMP/trends" python tests/selftest_trends.py
       - name: Validate committed data and config
+        if: '!cancelled()'
         run: python tests/validate_data.py
       - name: Scoring and regime tests
+        if: '!cancelled()'
         run: python tests/test_scoring.py
       - name: History file and logging tests
+        if: '!cancelled()'
         run: python tests/test_history.py
       - name: Release-date history tests
+        if: '!cancelled()'
         run: python tests/test_vintage.py
       - name: Design-token contrast (WCAG AA)
+        if: '!cancelled()'
         run: python tests/check_contrast.py
       - name: Backtest runs on committed data
+        if: '!cancelled()'
         run: python scripts/backtest.py
 
   browser:
-    name: Browser smoke test (13 pages x dark/light x desktop/phone)
+    name: Browser tests (13 pages, dark and light, desktop and phone)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-      - name: Install Playwright (not added to the repo)
-        run: npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.49.1 axe-core@4.10.2
-      - name: Cache the Chromium download
-        id: pwcache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-1.49.1-chromium-${{ runner.os }}
-      - name: Install Chromium (full on a cache miss; only system libraries on a hit)
+      - uses: ./.github/actions/setup-browser
+      - name: Module tests (regime explanation, history, plain-language texts)
         run: |
-          if [ "${{ steps.pwcache.outputs.cache-hit }}" = "true" ]; then
-            npx --prefix "$RUNNER_TEMP/pw" playwright install-deps chromium
-          else
-            npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium
-          fi
-      - name: Serve the site and run the smoke test
-        run: |
-          python3 -m http.server 8000 >/dev/null 2>&1 &
-          sleep 2
-          cp tests/*.mjs "$RUNNER_TEMP/pw/"   # visual.mjs reads its baselines from tests/visual via VISUAL_DIR
           node tests/regime_explain.mjs "$GITHUB_WORKSPACE"
           node tests/history_resample.mjs
+      - name: Browser tests (smoke, features and accessibility, side by side)
+        run: |
           cd "$RUNNER_TEMP/pw"
-          node smoke.mjs http://localhost:8000/index.html
-          node features.mjs http://localhost:8000/index.html
-          node a11y.mjs http://localhost:8000/index.html
-      - name: Visual regression (Learn and About against CI-generated baselines)
+          for t in smoke features a11y; do ( node $t.mjs http://localhost:8000/index.html > $t.log 2>&1; echo $? > $t.code ) & done; wait
+          bad=0
+          for t in smoke features a11y; do
+            echo "::group::$t (exit $(cat $t.code))"; cat $t.log; echo "::endgroup::"
+            if [ "$(cat $t.code)" != 0 ]; then echo "::error::$t tests failed; open the $t group in this log"; bad=1; fi
+          done
+          exit $bad
+      - name: Visual regression (Learn and About against the reference screenshots)
         id: visual
+        if: '!cancelled()'
         run: |
           cd "$RUNNER_TEMP/pw"
           VISUAL_DIR="$GITHUB_WORKSPACE/tests/visual" node visual.mjs "$RUNNER_TEMP/visual-diff" http://localhost:8000/index.html

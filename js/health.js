@@ -1,7 +1,7 @@
 import { getJSON, esc } from './util.js';
 import { isCore } from './trendsData.js';
 // Stale-data banner: the scheduled workflows fail silently, so the page says when its own data is old or sources are failing.
-const HOUR = 3600e3, TRENDS_MAX_H = 26, INDICATORS_MAX_H = 80;   // GitHub cron is best-effort: observed gaps between 6-hourly runs reach ~27h. Indicators run weekdays 22:30 UTC (Fri->Mon gap ~72h)
+const HOUR = 3600e3, TRENDS_MAX_H = 26, INDICATORS_MAX_H = 80;   // GitHub cron is best-effort: observed gaps between 6-hourly runs reach ~27h. Indicators run weekdays 22:37 UTC (Fri->Mon gap ~72h)
 const age = g => { const t = Date.parse(g || ''); return isNaN(t) ? null : (Date.now() - t) / HOUR; };
 const fmt = h => h >= 48 ? Math.round(h / 24) + ' days' : Math.round(h) + ' hours';
 export async function initHealth() {

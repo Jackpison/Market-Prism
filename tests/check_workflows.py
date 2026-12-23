@@ -20,11 +20,18 @@ for f, d in docs.items():
         for st in j.get("steps", []):
             u = st.get("uses")
             if u and not u.startswith("./") and "@" not in u: errs.append("%s: '%s' is not pinned to a version" % (b, u))
+        steps = j.get("steps", []); co = [st for st in steps if str(st.get("uses", "")).startswith("actions/checkout@")]
+        if any("commit-data" in str(st.get("uses", "")) for st in steps) and not all((st.get("with") or {}).get("ref") for st in co):
+            errs.append("%s: job '%s' commits data but checks out the commit that triggered it; set 'ref' to the branch, or a queued run conflicts with the one before it" % (b, jn))
     for w in (on.get("workflow_run") or {}).get("workflows", []) if isinstance(on, dict) else []:
         if w not in names: errs.append("%s: workflow_run names '%s', which does not exist (renamed?)" % (b, w))
     if isinstance(on, dict) and "schedule" in on:
         for s in on["schedule"]:
             if not s.get("cron"): errs.append("%s: schedule without cron" % b)
+for a in sorted(glob.glob(os.path.join(ROOT, ".github", "actions", "*", "action.yml"))):
+    for st in yaml.safe_load(open(a))["runs"]["steps"]:
+        if st.get("run") and not st.get("shell"): errs.append("%s: step without a shell" % os.path.relpath(a, ROOT))
+        if st.get("uses") and "@" not in st["uses"]: errs.append("%s: '%s' is not pinned to a version" % (os.path.relpath(a, ROOT), st["uses"]))
 action = os.path.join(ROOT, ".github", "actions", "commit-data", "action.yml")
 if not os.path.exists(action): errs.append("composite action .github/actions/commit-data/action.yml missing")
 for f in files:

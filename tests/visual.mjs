@@ -1,7 +1,7 @@
 // Visual regression for the pages whose content does not depend on live data (Learn, About), plus the shell chrome.
 // Usage: node tests/visual.mjs <outDir> [baseUrl]            compare against tests/visual/*.png; writes diffs to <outDir> on failure
 //        node tests/visual.mjs <outDir> [baseUrl] --update   rewrite the baselines (review the images in git before committing)
-// Baselines must be generated on the CI runner (workflow "Visual baselines"), because font rendering differs slightly between machines.
+// Baselines must be generated on the CI runner (workflow "Site · reference screenshots"), because font rendering differs slightly between machines.
 // Not a general screenshot test: live-data pages move every run, so they are covered by the gallery (tests/screens.mjs) for human review.
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';

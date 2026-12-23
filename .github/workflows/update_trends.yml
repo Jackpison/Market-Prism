@@ -1,10 +1,10 @@
 name: Data · trend signals
-run-name: Trend signals refresh (${{ github.event_name }})
+run-name: Trend signals, ${{ github.event_name == 'schedule' && 'scheduled' || github.event_name == 'workflow_dispatch' && 'started by hand' || github.event_name }}
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 */6 * * *'
+    - cron: '23 */6 * * *'   # off the hour, when GitHub's queue is busiest
 
 permissions:
   contents: write
@@ -15,10 +15,13 @@ concurrency:
 
 jobs:
   trends:
+    name: Fetch, score and save
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}   # the branch as it is now: a run that waited in the queue must not start from the older commit that triggered it
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
