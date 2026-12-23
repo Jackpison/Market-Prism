@@ -1,33 +1,25 @@
 {
  "regime": "Watch",
- "composite": 35.7,
+ "composite": 35.4,
  "red": [],
  "quads": {
   "ai_infra": "Smart Money Stealth",
   "ai_power": "Smart Money Stealth",
   "smr_nuclear": "Dormant / Seed",
-  "uranium": "Smart Money Stealth",
+  "uranium": "Dormant / Seed",
   "copper": "Smart Money Stealth",
   "gold": "Smart Money Stealth",
   "grid_storage": "Smart Money Stealth",
   "quantum": "Smart Money Stealth",
   "humanoid": "Smart Money Stealth",
   "glp1": "Smart Money Stealth",
-  "crypto_defi": "Retail Hype / Bubble",
+  "crypto_defi": "Dormant / Seed",
   "stablecoins": "Dormant / Seed",
   "agentic_ai": "Mainstream Trend"
  },
  "pending": {
   "agentic_ai": [
    "Retail Hype / Bubble",
-   1
-  ],
-  "uranium": [
-   "Dormant / Seed",
-   2
-  ],
-  "crypto_defi": [
-   "Dormant / Seed",
    2
   ]
  },
