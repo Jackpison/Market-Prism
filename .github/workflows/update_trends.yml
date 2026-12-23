@@ -51,5 +51,5 @@ jobs:
       - name: Commit results
         uses: ./.github/actions/commit-data
         with:
-          paths: data/macro_data.json data/trends_history.json
+          paths: data/macro_data.json data/trends_history.json data/gdelt_daily.json
           message: Update trends

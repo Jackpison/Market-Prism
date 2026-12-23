@@ -39,7 +39,7 @@ Real daily price history, equal-weight baskets rebased to 100 at each cycle's st
 | Item | Status |
 |---|---|
 | Hacker News, Wikipedia, GitHub, arXiv, SEC filing mentions | Measured (free APIs) |
-| GDELT news volume and tone | Measured, but the free API rate-limits aggressively; some trends may be missing in a run |
+| GDELT news volume and tone | Measured once a day per trend. The free API often refuses requests, so a trend can be missing until a later run that day |
 | Reddit | Needs free API credentials (`REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` repo secrets); unauthenticated requests are blocked from cloud servers |
 | SEC Form D | Proxy: weekly count of new Form D filers (EDGAR daily index, amendments excluded) whose *name* contains a trend keyword. Names are coarse; reported as partial when a trend has no matching filers |
 | X / FinTwit | Unavailable (no free API); stage inferred |

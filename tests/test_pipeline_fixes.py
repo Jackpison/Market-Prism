@@ -25,19 +25,32 @@ def test_source_state():
     assert F.source_state({"ok": 0, "fail": 4, "errors": ["ai_infra: no REDDIT_CLIENT_ID/SECRET set (blocked)"]}) == "unconfigured"
     assert F.source_state({"ok": 0, "fail": 2, "errors": ["a: no REDDIT_CLIENT_ID/SECRET set", "b: HTTP 500"]}) == "failed"
 
-def test_gdelt_backoff():
-    calls, sleeps = [], []
-    body = json.dumps({"timeline": [{"data": [{"date": "20260101T000000Z", "value": 1.5}]}]})
-    def fake_get(url, **kw):
-        calls.append(url)
-        if len(calls) < 3: raise RuntimeError("HTTP Error 429: Too Many Requests")
-        return body
-    og, os_, ot = F.get, F.time.sleep, {k: v.i for k, v in F.TH.items()}
-    F.get, F.time.sleep = fake_get, sleeps.append
-    for v in F.TH.values(): v.i = 0
-    try: acc = F._gdelt("uranium (price OR supply)", "timelinevol")
-    finally: F.get, F.time.sleep = og, os_
-    assert len(calls) == 3 and sleeps == [20, 40] and acc, (calls, sleeps)
+def test_gdelt_is_fetched_once_a_day_and_refusals_wait_their_turn():
+    import tempfile
+    T = [{"id": i, "news_query": i} for i in ("a", "b", "c")]; path = os.path.join(tempfile.mkdtemp(), "g.json"); calls, sleeps = [], []
+    days = lambda n: [{"date": (F.END - F.dt.timedelta(days=k)).strftime("%Y%m%dT000000Z"), "value": 1.0 + k % 3} for k in range(n, -1, -1)]
+    deny = {"n": 0}
+    def fake(url, **kw):
+        q = url.split("query=")[1][0]; kind = "tone" if "timelinetone" in url else "vol"; calls.append((kind, q))
+        if deny.get("all") or (q == "a" and kind == "vol" and deny["n"] == 0): deny["n"] += 1; raise RuntimeError("HTTP Error 429: Too Many Requests")
+        if deny.get("tone") and kind == "tone": return "Please limit requests to one every 5 seconds"
+        return json.dumps({"timeline": [{"data": days(6 if kind == "tone" else 34)}]})
+    og, os_, st = F.get, F.time.sleep, dict(F.STATUS); F.get, F.time.sleep = fake, sleeps.append
+    try:
+        deny["tone"] = True; F.STATUS.clear(); r = F.run_gdelt(T, path)
+        assert calls[:4] == [("vol", "a"), ("vol", "b"), ("vol", "c"), ("vol", "a")] and all(r.values()), calls          # a refused trend goes to the back of the queue
+        assert sleeps[0] == F.GDELT_GAP + 10 and sleeps[1] == F.GDELT_GAP, sleeps                                        # longer pause after a refusal, normal after a success
+        assert len(calls) == 4 + F.GDELT_MAX_REFUSALS and F.STATUS["gdelt"]["ok"] == 3 and F.STATUS["gdelt_tone"]["fail"] == 3, (len(calls), F.STATUS)
+        deny["tone"] = False; calls.clear(); r = F.run_gdelt(T, path)
+        assert [k for k, _ in calls] == ["tone"] * 3 and r["a"]["tone"] is not None, calls                               # volume is not asked for again the same day
+        calls.clear(); F.run_gdelt(T, path); assert calls == []                                                          # complete: no requests at all
+        T[0]["news_query"] = "z"; F.run_gdelt(T, path); assert calls == [("vol", "z"), ("tone", "z")], calls              # an edited query is fetched again
+        d = json.load(open(path)); d["day"] = "2000-01-01"; json.dump(d, open(path, "w")); calls.clear(); deny["all"] = True; F.STATUS.clear()
+        r = F.run_gdelt(T, path); assert len(calls) == F.GDELT_MAX_REFUSALS and not any(r.values()) and F.STATUS["gdelt"]["fail"] == 3, calls   # yesterday's values are never reused; a blocked service is left alone
+        n = []                                                                                                           # a dropped connection is retried, a rejected query is not
+        def drop(url, **kw): n.append(url); raise (OSError("Connection reset by peer") if len(n) == 1 else RuntimeError("HTTP Error 400: Bad Request"))
+        F.get = drop; os.remove(path); F.run_gdelt(T[:1], path); assert len(n) == 2, n
+    finally: F.get, F.time.sleep = og, os_; F.STATUS.clear(); F.STATUS.update(st)
 
 def test_form_idx_parser():
     fx = ("Form Type   Company Name                                                  CIK         Date Filed  File Name\n" + "-" * 100 + "\n"
@@ -83,21 +96,12 @@ def test_market_csv_rejects_html_and_keeps_previous_file():
         assert not [f for f in os.listdir(d) if f.endswith(".tmp")]
     finally: M.OUT = og
     assert not os.path.exists(os.path.join(ROOT, "data", "market", "dow_jones_long.csv")), "the Stooq challenge page must not be committed"
-def test_gdelt_circuit_breaker_and_arxiv_backoff():
-    sleeps, calls = [], []
+def test_arxiv_backoff():
+    sleeps = []
     og, os_ = F.get, F.time.sleep
-    F.time.sleep = sleeps.append; F._GD.update(exhausted=0, dead=None)
+    F.time.sleep = sleeps.append
     for v in F.TH.values(): v.i = 0
-    def deny(url, **kw): calls.append(url); raise RuntimeError("HTTP Error 429: Too Many Requests")
-    F.get = deny
     try:
-        for _ in range(2):
-            try: F._gdelt("ai", "timelinevol"); assert False
-            except RuntimeError as e: assert "rate limited" in str(e), e
-        n = len(calls); assert n == 8, n                                     # 4 attempts each for the first two trends
-        try: F._gdelt("ai", "timelinevol"); assert False
-        except RuntimeError as e: assert "skipped for the rest of this run" in str(e), e
-        assert len(calls) == n, "after the breaker opens GDELT must not be called again"
         # arXiv: a 429 is retried with backoff, then succeeds
         seq = iter([RuntimeError("HTTP Error 429"), '<feed xmlns="http://www.w3.org/2005/Atom"></feed>']); sleeps.clear()
         def flaky(url, **kw):
@@ -108,7 +112,7 @@ def test_gdelt_circuit_breaker_and_arxiv_backoff():
         try: F.src_arxiv({"arxiv": "x"})
         except Exception as e: assert "429" not in str(e), e              # an empty feed may fail later in zstat, but not on the 429
         assert 15 in sleeps, sleeps
-    finally: F.get, F.time.sleep = og, os_; F._GD.update(exhausted=0, dead=None)
+    finally: F.get, F.time.sleep = og, os_
 def test_formd_falls_back_to_search_when_the_archives_host_refuses():
     calls = []; saved = (F.efts, F.formd_filings); day = lambda n: (F.END - F.dt.timedelta(days=n)).isoformat()
     hit = lambda i, name, n, form="D": {"_id": i, "_source": {"adsh": i, "form": form, "file_date": day(n), "display_names": [name + "  (CIK 0001)"]}}

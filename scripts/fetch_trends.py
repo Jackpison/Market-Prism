@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Speculative-trend intelligence pipeline -> data/macro_data.json (+ data/trends_history.json).
+"""Speculative-trend intelligence pipeline -> data/macro_data.json (+ data/trends_history.json, data/gdelt_daily.json).
 
 Only free, keyless sources are used; every source fails independently and its status is recorded in the
 output so the UI can show what is measured, what is a proxy and what is unavailable. Nothing is simulated.
@@ -30,7 +30,7 @@ class Throttle:
             d = s.t + s.i - time.time()
             if d > 0: time.sleep(d)
             s.t = time.time()
-TH = {"gdelt": Throttle(7.0), "arxiv": Throttle(3.2), "github": Throttle(2.2), "sec": Throttle(0.2), "reddit": Throttle(2.0)}
+TH = {"arxiv": Throttle(3.2), "github": Throttle(2.2), "sec": Throttle(0.2), "reddit": Throttle(2.0)}
 
 def get(url, headers=None, timeout=25, tries=2, opener=None):
     last = None
@@ -137,31 +137,24 @@ def src_wiki(t):
     if not got: raise RuntimeError("no article returned data")
     return zstat(tot, "count")
 
-_GD = {"exhausted": 0, "dead": None}; _GLOCK = threading.Lock()
-def _gdelt_gave_up(why):
-    """Circuit breaker: 13 trends x 4 attempts x up to 60s of backoff would exceed the job timeout. After two trends exhaust their retries, skip GDELT for the rest of the run."""
-    with _GLOCK:
-        _GD["exhausted"] += 1
-        if _GD["exhausted"] >= 2: _GD["dead"] = "GDELT skipped for the rest of this run after repeated rate limiting (%s)" % why
-    raise RuntimeError("GDELT still rate limited after retries (%s)" % why)
+# GDELT allows one request every 5 seconds per address, and GitHub's runners share theirs with strangers, so a refusal is often not our doing.
+# Three rules keep us well inside the limit: (1) the numbers describe the last complete UTC day, so each trend is fetched once a day and kept in
+# gdelt_daily.json for the later runs; (2) the pause is counted from the END of the previous answer (an answer takes 10 s or more);
+# (3) a refusal sends that trend to the back of the queue and lengthens the pause, until the time budget or a run of refusals ends the attempt.
+GDELT_GAP, GDELT_BUDGET, GDELT_MAX_REFUSALS = 8, 600, 8
+class GdeltBusy(RuntimeError): pass
 def _gdelt(q, mode, span="35d"):
-    if _GD["dead"]: raise RuntimeError(_GD["dead"])
+    """One request. Raises GdeltBusy for anything worth asking again: throttling (HTTP 429 or the plain-text notice), a dropped connection, a timeout, a server error."""
     url = "https://api.gdeltproject.org/api/v2/doc/doc?query=%s&mode=%s&timespan=%s&format=json" % (Q(q), mode, span)
-    d = None
-    for attempt in range(4):                      # GDELT answers 429 / plain-text errors when throttled: back off 20s, 40s, 60s
-        TH["gdelt"].wait()
-        try: txt = get(url, timeout=40, tries=1)
-        except Exception as e:
-            if attempt < 3 and "429" in str(e): time.sleep(20 * (attempt + 1)); continue
-            if "429" in str(e): _gdelt_gave_up("HTTP 429")
-            raise
-        if txt.lstrip().startswith("{"): d = json.loads(txt); break
-        if "rate" in txt.lower() or "limit" in txt.lower():
-            if attempt < 3: time.sleep(20 * (attempt + 1)); continue
+    try: txt = get(url, timeout=40, tries=1)
+    except Exception as e:
+        if re.search(r"HTTP Error 4(?!29|08)", str(e)): raise                 # refused for good (bad request, forbidden)
+        raise GdeltBusy("HTTP 429" if "429" in str(e) else str(e))
+    if not txt.lstrip().startswith("{"):
+        if "limit requests" in txt.lower() or "rate limit" in txt.lower(): raise GdeltBusy("throttled response")
         raise RuntimeError("GDELT rejected the query: " + txt[:80].replace("\n", " "))
-    if d is None: _gdelt_gave_up("throttled responses")
     acc = {}
-    for s in d.get("timeline", [])[:1]:
+    for s in json.loads(txt).get("timeline", [])[:1]:
         for p in s["data"]:
             day = dt.datetime.strptime(p["date"][:8], "%Y%m%d").date(); acc.setdefault(day, []).append(float(p["value"]))
     return acc
@@ -171,12 +164,40 @@ def src_gdelt(t):
     if END not in acc: raise RuntimeError("no GDELT data for the last complete day")
     present = [sum(acc[d]) / len(acc[d]) for d in DAYS31 if d in acc]       # only days GDELT actually reported
     if len(present) < 15: raise RuntimeError("only %d of 31 days present" % len(present))
-    z = zstat(present, "cont", min_len=12)
+    return zstat(present, "cont", min_len=12)
+def gdelt_tone(t):
+    tone = _gdelt(t["news_query"], "timelinetone", "7d"); vals = [v for d in sorted(tone)[-3:] for v in tone[d]]
+    if not vals: raise RuntimeError("empty tone timeline")
+    return round(sum(vals) / len(vals), 2)
+def run_gdelt(trends, path):
+    """{trend id: zstat dict or None}. Volume for every trend first, then tone with whatever time is left."""
+    day = END.isoformat(); keep = {}
     try:
-        tone = _gdelt(t["news_query"], "timelinetone", "7d"); vals = [v for d in sorted(tone)[-3:] for v in tone[d]]
-        if z and vals: z["tone"] = round(sum(vals) / len(vals), 2)
-    except Exception as e: note("gdelt_tone", False, e)
-    return z
+        c = json.load(open(path))
+        if c.get("day") == day: keep = {t["id"]: c["trends"][t["id"]] for t in trends if c["trends"].get(t["id"], {}).get("query") == t["news_query"]}
+    except Exception: pass                                                   # no file yet, or an unreadable one: start the day afresh
+    had = len(keep); queue = [("vol", t) for t in trends if t["id"] not in keep] + [("tone", t) for t in trends if keep.get(t["id"], {}).get("tone") is None]
+    why = {}; t0 = time.time(); refused = asked = 0; tally = {}
+    while queue and refused < GDELT_MAX_REFUSALS and time.time() - t0 < GDELT_BUDGET:
+        kind, t = queue.pop(0); tid = t["id"]
+        if kind == "tone" and tid not in keep: continue                      # no volume, so nothing to attach a tone to
+        if asked: time.sleep(GDELT_GAP + min(45, 10 * refused))
+        asked += 1
+        try:
+            if kind == "vol": keep[tid] = {"query": t["news_query"], "z": src_gdelt(t), "tone": None}
+            else: keep[tid]["tone"] = gdelt_tone(t)
+            refused = 0; tally["answered"] = tally.get("answered", 0) + 1
+        except GdeltBusy as e:
+            refused += 1; k = "rate limited" if re.search("429|throttled", str(e)) else "connection failed"; tally[k] = tally.get(k, 0) + 1; why[(kind, tid)] = "GDELT busy (%s); retried in the next run" % e; last = max([k for k, x in enumerate(queue) if x[0] == kind], default=-1); queue.insert(last + 1, (kind, t))
+        except Exception as e: refused = 0; why[(kind, tid)] = str(e)
+    res = {}
+    for t in trends:
+        k = keep.get(t["id"]); res[t["id"]] = dict(k["z"], **({"tone": k["tone"]} if k["tone"] is not None else {})) if k and k["z"] else None
+        note("gdelt", bool(res[t["id"]]), None if res[t["id"]] else "%s: %s" % (t["id"], why.get(("vol", t["id"]), "no data" if k else "not reached in the time allowed; retried in the next run")))
+        if k: note("gdelt_tone", k["tone"] is not None, None if k["tone"] is not None else "%s: %s" % (t["id"], why.get(("tone", t["id"]), "not reached in the time allowed; retried in the next run")))
+    json.dump({"day": day, "trends": keep}, open(path, "w"), indent=1)
+    print("  gdelt: %d trends kept from earlier today, %d after %d requests (%s) in %.0f s; %d with tone" % (had, len(keep), asked, ", ".join("%d %s" % (n, k) for k, n in sorted(tally.items())) or "none", time.time() - t0, sum(k["tone"] is not None for k in keep.values())))
+    return res
 
 _EFTS = threading.Lock()
 def efts(q, start, end, forms, frm=0):
@@ -277,6 +298,7 @@ def src_formd(t):
 
 NARR_SOURCES = {"hn": src_hn, "reddit": src_reddit, "github": src_github, "arxiv": src_arxiv, "wiki": src_wiki, "gdelt": src_gdelt, "sec": src_sec, "formd": src_formd}
 def run_source(name, trends):
+    if name == "gdelt": return name, run_gdelt(trends, os.path.join(os.environ.get("TRENDS_OUT", P("data")), "gdelt_daily.json"))
     res = {}; streak = 0
     for t in trends:
         if streak >= 3: res[t["id"]] = None; continue          # circuit breaker: stop hammering a blocked / rate-limited source

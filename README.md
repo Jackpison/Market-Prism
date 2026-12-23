@@ -185,7 +185,7 @@ dist/                 generated single-file build (git-ignored)
 
 ## Known limitations
 
-- GDELT is rate-limited from GitHub-hosted runner IPs; retries with backoff are in place but it can still report `failed`. The narrative score falls back to the other sources.
+- GDELT allows one request every 5 seconds per address and GitHub-hosted runners share theirs, so requests are often refused. Each trend is fetched once a day and kept in `data/gdelt_daily.json`; what one run misses, the next one picks up. Until then the narrative score uses the other sources.
 - Form D uses EDGAR's daily index and matches filer names to trend keywords, a coarse proxy. When the Archives host answers 403 to a runner, it falls back to counting Form D hits for the same keywords through the efts search that the SEC-mentions source uses (untested from the development sandbox, which the SEC blocks). It needs a real contact address in the repository variable `SEC_CONTACT`; even with it set, runs have still received HTTP 403 (and earlier 503) from GitHub's runner IPs, so treat Form D as unavailable until a run shows otherwise. It is an optional source and never raises the health banner.
 - FRED serves only about 3 years of ICE credit-spread data, so HY and IG OAS cannot be backtested (the Baa spread covers the long history).
 - Stress-test sensitivities have low explanatory power (R-squared roughly 0.02 to 0.27); the page shows model uncertainty and a low-fit flag.

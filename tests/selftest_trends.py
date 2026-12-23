@@ -4,7 +4,7 @@ import datetime as dt, json, os, random, re, sys, urllib.parse
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 import fetch_trends as F
 random.seed(11); NOW = dt.datetime.now(dt.timezone.utc)
-for th in F.TH.values(): th.i = 0
+for th in F.TH.values(): th.i = 0; F.GDELT_GAP = 0
 def walk(n, x0, vol): 
     x, out = x0, []
     for _ in range(n): x *= 1 + random.gauss(0.0004, vol); out.append(x)
