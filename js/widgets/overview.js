@@ -1,3 +1,4 @@
+import { PLAIN, warnLine, plainEvent } from '../plain.js';
 import { $, $$, esc, getJSON, num, signed, unitFmt, STATUS, scoreColor, cssVar, loadScript, onTab } from '../util.js';
 import { explain } from '../regimeExplain.js';
 import { glossify } from '../glossary.js';
@@ -36,7 +37,7 @@ function hero(L, BT, H) {
   const top = [...inds].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).filter(i => (i.score ?? 0) >= 50 && (i.weight ?? 1) > 0).slice(0, 2).map(i => i.name);
   const series = BT ? BT.composite_series : H ? H.months.map((m, k) => [m, H.composite[k]]).filter(p => p[1] != null) : [];
   let delta = '';
-  if (series.length > 1) { const d = score - series[series.length - 2][1], prev = series[series.length - 2][0]; delta = `<span class="delta ${d > 0.4 ? 'up' : d < -0.4 ? 'dn' : ''}">${icon(d > 0.4 ? 'arrow-up-right' : d < -0.4 ? 'arrow-down-right' : 'arrow-right', 14)}${signed(d, 1)} vs ${esc(prev)}</span>`; }
+  if (series.length > 1) { const d = score - series[series.length - 2][1], prev = series[series.length - 2][0]; delta = `<span class="delta ${d > 0.4 ? 'up' : d < -0.4 ? 'dn' : ''}">${icon(d > 0.4 ? 'arrow-up-right' : d < -0.4 ? 'arrow-down-right' : 'arrow-right', 14)}${signed(d, 1)} since ${esc(prev)}</span>`; }
   const ct = BT && BT.composite && BT.composite.recession && BT.composite.recession.t45;
   const cred = ct && ct.hit_rate != null ? `Since 1990, a composite reading of 45 or more preceded ${ct.hits} of ${ct.events_covered} recessions${ct.median_lead_months != null ? ` by a median of ${ct.median_lead_months} months` : ''}, but ${Math.round((ct.false_alarm_share ?? 0) * 100)}% of such episodes were false alarms. <a href="#radar">See the track record</a>.` : '';
   return `<section class="card ov-hero c12" style="--rc:var(${rv})">
@@ -64,7 +65,7 @@ function tiles(L) {
   return `<section class="tiles c12 kpi-tiles">${picks.map(i => {
     const lab = { green: 'Normal', yellow: 'Warning', red: 'Alert', stale: 'Stale' }[i.status] || '';
     return `<a class="tile" href="#radar" data-focus="${esc(i.id)}"><div class="t-top"><span class="t-name">${esc(i.name)}</span><span class="t-st" style="color:${STATUS[i.status]}"><i style="background:${STATUS[i.status]}"></i>${lab}</span></div>
-      <div class="t-val">${unitFmt(i.value, i.unit)}</div><div class="t-foot"><span class="t-d">${signed(i.chg_1m, 2)} <small>1M</small></span>${spark((i.hist || []).slice(-36), STATUS[i.status], 110, 30)}</div></a>`;
+      <div class="t-val">${unitFmt(i.value, i.unit)}</div><p class="t-plain">${esc(PLAIN[i.id] || '')}</p><div class="t-foot"><span class="t-d">${signed(i.chg_1m, 2)} <small>in 1 month</small></span>${spark((i.hist || []).slice(-36), STATUS[i.status], 110, 30)}</div><div class="t-line">${esc(warnLine(i, unitFmt))}</div></a>`;
   }).join('')}</section>`;
 }
 function watchCard(L) {
@@ -73,7 +74,7 @@ function watchCard(L) {
   return `<div class="card-h" style="margin-bottom:10px"><h2>Your watchlist</h2><span class="muted small">${picks.length} pinned</span></div><div class="tiles wl">${picks.map(i => {
     const lab = { green: 'Normal', yellow: 'Warning', red: 'Alert', stale: 'Stale', nodata: 'No data' }[i.status] || '';
     return `<div class="tile"><button type="button" class="icon-btn wl-x" data-unwatch="${esc(i.id)}" aria-label="Remove ${esc(i.name)} from watchlist" title="Remove">${icon('x', 14)}</button><a class="wl-a" href="#radar" data-focus="${esc(i.id)}"><div class="t-top"><span class="t-name">${esc(i.name)}</span><span class="t-st" style="color:${STATUS[i.status]}"><i style="background:${STATUS[i.status]}"></i>${lab}</span></div>
-      <div class="t-val">${i.status === 'nodata' ? '–' : unitFmt(i.value, i.unit)}</div><div class="t-foot"><span class="t-d">${signed(i.chg_1m, 2)} <small>1M</small></span>${spark((i.hist || []).slice(-36), STATUS[i.status], 110, 30)}</div></a></div>`;
+      <div class="t-val">${i.status === 'nodata' ? '–' : unitFmt(i.value, i.unit)}</div><div class="t-foot"><span class="t-d">${signed(i.chg_1m, 2)} <small>in 1 month</small></span>${spark((i.hist || []).slice(-36), STATUS[i.status], 110, 30)}</div></a></div>`;
   }).join('')}</div>`;
 }
 /* ---------------- alerts, on the site itself ---------------- */
@@ -88,7 +89,7 @@ function alertsCard(A, M, HS, L) {
   const by = new Map();
   for (const e of all) { const k = trendOf(e, trends); if (!k) continue; if (!by.has(k.id)) by.set(k.id, { id: k.id, to: k.to, last: e.ts, n: 0 }); by.get(k.id).n++; }
   let rows = [...by.values()]; if (onlyWatched) rows = rows.filter(r => watched.includes(r.id));
-  const shown = rows.slice(0, 5), more = rows.slice(5);
+  const shown = rows.slice(0, 4), more = rows.slice(4);
   let head = '';
   if (HS && HS.rows.length > 6) { const a = HS.rows[HS.rows.length - 6], b = HS.rows[HS.rows.length - 1], d = b.c - a.c; head = `<p class="muted small">Composite ${Math.round(a.c)} to ${Math.round(b.c)} over the last week (${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)}), regime <b>${esc(L.regime)}</b>.</p>`; }
   const sys = e => `<li class="al-row ${esc(e.severity)}"><span class="f-ic ${esc(e.severity)}">${icon(KIND_ICON[e.kind] || 'bell', 15)}</span><span class="al-b"><b>${esc(e.title)}</b><small>${esc(String(e.ts).slice(0, 10))} · ${esc(e.detail)}</small></span></li>`;
@@ -98,7 +99,7 @@ function alertsCard(A, M, HS, L) {
       <small>Now ${esc(r.to || 'unknown')} · last moved ${esc(String(r.last).slice(0, 10))} · ${m} move${m === 1 ? '' : 's'} in 30 days${noisy ? ' <span class="al-flip">(sits near a quadrant boundary)</span>' : ''}</small></span>
       <button type="button" class="star-btn al-w" data-twatch="${esc(r.id)}" aria-pressed="${w}" title="${w ? 'Stop following' : 'Follow'} ${esc(names[r.id] || r.id)}">${icon('star', 14)}<span>${w ? 'Following' : 'Follow'}</span></button></li>`;
   };
-  const sysHtml = system.length ? `<h3 class="al-day">Regime and indicator alerts</h3><ul class="al-list">${system.slice(0, 8).map(sys).join('')}</ul>` : '';
+  const sysHtml = system.length ? `<h3 class="al-day">Regime and indicator alerts</h3><ul class="al-list">${system.slice(0, 3).map(sys).join('')}</ul>${system.length > 3 ? `<details class="al-more"><summary>Show ${Math.min(system.length, 12) - 3} earlier</summary><ul class="al-list">${system.slice(3, 12).map(sys).join('')}</ul></details>` : ''}` : '';
   const trHtml = rows.length ? `<h3 class="al-day">Trend moves, ${rows.length} trend${rows.length === 1 ? '' : 's'}</h3><ul class="al-list">${shown.map(tr).join('')}</ul>${more.length ? `<details class="al-more"><summary>Show ${more.length} more</summary><ul class="al-list">${more.map(tr).join('')}</ul></details>` : ''}`
     : `<p class="muted small">${onlyWatched ? 'No moves for the trends you follow in the last 14 days. Follow trends from the list under "All".' : ''}</p>`;
   const empty = !system.length && !rows.length && !onlyWatched ? '<p class="muted small">No alerts in the last 14 days.</p>' : '';
@@ -110,18 +111,18 @@ function alertsCard(A, M, HS, L) {
 function renderAlerts() { const el = $('#alertSlot'); if (el && D) { el.innerHTML = alertsCard(D.A, D.M, D.HS, D.L); glossify(el); } }
 function renderWatch() { const el = $('#watchSlot'); if (el && D) el.innerHTML = watchCard(D.L); }
 function attention(L) {
-  const rows = [...L.indicators].filter(i => i.status !== 'nodata' && i.score != null).sort((a, b) => b.score - a.score).slice(0, 8);
-  return `<section class="card c5"><div class="card-h"><h2>Needs attention</h2><a href="#radar" class="more">All indicators ${icon('arrow-right', 14)}</a></div>
-    <div class="att">${rows.map(i => `<a class="att-row" href="#radar" data-focus="${esc(i.id)}"><span class="a-dot" style="background:${STATUS[i.status]}"></span><span class="a-name">${esc(i.name)}</span><span class="a-val">${unitFmt(i.value, i.unit)}</span>
+  const rows = [...L.indicators].filter(i => i.status !== 'nodata' && i.score != null).sort((a, b) => b.score - a.score).slice(0, 10);
+  return `<section class="card c7"><div class="card-h"><h2>Needs attention</h2><a href="#radar" class="more">All indicators ${icon('arrow-right', 14)}</a></div>
+    <div class="att">${rows.map(i => `<a class="att-row" href="#radar" data-focus="${esc(i.id)}"><span class="a-dot" style="background:${STATUS[i.status]}"></span><span class="a-name">${esc(i.name)}<small>${esc(PLAIN[i.id] || '')}</small></span><span class="a-val">${unitFmt(i.value, i.unit)}</span>
       <span class="a-bar"><i style="width:${Math.min(100, i.score)}%;background:${STATUS[i.status]}"></i></span><span class="a-score">${Math.round(i.score)}</span></a>`).join('')}</div>
-    <p class="muted small">Score: 0 calm, 50 at the warning threshold, 100 at the critical threshold.</p></section>`;
+    <p class="muted small">A half-full bar is the warning level; a full bar is the alert level.</p></section>`;
 }
 function yieldCard(Y) {
   if (!Y || !Y.curves || Y.curves.length < 30) return '';
   const last = Y.curves.length - 1, row = Y.curves[last], i10 = Y.maturities.indexOf('10Y'), i2 = Y.maturities.indexOf('2Y'), i3 = Y.maturities.indexOf('3M');
   const s = (a, b) => (row[a] != null && row[b] != null) ? Math.round((row[a] - row[b]) * 100) : null, s210 = s(i10, i2), s310 = s(i10, i3);
   const chip = (n, v) => v == null ? '' : `<span class="chip-s ${v < 0 ? 'neg' : ''}">${n} <b>${v > 0 ? '+' : ''}${v}bp</b>${v < 0 ? ' · inverted' : ''}</span>`;
-  return `<section class="card c7"><div class="card-h"><h2>Yield curve</h2><a href="#yield" class="more">Explore history ${icon('arrow-right', 14)}</a></div>
+  return `<section class="card c5"><div class="card-h"><h2>Yield curve</h2><a href="#yield" class="more">Explore history ${icon('arrow-right', 14)}</a></div>
     <div class="chips-s">${chip('10Y–2Y', s210)}${chip('10Y–3M', s310)}</div><div class="chartbox"><canvas id="ovYield" role="img" aria-label="US Treasury yield curve now, one year ago and two years ago"></canvas></div></section>`;
 }
 function areasCard(L) {
@@ -145,15 +146,16 @@ function trendsCard(M) {
   return `<section class="card c7"><div class="card-h"><h2>Trend radar</h2><a href="#narratives" class="more">All trends ${icon('arrow-right', 14)}</a></div>
     <div class="trs"><div class="trs-h"><span>Trend</span><span>Attention</span><span>Capital</span><span></span></div>${rows.map(t => `<a class="trs-row" href="#narratives"><span class="tr-name"><b>${esc(t.name)}</b><small>${esc(t.sector)} · ${esc(t.horizon)}</small></span>
       <span class="tr-bar"><i style="width:${t.nvs}%;background:var(--acc)"></i><em>${Math.round(t.nvs)}</em></span><span class="tr-bar"><i style="width:${t.capital.score}%;background:var(--ok)"></i><em>${Math.round(t.capital.score)}</em></span>
-      <span>${t.quadrant ? `<span class="pill ${QUAD_CLASS[t.quadrant]}">${esc(t.quadrant)}</span>` : ''}</span></a>`).join('')}</div></section>`;
+      <span>${t.quadrant ? `<span class="pill ${QUAD_CLASS[t.quadrant]}">${esc(t.quadrant)}</span>` : ''}</span></a>`).join('')}</div>
+    <p class="muted small">Attention is how much people talk about a theme; capital is how much money seems to be moving in. "Smart Money Stealth" means money is ahead of the talk.</p></section>`;
 }
 function feedCard(A, M) {
-  const ev = ((A && A.events) || []).slice(0, 6).map(e => ({ ts: e.ts, title: e.title, detail: e.detail, sev: e.severity, ic: e.kind === 'regime' ? 'gauge' : e.kind === 'indicator' ? 'triangle-alert' : 'trending-up', href: e.kind === 'quadrant' ? '#narratives' : '#radar' }));
+  const ev = ((A && A.events) || []).slice(0, 9).map(e => ({ ts: e.ts, ...plainEvent(e), sev: e.severity, ic: e.kind === 'regime' ? 'gauge' : e.kind === 'indicator' ? 'triangle-alert' : 'trending-up', href: e.kind === 'quadrant' ? '#narratives' : '#radar' }));
   const sg = ((M && M.signals) || []).filter(s => s.strength === 'High').slice(0, 4).map(s => ({ ts: s.ts, title: s.title, detail: s.trend_name, sev: 'signal', ic: 'fish', href: '#smart' }));
-  const all = [...ev, ...sg].sort((a, b) => String(b.ts).localeCompare(String(a.ts))).slice(0, 6);
-  if (!all.length) return `<section class="card c12"><div class="card-h"><h2>What changed</h2></div>${emptyState('bell', 'Nothing has changed yet', 'Regime moves, indicators turning red and trend quadrant changes appear here as the scheduled runs find them. Subscribe to the <a href="data/feed.xml">Atom feed</a> to get them elsewhere.')}</section>`;
-  return `<section class="card c12"><div class="card-h"><h2>What changed</h2><a href="data/feed.xml" class="more">${icon('bell', 14)} Feed</a></div>
-    <div class="feed">${all.map((e, n) => `<a class="f-row" style="--i:${n}" href="${e.href}"><span class="f-ic ${e.sev}">${icon(e.ic, 15)}</span><span class="f-body"><b>${esc(e.title)}</b><small>${esc(e.detail || '')}</small></span><time>${esc(rel(e.ts))}</time></a>`).join('')}</div></section>`;
+  const all = [...ev, ...sg].sort((a, b) => String(b.ts).localeCompare(String(a.ts))).slice(0, 9);
+  if (!all.length) return `<section class="card c5"><div class="card-h"><h2>What changed</h2></div>${emptyState('bell', 'Nothing has changed yet', 'Regime moves, indicators turning red and trend quadrant changes appear here as the scheduled runs find them. Subscribe to the <a href="data/feed.xml">Atom feed</a> to get them elsewhere.')}</section>`;
+  return `<section class="card c5"><div class="card-h"><h2>What changed</h2><a href="data/feed.xml" class="more">${icon('bell', 14)} Feed</a></div>
+    <div class="feed one">${all.map((e, n) => `<a class="f-row" style="--i:${n}" href="${e.href}"><span class="f-ic ${e.sev}">${icon(e.ic, 15)}</span><span class="f-body"><b>${esc(e.title)}</b><small>${esc(e.detail || '')}</small></span><time>${esc(rel(e.ts))}</time></a>`).join('')}</div></section>`;
 }
 
 /* ---------------- daily history: resolution control, outlook card ---------------- */
@@ -199,7 +201,7 @@ function insightCard(HS, L, BR, AS) {
     <p>At ${AS.n} month-ends from ${esc(mon2(AS.first))} to ${esc(mon2(AS.last))}, the composite from the data that was out at the time differed from today's reconstruction by <b>${AS.meanAbs.toFixed(1)} points</b> on average, and the regime label differed in <b>${AS.regimeDiff} of ${AS.n}</b> months. Later revisions account for ${AS.meanRevision.toFixed(1)} points on average and release timing for ${AS.meanTiming.toFixed(1)}; the two can offset each other.</p>
     <div class="tw"><table class="ia-t"><thead><tr><th>Month</th><th class="n">As published</th><th class="n">Same releases, revised</th><th class="n">Reconstruction</th><th>Regime then → now</th></tr></thead><tbody>${AS.worst.map(w => `<tr><th scope="row">${esc(mon2(w.d))}</th><td class="n">${w.asof.toFixed(0)}</td><td class="n">${w.known.toFixed(0)}</td><td class="n">${w.revised.toFixed(0)}</td><td>${w.from === w.to ? esc(w.from) + ' both' : esc(w.from) + ' → ' + esc(w.to)}</td></tr>`).join('')}</tbody></table></div>
     <p class="oh-note">The five largest gaps. The reconstruction dates each figure by the month it describes, so it uses some numbers before they were released: April 2020 already includes that month's unemployment rate, which came out in May. Where the archive has no earlier version of a series, today's value is used.</p></div>` : '';
-  return `<section class="card ia"><div class="card-h"><h2>History in context</h2><span class="muted small">computed from the daily history</span></div><div class="ia-grid">${contrib}${trans}</div>${breadth}${asof}${hist}${analog}</section>`;
+  return `<section class="card ia"><div class="card-h"><h2>History in context</h2><span class="muted small">computed from the daily history</span></div><div class="ia-grid">${contrib}${trans}</div>${breadth}${asof}<div class="ia-grid ia-pair">${hist}${analog}</div></section>`;
 }
 function showHistory(root, HS, L, BRS, ASS) {
   const O = outlook(HS.rows, L.regimes), slot = $('#outlookSlot', root);
@@ -238,7 +240,7 @@ async function load() {
     getJSON('data/indicators/yield_curve.json').catch(() => null), getJSON('data/alerts.json').catch(() => null)]);
   if (!L) { root.innerHTML = '<div class="card"><div class="notice">No indicator data yet. Open the repo Actions tab, run <b>Data · macro indicators</b>, and refresh.</div></div>'; return; }
   D = { L, M, H, BT, Y, A };
-  root.innerHTML = `<div class="bento">${hero(L, BT, H)}${tiles(L)}${regimeCard(L)}<section class="c12" id="alertSlot"></section><section class="c12" id="outlookSlot"></section><section class="c12" id="insightSlot"></section><section class="c12" id="watchSlot"></section>${areasCard(L)}${yieldCard(Y)}${attention(L)}${trendsCard(M)}${feedCard(A, M)}</div>`;
+  root.innerHTML = `<div class="bento">${hero(L, BT, H)}${tiles(L)}<section class="c12" id="watchSlot"></section>${attention(L)}${areasCard(L)}${trendsCard(M)}${yieldCard(Y)}${regimeCard(L)}<section class="c7" id="alertSlot"></section>${feedCard(A, M)}<section class="c12" id="outlookSlot"></section><section class="c12" id="insightSlot"></section></div>`;
   glossify(root.querySelector('.oh-text')); glossify(root.querySelector('.rx'));
   renderWatch(); renderAlerts(); countUp(root); tickNumbers(root);
   Promise.all([loadHistory(), loadBreadth(), loadAsof()]).then(([HS, br, as]) => { if (!HS) return; D.HS = HS; showHistory(root, HS, L, breadthStats(br), asofStats(as, L.regimes)); renderAlerts(); if (window.Chart) buildCharts(D); });

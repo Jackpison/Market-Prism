@@ -1,20 +1,7 @@
 import { $ } from './util.js';
 
-// Small interaction effects, all optional and all off for reduced-motion users: pointer spotlight on cards, scroll progress bar, toast messages.
+// Small interaction effects, all optional and all off for reduced-motion users: scroll progress bar, toast messages.
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-function spotlight() {
-  if (!fine()) return;
-  let raf = 0, last = null;
-  document.addEventListener('pointermove', e => {
-    last = e; if (raf) return;
-    raf = requestAnimationFrame(() => {
-      raf = 0; const el = last.target.closest && last.target.closest('.card, .tile, .tcard, .kpi'); if (!el) return;
-      const r = el.getBoundingClientRect(); el.style.setProperty('--mx', (last.clientX - r.left) + 'px'); el.style.setProperty('--my', (last.clientY - r.top) + 'px');
-    });
-  }, { passive: true });
-}
 
 function progress() {
   const bar = document.createElement('div'); bar.className = 'progress'; bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<i></i>';
@@ -49,4 +36,4 @@ export function toast(msg, opts = {}) {
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
 
-export function initFx() { if (!reduced()) { spotlight(); } progress(); }
+export function initFx() { progress(); }

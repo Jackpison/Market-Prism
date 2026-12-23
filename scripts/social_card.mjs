@@ -4,14 +4,14 @@ import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 const root = process.argv[2] || '.';
 const fav = readFileSync(`${root}/img/favicon.svg`, 'utf8').replace('width="64" height="64"', 'width="132" height="132"');
-const fonts = ['fraunces-latin-wght', 'inter-latin-wght'].map(f => `data:font/woff2;base64,${readFileSync(`${root}/vendor/fonts/${f}.woff2`).toString('base64')}`);
-const chips = ['22 scored indicators', 'Regime gauge', 'Trend radar', '100 years of history'];
+const fonts = ['archivo-latin-wdth-wght'].map(f => `data:font/woff2;base64,${readFileSync(`${root}/vendor/fonts/${f}.woff2`).toString('base64')}`);
+const chips = ['22 scored indicators', 'Regime score', 'Trend radar', '100 years of history'];
 const html = `<style>
-@font-face{font-family:F;src:url(${fonts[0]});font-weight:100 900}@font-face{font-family:I;src:url(${fonts[1]});font-weight:100 900}
-*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:radial-gradient(900px 500px at 85% -10%,#2a3270 0%,transparent 60%),linear-gradient(160deg,#0b0d18,#07080b);color:#f4f5f7;font-family:I,sans-serif;padding:70px 80px 100px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
-.top{display:flex;align-items:center;gap:30px}.name{font:600 92px/1 F,serif;letter-spacing:-.02em}.tag{font:400 34px/1.35 I,sans-serif;color:#c9ced8;max-width:880px}
-.chips{display:flex;gap:14px;flex-wrap:wrap}.chip{border:1px solid #2d3340;background:#10131c;border-radius:99px;padding:10px 20px;font:500 24px/1 I,sans-serif;color:#c9ced8}
-.bar{position:absolute;left:0;right:0;bottom:0;height:10px;display:flex}.bar i{flex:1}.url{position:absolute;left:80px;bottom:34px;font:500 22px I,sans-serif;color:#979eac}
+@font-face{font-family:F;src:url(${fonts[0]});font-weight:100 900;font-stretch:62% 125%}
+*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:#121a22;color:#f4f5f7;font-family:F,sans-serif;padding:70px 80px 100px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.top{display:flex;align-items:center;gap:30px}.name{font:600 92px/1 F,sans-serif;font-stretch:112%}.tag{font:400 34px/1.35 F,sans-serif;color:#c9ced8;max-width:880px}
+.chips{display:flex;gap:14px;flex-wrap:wrap}.chip{border:1px solid #3d4d5b;background:#18222c;border-radius:99px;padding:10px 20px;font:500 24px/1 F,sans-serif;color:#c9ced8}
+.bar{position:absolute;left:0;right:0;bottom:0;height:10px;display:flex}.bar i{flex:1}.url{position:absolute;left:80px;bottom:34px;font:500 22px F,sans-serif;color:#979eac}
 </style><body><div class="top">${fav}<div class="name">MarketPrism</div></div>
 <div class="tag">An early-warning dashboard for the macro cycle, a radar for speculative trends, and a century of market history.</div>
 <div class="chips">${chips.map(c => `<span class="chip">${c}</span>`).join('')}</div>

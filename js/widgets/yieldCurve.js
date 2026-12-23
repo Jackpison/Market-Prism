@@ -29,8 +29,8 @@ function show(i) {
   idx = Math.max(0, Math.min(D.dates.length - 1, i)); $('#ycSlider').value = idx;
   const c = D.curves[idx], g = $('#ycGhost').checked && idx >= 12 ? D.curves[idx - 12] : null, L = D.maturities;
   const s2 = c[4] != null && c[8] != null ? c[8] - c[4] : null, s3 = c[1] != null && c[8] != null ? c[8] - c[1] : null;
-  const st = (s2 != null && s2 < 0) || (s3 != null && s3 < 0) ? ['INVERTED', 'var(--bad)'] : (s2 != null && s2 < .5) ? ['FLAT', 'var(--warn)'] : ['NORMAL / STEEP', 'var(--ok)'];
-  $('#ycInfo').innerHTML = `<div class="kpi"><span>Date</span><b>${D.dates[idx]}</b></div><div class="kpi"><span>10Y-2Y</span><b>${signed(s2, 2, 'pp')}</b></div><div class="kpi"><span>10Y-3M</span><b>${signed(s3, 2, 'pp')}</b></div><div class="kpi"><span>Shape</span><b style="color:${st[1]}">${st[0]}</b></div>`;
+  const st = (s2 != null && s2 < 0) || (s3 != null && s3 < 0) ? ['Inverted', 'var(--bad)', 'Short-term rates are above long-term rates'] : (s2 != null && s2 < .5) ? ['Flat', 'var(--warn)', 'Long-term rates are only just higher'] : ['Normal', 'var(--ok)', 'Long-term rates are clearly higher'];
+  $('#ycInfo').innerHTML = `<div class="kpi"><span>Shape</span><b style="color:${st[1]}">${st[0]}</b><small>${st[2]}</small></div><div class="kpi"><span>Date</span><b class="nw">${D.dates[idx]}</b><small>${idx === D.dates.length - 1 ? 'Latest available' : 'Month end'}</small></div><div class="kpi"><span>10Y-2Y</span><b>${signed(s2, 2, 'pp')}</b><small>10-year rate minus 2-year rate</small></div><div class="kpi"><span>10Y-3M</span><b>${signed(s3, 2, 'pp')}</b><small>10-year rate minus 3-month rate</small></div>`;
   if (mode === 'ridge') drawRidge($('#yc'), L, D.dates, D.curves, idx); else draw2D($('#yc'), L, c, g, sc);
 }
 function play() { if (idx >= D.dates.length - 1) idx = 0; $('#ycPlay').innerHTML = icon('pause', 14) + ' Pause'; timer = setInterval(() => { if (idx >= D.dates.length - 1) return stop(); show(idx + 1); }, +$('#ycSpeed').value); }

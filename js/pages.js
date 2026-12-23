@@ -1,14 +1,14 @@
 // Single source of truth for navigation: groups, page titles and one-line descriptions (used by the sidebar, page header, breadcrumb and the command palette).
 // Each page: [group label, title, description, icon, freshness source ('ind' = indicators run, 'trend' = trends run, null = static)]
 export const PAGES = {
-  overview: ['Overview', 'Overview', 'Where the market stands today: the regime, what is driving it, and what changed since you last looked.', 'layout-dashboard', 'ind'],
-  radar: ['Macro', 'Early-warning radar', 'Twenty-two scored leading indicators, plus fifteen experimental ones, measured against warning and critical thresholds, with each one’s historical track record.', 'radar', 'ind'],
-  yield: ['Macro', 'Yield curve', 'Month-end Treasury curves since 1990. Scrub through inversions and steepenings.', 'chart-line', 'ind'],
-  stress: ['Macro', 'Stress test', 'Apply an inflation, rates, oil or credit shock and see the modelled impact, with its uncertainty.', 'sliders-horizontal', 'ind'],
-  narratives: ['Trends', 'Narratives & capital', 'Which themes are heating up in attention, and whether money is following.', 'radio', 'trend'],
-  capital: ['Trends', 'Capital & DeFi', 'Smart-money inflow, on-chain liquidity and venture activity.', 'coins', 'trend'],
-  network: ['Trends', 'Asset network', 'How a trend could propagate: drivers, enablers, bottlenecks and risks.', 'network', 'trend'],
-  smart: ['Trends', 'Smart money', 'Institutional and on-chain footprints, with strength and estimated lead time.', 'fish', 'trend'],
+  overview: ['Overview', 'Overview', 'How much stress there is in the economy and markets today, and what is causing it.', 'layout-dashboard', 'ind'],
+  radar: ['Macro', 'Early-warning radar', 'Twenty-two warning signs that make up the score, plus fifteen on trial, and how well each has worked in the past.', 'radar', 'ind'],
+  yield: ['Macro', 'Yield curve', 'What it costs the US government to borrow, short term to long term, since 1990.', 'chart-line', 'ind'],
+  stress: ['Macro', 'Stress test', 'See roughly what a shock to inflation, rates, oil or credit could do, and how uncertain that is.', 'sliders-horizontal', 'ind'],
+  narratives: ['Trends', 'Narratives & capital', 'Which investment themes people are talking about, and whether money is following.', 'radio', 'trend'],
+  capital: ['Trends', 'Capital & DeFi', 'Where money appears to be flowing, by theme and in crypto.', 'coins', 'trend'],
+  network: ['Trends', 'Asset network', 'How one trend could affect other companies and materials.', 'network', 'trend'],
+  smart: ['Trends', 'Smart money', 'Unusual activity that may show what large investors are doing.', 'fish', 'trend'],
   timeline: ['History', 'Timeline', 'A century of cycles, crashes and technology waves.', 'history', null],
   months: ['History', 'Monthly explorer', 'Month-by-month detail for the years covered so far.', 'clock', null],
   markets: ['History', 'Markets', 'Long-run series with major events and recessions marked.', 'chart-column', null],

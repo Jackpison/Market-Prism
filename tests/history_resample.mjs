@@ -2,6 +2,8 @@
 import { parseHistory, resample, lastYears, weekKey, autoRes, outlook, parseSeries, nativeRes, allowedRes } from '../js/history.js';
 import { analogues, transitions, contributions, spells } from '../js/insights.js';
 import { recent, trendOf, flips, filterWatched, byDay } from '../js/alertsView.js';
+import { PLAIN, GUIDE, plainEvent } from '../js/plain.js';
+import { PAGES } from '../js/pages.js';
 import fs from 'node:fs';
 const fail = []; const check = (ok, msg) => { if (!ok) fail.push(msg); };
 
@@ -119,6 +121,15 @@ check(byDay(recent(ev, NOWMS, 14)).map(g => g[0]).join() === '2026-12-03,2026-12
   check(asofStats('', regimes) === null && asofStats('date,asof,known,revised,n_vint\n2012-01-31,30,30,29,2', regimes) === null, 'asofStats: too little data gives null');
   const p = new URL('../data/history/composite_asof.csv', import.meta.url);
   if (fs.existsSync(p)) { const R = asofStats(fs.readFileSync(p, 'utf8'), regimes); check(R && R.n > 100 && R.meanAbs >= 0 && R.meanAbs < 15, 'the committed as-of file parses and the typical gap is sane'); }
+}
+
+{ // plain-language layer: every indicator and every working page is explained, and alert titles lose the arrow notation
+  const ids = JSON.parse(fs.readFileSync(new URL('../config/indicators.json', import.meta.url), 'utf8')).indicators.map(i => i.id);
+  check(ids.every(i => PLAIN[i]) && Object.keys(PLAIN).every(i => ids.includes(i)), 'plain.js must have exactly one sentence per configured indicator: ' + ids.filter(i => !PLAIN[i]).join(', '));
+  check(Object.keys(PAGES).every(p => ['learn', 'about'].includes(p) || (GUIDE[p] || []).length === 3), 'every page except the docs needs a three-part guide');
+  const e = plainEvent({ kind: 'quadrant', title: 'Gold: Dormant / Seed -> Smart Money Stealth', detail: 'x' });
+  check(e.title === 'Gold is now Smart Money Stealth' && /^Money is moving in.*Was Dormant \/ Seed\.$/.test(e.detail), 'plain event ' + JSON.stringify(e));
+  check(plainEvent({ kind: 'regime', title: 'Risk regime rose: Watch -> Elevated' }).title === 'Risk regime rose: from Watch to Elevated', 'plain regime event');
 }
 
 if (fail.length) { console.error('history tests FAILED:\n - ' + fail.join('\n - ')); process.exit(1); }

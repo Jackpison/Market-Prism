@@ -1,3 +1,4 @@
+import { GUIDE } from './plain.js';
 import { $, $$, esc, getJSON, routeParts } from './util.js';
 import { icon } from './icons.js';
 import { loadTrends, isCore } from './trendsData.js';
@@ -16,14 +17,21 @@ function renderNav() {
   }).join('')}</div>`).join('');
 }
 
+/** "How to read this page": closed until asked for; the choice is remembered. */
+function guide(tab) {
+  const g = GUIDE[tab]; if (!g) return '';
+  let open = false; try { open = localStorage.getItem('mt-guide') === '1'; } catch (e) { /* storage blocked */ }
+  return `<details class="howto" ${open ? 'open' : ''}><summary>${icon('compass', 15)}<span>How to read this page</span></summary><dl>${['What it shows', 'How to read it', 'Keep in mind'].map((t, n) => `<div><dt>${t}</dt><dd>${esc(g[n])}</dd></div>`).join('')}</dl></details>`;
+}
+
 function pageHead(tab) {
   const [group, title, desc, , src] = PAGES[tab];
   const gen = src === 'ind' ? store.latest && store.latest.generated : src === 'trend' ? store.macro && store.macro.generated : null;
   const age = hoursOld(gen), stale = age != null && age > (src === 'ind' ? 80 : 26);
-  const eyebrow = tab === 'overview' ? new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) : group;
-  $('#pagehead').innerHTML = `<div class="ph-main"><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div>
+  $('#pagehead').innerHTML = `<div class="ph-main"><h1>${esc(title)}</h1><p>${esc(desc)}</p></div>${guide(tab)}
     ${gen ? `<div class="ph-meta"><span class="fresh ${stale ? 'stale' : ''}"><i></i>Updated ${esc(ago(gen))}</span></div>` : ''}`;
   $('#crumb').innerHTML = tab === 'overview' ? `<b>Overview</b>` : `<a href="#overview">Overview</a>${icon('chevron-right', 13)}<span>${esc(group)}</span>${icon('chevron-right', 13)}<b>${esc(title)}</b>`;
+  const how = $('#pagehead .howto'); if (how) how.ontoggle = () => { try { localStorage.setItem('mt-guide', how.open ? '1' : '0'); } catch (e) { /* storage blocked */ } };
   document.title = `${title} · MarketPrism`;
 }
 

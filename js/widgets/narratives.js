@@ -60,7 +60,7 @@ const quadrants = { id: 'quadrants', beforeDraw(c) {
   const { ctx, chartArea: a, scales: { x, y } } = c, mx = x.getPixelForValue(50), my = y.getPixelForValue(50); ctx.save();
   [[a.left, a.top, mx - a.left, my - a.top, 'rgba(46,201,138,.08)'], [mx, a.top, a.right - mx, my - a.top, 'rgba(75,134,224,.08)'], [mx, my, a.right - mx, a.bottom - my, 'rgba(229,72,77,.08)'], [a.left, my, mx - a.left, a.bottom - my, 'rgba(140,150,165,.06)']].forEach(([l, t, w, h, f]) => { ctx.fillStyle = f; ctx.fillRect(l, t, w, h); });
   ctx.strokeStyle = cssVar('--line'); ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(mx, a.top); ctx.lineTo(mx, a.bottom); ctx.moveTo(a.left, my); ctx.lineTo(a.right, my); ctx.stroke(); ctx.restore(); },
-  afterDraw(c) { const { ctx, chartArea: a } = c; ctx.save(); ctx.font = '600 11px JetBrains Mono, monospace'; ctx.fillStyle = cssVar('--muted'); ctx.textAlign = 'left'; ctx.fillText('SMART MONEY STEALTH', a.left + 8, a.top + 16);
+  afterDraw(c) { const { ctx, chartArea: a } = c; ctx.save(); ctx.font = '600 11px Archivo Variable, monospace'; ctx.fillStyle = cssVar('--muted'); ctx.textAlign = 'left'; ctx.fillText('SMART MONEY STEALTH', a.left + 8, a.top + 16);
     ctx.textAlign = 'right'; ctx.fillText('MAINSTREAM TREND', a.right - 8, a.top + 16); ctx.fillText('RETAIL HYPE / BUBBLE', a.right - 8, a.bottom - 8); ctx.textAlign = 'left'; ctx.fillText('DORMANT / SEED', a.left + 8, a.bottom - 8); ctx.restore(); } };
 async function drawScatter() {
   await loadScript('vendor/chart.umd.js'); const items = filtered().filter(t => t.nvs != null && t.capital.score != null), mut = cssVar('--muted'), ln = cssVar('--line');

@@ -1,3 +1,4 @@
+import { PLAIN, plainEvent } from '../plain.js';
 import { icon } from '../icons.js';
 import { glossify } from '../glossary.js';
 import { $, $$, esc, getJSON, num, signed, unitFmt, STATUS, scoreColor, onTab, RUN_HINT, routeParts } from '../util.js';
@@ -58,11 +59,11 @@ function render(root) {
   root.innerHTML = `<div class="bento">
     ${hero()}
     ${catTiles()}
-    <section class="card c12" id="matrixCard"><div class="card-h mx-h"><h2>Indicator matrix</h2>
+    <section class="card c12" id="matrixCard"><div class="card-h mx-h"><h2>All indicators</h2>
       <div class="mx-ctl"><button type="button" class="star-btn" id="csvBtn" title="Download the rows shown as CSV">${icon('download', 14)}<span>Export CSV</span></button><button type="button" class="star-btn" id="histBtn" title="Download every indicator's monthly history as one CSV">${icon('download', 14)}<span>All history</span></button><div class="seg" id="statseg" role="group" aria-label="Status filter"><button type="button" data-a="0" class="on" aria-pressed="true">All</button><button type="button" data-a="1" aria-pressed="false">Needs attention</button></div>
       <div class="seg" id="catchips" role="group" aria-label="Category filter"></div></div></div>
-      <div class="tw"><table class="matrix"><thead><tr><th></th><th>Indicator</th><th class="n">Latest</th><th class="n">1M chg</th><th class="n">3M chg</th><th class="n">10Y pctile</th><th>Risk</th><th>3Y trend</th></tr></thead><tbody id="mbody"></tbody></table></div>
-      <p class="muted small">Select a row for the trigger logic, thresholds, history and sources. Score: 0 calm, 50 at the warning threshold, 100 at the critical threshold. Thresholds are heuristics editable in <code>config/indicators.json</code>.</p></section>
+      <div class="tw"><table class="matrix"><thead><tr><th></th><th>Indicator</th><th class="n">Latest</th><th class="n">1-month change</th><th class="n">3-month change</th><th class="n" title="Share of the last 10 years with a lower reading">Higher than, last 10 years</th><th>Risk</th><th>Last 3 years</th></tr></thead><tbody id="mbody"></tbody></table></div>
+      <p class="muted small">Select a row for a full explanation. A half-full risk bar is the warning level; a full bar is the alert level. The levels are rules of thumb, set in <code>config/indicators.json</code>.</p></section>
     ${AL ? alertsCard() : ''}
     ${HM ? `<section class="card ${AL ? 'c7' : 'c12'}"><div class="card-h"><h2>Composite history</h2></div><div id="compBox"><svg id="comp" class="lc"></svg></div><p class="oh-note" id="compNote" hidden></p></section>
     <section class="card c12"><div class="card-h"><h2>Risk heatmap</h2></div><p class="muted small">Each cell is the indicator's risk score at month end, last ${HM.months.length} months. Darker red means higher risk. Grey = no data. Credit-spread history on FRED is limited to roughly 3 years.</p><svg id="hm" class="hm"></svg></section>` : ''}
@@ -97,7 +98,7 @@ function setFilter(f) { filter = f; $$('#catchips button').forEach(b => { const 
 function alertsCard() {
   const ev = (AL.events || []).slice(0, 6), IC = { regime: 'gauge', indicator: 'triangle-alert', quadrant: 'trending-up' };
   return `<section class="card c5"><div class="card-h"><h2>Recent alerts</h2><a class="more" href="data/feed.xml">${icon('bell', 14)} Atom feed</a></div>
-   ${ev.length ? `<div class="feed one">${ev.map(x => `<div class="f-row"><span class="f-ic ${esc(x.severity)}">${icon(IC[x.kind] || 'bell', 15)}</span><span class="f-body"><b title="${esc(x.title)}">${esc(x.title)}</b><small>${esc(x.detail)}</small></span><time>${esc(rel(x.ts))}</time></div>`).join('')}</div>`
+   ${ev.length ? `<div class="feed one">${ev.map(e => ({ ...e, ...plainEvent(e) })).map(x => `<div class="f-row"><span class="f-ic ${esc(x.severity)}">${icon(IC[x.kind] || 'bell', 15)}</span><span class="f-body"><b title="${esc(x.title)}">${esc(x.title)}</b><small>${esc(x.detail)}</small></span><time>${esc(rel(x.ts))}</time></div>`).join('')}</div>`
      : '<p class="muted small">No regime changes, indicator breaches or quadrant moves recorded yet. Alerts are logged after each scheduled data run; serious ones also open a GitHub issue.</p>'}</section>`;
 }
 
@@ -197,10 +198,10 @@ function renderRows() {
   $('#mbody').innerHTML = rows.length ? rows.map(r => {
     const st = r.status, flag = (r.flags || []).length ? ' <span class="flag" title="' + esc(r.flags.join('; ')) + '">' + icon('flag', 13) + '</span>' : '';
     return `<tr data-id="${r.id}" tabindex="0" role="button" aria-label="${esc(r.name)}: ${STATUS_WORD[st]}. Open details" class="${selId === r.id ? 'sel' : ''}"><td><span class="dot" style="background:${STATUS[st]}" title="${STATUS_LABEL[st]}"></span></td>
-      <td><b>${esc(r.name)}</b>${isWatched(r.id) ? ` <span class="wl-star" title="On your watchlist">${icon('star', 12)}</span>` : ''}${flag}<div class="muted small">${esc(r.cat)} &middot; ${esc(r.freq)}${lag(r)}${st === 'yellow' || st === 'red' ? ` &middot; <span class="st-txt" style="color:${STATUS[st]}">${STATUS_WORD[st]}</span>` : ''}${r.weight === 0 ? ' &middot; unscored' : ''}</div></td>
+      <td><b>${esc(r.name)}</b>${isWatched(r.id) ? ` <span class="wl-star" title="On your watchlist">${icon('star', 12)}</span>` : ''}${flag}<div class="mx-plain">${esc(PLAIN[r.id] || '')}</div><div class="muted small">Updated ${esc(r.freq)}${lag(r)}${st === 'yellow' || st === 'red' ? ` &middot; <span class="st-txt" style="color:${STATUS[st]}">${STATUS_WORD[st]}</span>` : ''}${r.weight === 0 ? ' &middot; unscored' : ''}</div></td>
       <td class="n">${st === 'nodata' ? '<span class="muted">no data</span>' : unitFmt(r.value, r.unit)}</td>
       <td class="n">${signed(r.chg_1m, 2)}</td><td class="n">${signed(r.chg_3m, 2)}</td><td class="n">${r.pctile_10y == null ? '–' : r.pctile_10y.toFixed(0) + '%'}</td>
-      <td><div class="bar"><i style="width:${r.score ?? 0}%;background:${scoreColor(r.score)}"></i></div></td>
+      <td><div class="bar"><i style="width:${Math.min(100, r.score ?? 0)}%;background:${STATUS[st]}"></i></div></td>
       <td>${spark((r.hist || []).slice(-36), STATUS[st])}</td></tr>`;
   }).join('') : '<tr><td colspan="8" class="muted" style="padding:18px">Nothing needs attention in this category.</td></tr>';
   $('#mbody').onclick = e => { const tr = e.target.closest('tr[data-id]'); if (tr) select(tr.dataset.id, tr); };
@@ -229,14 +230,15 @@ function select(id, from) {
   const thr = `warn ${r.center != null ? 'beyond ' + r.warn + ' from ' + r.center : r.two_sided ? '|x| > ' + r.warn : r.warn}, critical ${r.center != null ? 'beyond ' + r.crit : r.two_sided ? '|x| > ' + r.crit : r.crit} (${dirTxt})`;
   el.innerHTML = `<div class="dr-h"><div><div class="eyebrow">${esc(r.cat)} · ${esc(r.freq)}${r.asof ? ' · <span class="nw">as of ' + esc(r.asof) + '</span>' : ''}${isOld(r) ? ' (older than usual for this cadence)' : ''}</div><h2>${esc(r.name)}</h2></div><div class="dr-act"><button type="button" class="star-btn" id="copyD" title="Copy a link to this indicator">${icon('link', 15)}<span>Copy link</span></button><button type="button" class="star-btn" id="watchD" aria-pressed="${isWatched(r.id)}">${icon('star', 15)}<span>${isWatched(r.id) ? 'Watching' : 'Watch'}</span></button><button type="button" class="icon-btn" id="closeD" aria-label="Close details">${icon('x', 16)}</button></div></div>
    <div class="dr-hero"><div class="dr-val">${st === 'nodata' ? '–' : unitFmt(r.value, r.unit)}</div><span class="pill ${PILL[st]}">${STATUS_WORD[st]}</span></div>
-   <div class="dr-stats"><div><small>1M change</small><b>${signed(r.chg_1m, 2)}</b></div><div><small>3M change</small><b>${signed(r.chg_3m, 2)}</b></div><div><small>10Y percentile</small><b>${r.pctile_10y == null ? '–' : r.pctile_10y.toFixed(0) + '%'}</b></div><div><small>Risk score</small><b>${r.score == null ? '–' : Math.round(r.score)}</b></div></div>
+   <p class="dr-plain">${esc(PLAIN[r.id] || '')}</p>
+   <div class="dr-stats"><div><small>1-month change</small><b>${signed(r.chg_1m, 2)}</b></div><div><small>3-month change</small><b>${signed(r.chg_3m, 2)}</b></div><div><small>10Y percentile</small><b>${r.pctile_10y == null ? '–' : r.pctile_10y.toFixed(0) + '%'}</b></div><div><small>Risk (100 = alert)</small><b>${r.score == null ? '–' : Math.round(r.score)}</b></div></div>
    ${(r.hist || []).length > 2 ? '<svg id="dchart" class="lc"></svg>' : ''}
    ${(() => { const n = toNext(r); return n ? `<p class="to-next">${icon('compass', 14)} ${esc(n.text)}</p>` : ''; })()}
    ${histOf(r).length > 12 ? `<div class="cmp"><label class="small muted" for="cmpD">Compare with another indicator</label><div class="cmp-row"><select id="cmpD"><option value="">Choose&hellip;</option>${D.indicators.filter(x => x.id !== r.id && histOf(x).length > 12).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select><button type="button" class="star-btn" id="histD" title="Download this indicator's monthly history">${icon('download', 14)}<span>History CSV</span></button></div><div id="cmpOut"></div></div>` : ''}
    ${(r.flags || []).map(f => `<div class="notice">${icon('triangle-alert', 14)} ${esc(f)}</div>`).join('')}
-   <h3>Trigger logic</h3><p>${esc(r.logic)}</p><h3>Why it matters</h3><p>${esc(r.why)}</p>
+   <h3>When it warns</h3><p>${esc(r.logic)}</p><h3>Why it matters</h3><p>${esc(r.why)}</p>
    <h3>Thresholds</h3><p class="muted">${thr}.</p>
-   <h3>Historical relevance</h3><ul class="eps">${Object.entries(r.history || {}).map(([k, v]) => `<li><b>${esc(k)}</b> ${esc(v)}</li>`).join('')}</ul>
+   <h3 id="pastH">What it did in the past</h3><ul class="eps">${Object.entries(r.history || {}).map(([k, v]) => `<li><b>${esc(k)}</b> ${esc(v)}</li>`).join('')}</ul>
    <h3>Tracking and sources</h3><p class="muted">${esc(r.track || '')}<br>${(r.sources || []).map(esc).join('; ')}</p>`;
   $('#closeD').onclick = userClose; $('#copyD').onclick = copyLink; wireCompare(r);
   if ($('#histD')) $('#histD').onclick = () => { dl('marketprism-' + r.id + '-monthly.csv', 'month,' + r.id + '\n' + histOf(r).map(p => p[0] + ',' + p[1]).join('\n') + '\n'); toast('Downloaded ' + r.name + ' (monthly CSV)'); };
@@ -245,7 +247,7 @@ function select(id, from) {
   glossify(el);
   el.hidden = false; $('#dScrim').hidden = false; document.body.classList.add('drawer-open'); el.scrollTop = 0; $('#closeD').focus();
   loadLeadTimes().then(lt => {                      // how this indicator behaved before past rises to Elevated
-    const line = leadLine(lt && lt.indicators && lt.indicators[id], lt && lt.window_days), h3 = [...el.querySelectorAll('h3')].find(x => x.textContent.trim() === 'Historical relevance');
+    const line = leadLine(lt && lt.indicators && lt.indicators[id], lt && lt.window_days), h3 = [...el.querySelectorAll('h3')].find(x => x.id === 'pastH');
     if (!line || selId !== id || !h3 || el.querySelector('#leadD')) return;
     h3.insertAdjacentHTML('beforebegin', `<h3>Before past rises</h3><p id="leadD" class="muted">${esc(line)} <span class="small">Measured against the composite with this indicator left out. The rises are few, so read this as description, not a forecast.</span></p>`);
   });

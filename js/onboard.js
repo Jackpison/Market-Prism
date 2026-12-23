@@ -9,7 +9,7 @@ const STEPS = [
   ['radio', 'Follow attention and money', 'Narratives & capital compares how loudly a theme is discussed with whether money is following. Some inputs are free-data proxies and are labelled that way.'],
   ['command', 'Move quickly', 'Press Ctrl/Cmd+K or / to search, g then a letter to jump between pages, t for the theme and ? for every shortcut. The Learn page has a full guide and glossary.'],
 ];
-let root = null, step = 0, prev = null;
+let root = null, step = 0, prev = null, first = false;   // first: opened by itself, so it must not take the focus
 const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
 const mark = () => { try { localStorage.setItem(KEY, '1'); } catch (e) { /* storage blocked */ } };
 
@@ -18,25 +18,26 @@ function draw() {
   $('.tour-box', root).innerHTML = `<div class="tour-ic">${icon(ic, 22)}</div><div class="tour-n">Step ${step + 1} of ${STEPS.length}</div><h2 id="tourT">${esc(title)}</h2><p>${esc(body)}</p>
     <ol class="tour-dots" aria-hidden="true">${STEPS.map((_, i) => `<li class="${i === step ? 'on' : i < step ? 'done' : ''}"></li>`).join('')}</ol>
     <div class="tour-act"><button type="button" class="tour-skip" data-a="skip">${last ? 'Close' : 'Skip tour'}</button><span>${step ? '<button type="button" class="btn-s" data-a="back">Back</button>' : ''}<button type="button" class="btn-p" data-a="next">${last ? 'Start exploring' : 'Next'}</button></span></div>`;
-  $('[data-a=next]', root).focus();
+  if (!first) $('[data-a=next]', root).focus();
+  first = false;
 }
-function close() { if (!root) return; mark(); root.remove(); root = null; document.body.classList.remove('pal-open'); if (prev && prev.focus) prev.focus(); }
+function close() { if (!root) return; mark(); root.remove(); root = null; if (prev && prev.focus) prev.focus(); }
 
-export function startTour() {
-  if (root) return; step = 0; prev = document.activeElement;
-  root = document.createElement('div'); root.className = 'pal tour';
-  root.innerHTML = '<div class="tour-box" role="dialog" aria-modal="true" aria-labelledby="tourT"></div>';
-  document.body.appendChild(root); document.body.classList.add('pal-open'); draw();
-  root.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) { if (e.target === root) close(); return; }
+export function startTour(auto = false) {
+  if (root) return; step = 0; first = auto; prev = document.activeElement;
+  root = document.createElement('div'); root.className = 'tour';
+  root.innerHTML = '<div class="tour-box" role="dialog" aria-labelledby="tourT"></div>';
+  document.body.appendChild(root); draw();
+  root.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) { return; }
     if (a.dataset.a === 'skip') close(); else if (a.dataset.a === 'back') { step--; draw(); } else if (step === STEPS.length - 1) close(); else { step++; draw(); } });
+  const esc_ = e => { if (!root) document.removeEventListener('keydown', esc_); else if (e.key === 'Escape' && !document.body.classList.contains('pal-open')) close(); };
+  document.addEventListener('keydown', esc_);
   root.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
-    if (e.key === 'Tab') { const f = [...root.querySelectorAll('button')]; if (!f.length) return; const i = f.indexOf(document.activeElement);
-      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
   });
 }
 export function initTour() {
   if (seen() || !/^(#overview)?$/.test(location.hash)) return;
-  const go = () => { if (!document.body.classList.contains('pal-open')) startTour(); };
+  const go = () => { if (!document.body.classList.contains('pal-open')) startTour(true); };
   const t = setInterval(() => { if ($('#view-overview .ov-hero')) { clearInterval(t); setTimeout(go, 700); } }, 400); setTimeout(() => clearInterval(t), 15000);
 }

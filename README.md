@@ -24,7 +24,7 @@ Live site: **https://jackpison.github.io/Market-Prism/** · Atom alerts feed: [`
 
 | Area | What you get |
 |---|---|
-| **Overview** | Composite risk gauge and regime (Calm, Watch, Elevated, Critical), what is driving it, 5-year composite chart with regime bands, key indicator tiles, risk by area, yield-curve comparison, trend radar, recent changes, and your own watchlist |
+| **Overview** | Composite risk scale and regime (Calm, Watch, Elevated, Critical), what is driving it, 5-year composite chart with regime bands, key indicator tiles, risk by area, yield-curve comparison, trend radar, recent changes, and your own watchlist |
 | **Radar** | 22 scored leading indicators (plus 15 experimental ones that are shown but not scored), measured against warning and critical thresholds, a filterable matrix, a detail drawer for each indicator (logic, thresholds, history, sources), a 15-year heatmap and a backtested track record against recessions and bear markets |
 | **Yield curve** | Month-end Treasury curves since 1990 with a scrubber, inversion and steepening markers |
 | **Stress test** | Inflation, rates, oil and credit shocks with modelled impact and its uncertainty |
@@ -55,7 +55,7 @@ New here? Open **Learn**, which starts on a guide with a glossary, or press `Ctr
 - **Command palette** (`Ctrl/Cmd+K` or `/`) searches pages, indicators and trends.
 - **Keyboard shortcuts:** `g` then `o` `r` `y` `s` `n` `c` `m` `h` to jump between pages, `t` toggles the theme, `?` lists them all.
 - **Watchlist:** pin indicators from the radar drawer; they appear on the Overview (kept in your browser only).
-- **Regime-reactive colour:** the ambient glow, gauge and highlights follow the current regime.
+- **Plain language:** every page has a "How to read this page" guide and every indicator a one-sentence meaning (`js/plain.js`).
 - **Motion with restraint:** pointer spotlight on cards, an animated border on the hero card, shimmer on the regime word, a circular reveal when switching theme, and scroll progress. All of it switches off under `prefers-reduced-motion`.
 - **Details:** KPI numbers tick up briefly on load (the final text is always the true value); pill and sidebar navs have a sliding indicator; toasts show time left, pause on hover, swipe away and offer Undo; line charts show a hover dot and zoom when you drag across them (double-click to reset); empty states say what to do next; the phone dock slides away while you scroll down.
 - **Built-in help:** a four-step first-run tour (shown once, replay from the palette) and a guide, glossary and methodology page under Learn.
@@ -70,7 +70,7 @@ New here? Open **Learn**, which starts on a guide with a glossary, or press `Ctr
 - **Notifications:** subscribe to `data/feed.xml` (Atom) in any reader, or Watch the repo's GitHub issues for red-indicator and regime alerts and the weekly digest. There is no push or email service of its own.
 - **Accessible by default:** every status has a label and a shape (never colour alone), text meets WCAG AA in both themes (enforced by `tests/check_contrast.py`), drawers and dialogs move focus in and restore it on close, and there is a skip link.
 
-Design notes: tokens live in `css/theme.css` (dark and light, hex values so charts can append alpha). Display type is Fraunces, body type is Inter, numerals are tabular, icons are an inlined Lucide subset. Fonts and libraries are vendored, so the only third-party request is the live crypto price from Coinbase. Component conventions follow the public documentation of the [AlignUI](https://www.alignui.com/) design system, and interaction ideas (spotlight cards, border beam, shimmer text, animated theme toggle, dock, command palette) are inspired by patterns showcased on [21st.dev](https://21st.dev/), [React Bits](https://reactbits.dev/), [Magic UI](https://magicui.design/), [Uiverse](https://uiverse.io/), [Mobbin](https://mobbin.com/discover/) and [Aceternity UI](https://ui.aceternity.com/). Everything here is an independent vanilla CSS/JS implementation: no code or assets were copied and the project is not affiliated with any of them.
+Design notes: tokens live in `css/theme.css` (dark and light, hex values so charts can append alpha). Type is Archivo throughout, using its width axis for headings, numerals are tabular, icons are an inlined Lucide subset. Fonts and libraries are vendored, so the only third-party request is the live crypto price from Coinbase. Component conventions follow the public documentation of the [AlignUI](https://www.alignui.com/) design system, and interaction ideas (spotlight cards, border beam, shimmer text, animated theme toggle, dock, command palette) are inspired by patterns showcased on [21st.dev](https://21st.dev/), [React Bits](https://reactbits.dev/), [Magic UI](https://magicui.design/), [Uiverse](https://uiverse.io/), [Mobbin](https://mobbin.com/discover/) and [Aceternity UI](https://ui.aceternity.com/). Everything here is an independent vanilla CSS/JS implementation: no code or assets were copied and the project is not affiliated with any of them.
 
 ## Data sources
 
@@ -200,6 +200,6 @@ dist/                 generated single-file build (git-ignored)
 
 ## Credits
 
-Charts by [Chart.js](https://www.chartjs.org/) and [vis-network](https://visjs.github.io/vis-network/); icons from [Lucide](https://lucide.dev/); fonts Inter, JetBrains Mono and Fraunces (SIL OFL). Licences for vendored files are in `vendor/LICENSES.md`.
+Charts by [Chart.js](https://www.chartjs.org/) and [vis-network](https://visjs.github.io/vis-network/); icons from [Lucide](https://lucide.dev/); font Archivo (SIL OFL). Licences for vendored files are in `vendor/LICENSES.md`.
 
 Made by [Jackpison](https://github.com/Jackpison). Released under the MIT licence: see [LICENSE](LICENSE), © 2026 Jackpison.
