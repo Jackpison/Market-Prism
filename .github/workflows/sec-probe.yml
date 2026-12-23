@@ -1,0 +1,45 @@
+name: SEC search probe (temporary)
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+concurrency: { group: sec-probe }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12' }
+      - name: Compare query forms (read only)
+        env: { SEC_CONTACT: "${{ vars.SEC_CONTACT }}" }
+        run: |
+          cat > "$RUNNER_TEMP/p.py" <<'PY'
+          import sys, time, json, urllib.request, urllib.error, datetime as dt
+          sys.path.insert(0, "scripts")
+          import fetch_trends as F
+          E = F.END; S8 = E - dt.timedelta(days=55); S1 = E - dt.timedelta(days=6)
+          def go(name, q, forms, s, e, extra=""):
+              time.sleep(0.6); t = time.time()
+              u = "https://efts.sec.gov/LATEST/search-index?q=%s&dateRange=custom&startdt=%s&enddt=%s&forms=%s%s" % (F.Q(q), s, e, forms, extra)
+              try:
+                  d = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": F.SEC_UA}), timeout=30).read())
+                  h = d["hits"]; r = h["hits"]
+                  print("%-30s ok  %.1fs total=%s rows=%d" % (name, time.time() - t, h["total"], len(r)), flush=True); return r
+              except urllib.error.HTTPError as x: print("%-30s HTTP %d %.1fs %s" % (name, x.code, time.time() - t, x.read()[:120]), flush=True)
+              except Exception as x: print("%-30s %s" % (name, x), flush=True)
+          for rnd in (1, 2, 3):
+              print("round", rnd)
+              go("10-K one word", "uranium", "10-K,10-Q,8-K,S-1", S1, E)
+              go("D one word", '"quantum"', "D", S1, E)
+              go("D broad word", '"power"', "D", S1, E)
+              go("D OR quoted", '"gpu" OR "inference" OR "ai chip"', "D", S1, E)
+              go("D OR broad", '"data center" OR "power" OR "energy"', "D", S1, E)
+              go("D 8 weeks", '"quantum"', "D", S8, E)
+              go("D 8 weeks OR", '"nuclear" OR "fusion" OR "reactor"', "D", S8, E)
+              go("D page 2", '"energy"', "D", S8, E, "&from=100")
+              r = go("D 8 weeks nuclear", '"nuclear"', "D", S8, E)
+              if r and rnd == 1:
+                  for x in r[:6]: print("   ", {k: x["_source"].get(k) for k in ("display_names", "file_date", "form", "root_forms", "file_type")})
+              time.sleep(20)
+          PY
+          python "$RUNNER_TEMP/p.py"
