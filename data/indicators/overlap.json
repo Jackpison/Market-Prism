@@ -99,7 +99,7 @@
   {
    "id": "current",
    "name": "Weights in use",
-   "today": 33.2,
+   "today": 32.7,
    "regime": "Watch",
    "corr": 1.0,
    "mean_abs_diff": 0.0,
@@ -108,7 +108,7 @@
   {
    "id": "equal_areas",
    "name": "All six areas count the same",
-   "today": 31.2,
+   "today": 30.5,
    "regime": "Watch",
    "corr": 0.994,
    "mean_abs_diff": 1.5,
@@ -117,7 +117,7 @@
   {
    "id": "equal_indicators",
    "name": "Every indicator counts the same",
-   "today": 31.1,
+   "today": 30.5,
    "regime": "Watch",
    "corr": 0.94,
    "mean_abs_diff": 4.2,
@@ -126,7 +126,7 @@
   {
    "id": "shared_votes",
    "name": "Indicators that move together share one vote",
-   "today": 33.1,
+   "today": 32.8,
    "regime": "Watch",
    "corr": 0.992,
    "mean_abs_diff": 1.6,
@@ -137,12 +137,12 @@
   "min": {
    "id": "t10y2y",
    "name": "10Y-2Y Treasury spread",
-   "composite": 29.2
+   "composite": 28.7
   },
   "max": {
    "id": "t10y3m",
    "name": "10Y-3M Treasury spread",
-   "composite": 37.2
+   "composite": 36.7
   }
  }
 }

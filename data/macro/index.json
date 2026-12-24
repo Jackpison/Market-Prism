@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T02:53Z",
+ "updated": "2026-12-24T17:02Z",
  "ok": [
   "fred:T10Y3M",
   "fred:T10Y2Y",
@@ -54,6 +54,7 @@
   "yahoo:kre",
   "yahoo:vnq",
   "yahoo:spy",
+  "yahoo:spx",
   "fiscal:DEBTPENNY",
   "fiscal:AVGINTMKT",
   "nyfed:GSCPI",
