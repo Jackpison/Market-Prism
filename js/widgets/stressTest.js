@@ -2,7 +2,7 @@ import { $, $$, esc, getJSON, num, signed, onTab, RUN_HINT } from '../util.js';
 import { glossify } from '../glossary.js';
 
 let loaded = false, M = null, st = { infl: 0, fed: 0, oil: 0, hy: 0, regime: 'post2022', dur: 5, f10: .35, i10: .5 };
-const SL = [['infl', 'Inflation shift', 'pp of CPI over 12M', -3, 5, .25, 'pp'], ['fed', 'Fed policy change', 'bp over 12M (negative = cuts)', -400, 400, 25, 'bp'], ['oil', 'Oil price shock', '% change in WTI', -50, 120, 5, '%'], ['hy', 'Credit spread widening', 'bp change in HY OAS', -100, 600, 25, 'bp']];
+const SL = [['infl', 'Inflation shift', 'Percentage points added to yearly inflation', -3, 5, .25, 'pp'], ['fed', 'Fed policy change', 'Basis points over a year; 100 is one percentage point, negative means cuts', -400, 400, 25, 'bp'], ['oil', 'Oil price shock', 'Percent change in the price of US oil (WTI)', -50, 120, 5, '%'], ['hy', 'Credit spread widening', 'Basis points added to what risky companies pay (HY OAS)', -100, 600, 25, 'bp']];
 const PRESETS = {
   'Reset': { infl: 0, fed: 0, oil: 0, hy: 0 },
   '2022-style hiking': { infl: 3, fed: 300, oil: 30, hy: 250 },
@@ -16,7 +16,7 @@ async function load() {
   root.innerHTML = `<div class="panel"><h2>Macro stress-test simulator</h2>
    <p class="muted">Drag the sliders to apply a 12-month macro shock. Impacts come from simple, transparent sensitivities estimated on monthly history (see model table). This is a scenario tool, <b>not a forecast</b>: relationships shift across regimes and R&sup2; is low.</p><div class="notice warn"><b>Read this first.</b> Most fits here are weak (R&sup2; often under 10%). The numbers show direction under simple assumptions; the unexplained swing is far larger. See <a href="#learn">Methodology and limits</a>.</div>
    <div id="presets" class="chips">${Object.keys(PRESETS).map(k => `<button class="chip" data-p="${esc(k)}">${esc(k)}</button>`).join('')}</div>
-   <div class="split"><div id="sliders"></div><div id="outs"></div></div></div>
+   <div id="sliders"></div><h3 class="st-h">What the model shows</h3><p class="muted small" id="stHint"></p><div id="outs"></div></div>
    <div class="panel"><h3>Advanced assumptions</h3><div class="controls">
     <label>Equity sensitivity regime <select id="regime"><option value="post2022">2022-now (inflation regime)</option><option value="full">Full sample</option><option value="pre2022">1986-2021</option></select></label>
     <label>Fed &rarr; 10Y pass-through <input id="f10" type="number" step=".05" value="${st.f10}"></label>
@@ -48,6 +48,7 @@ function fitNote(a) {
 const pmt = (L, r) => { const i = r / 1200, n = 360; return i === 0 ? L / n : L * i / (1 - Math.pow(1 + i, -n)); };
 function calc() {
   SL.forEach(([k, , , , , , u]) => $('#v_' + k).textContent = (st[k] > 0 && k !== 'hy' ? '+' : st[k] > 0 ? '+' : '') + st[k] + ' ' + u);
+  $('#stHint').textContent = SL.every(([k]) => st[k] === 0) ? 'No shock applied yet, so these are today\'s values. Move a slider or pick an example above.' : 'Estimated change after 12 months. The first line under each result shows what drives it.';
   const B = M.baseline, T = M.transmission, cp = M.cpi_passthrough, pas = (cp && cp.t > 2 && cp.coef > 0) ? cp.coef : M.priors.cpi_passthrough;
   const inflTot = st.infl + pas * st.oil, d10 = st.f10 * st.fed / 100 + st.i10 * inflTot;
   const mb = M.mortgage_beta, mortB = (mb && mb.r2 > 0.3 && mb.coef > 0.4 && mb.coef < 1.5) ? mb.coef : M.priors.mortgage_beta;

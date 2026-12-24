@@ -12,6 +12,7 @@ import { initTicker } from './widgets/ticker.js';
 import { initMarketMap } from './widgets/marketMap.js';
 import { initCrises } from './widgets/crises.js';
 import { initMonths } from './widgets/months.js';
+import { initSources } from './widgets/sources.js';
 import { initStart } from './widgets/startHere.js';
 import { initNarratives } from './widgets/narratives.js';
 import { initCapital } from './widgets/capitalFlows.js';
@@ -39,5 +40,5 @@ function initTheme() {
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 addEventListener('offline', () => toast('You are offline. Showing the last saved data.', { ms: 6000 }));
 addEventListener('online', () => toast('Back online.'));
-window.hydrateIcons = hydrateIcons; hydrateIcons(); initTheme(); initShell(); initOverview(); initTicker(); initEarlyWarning(); initYieldCurve(); initStressTest(); initMarketMap(); initCrises(); initMonths(); initStart(); initNarratives(); initCapital(); initNetwork(); initSmartMoney();
+window.hydrateIcons = hydrateIcons; hydrateIcons(); initTheme(); initShell(); initOverview(); initTicker(); initEarlyWarning(); initYieldCurve(); initStressTest(); initMarketMap(); initCrises(); initMonths(); initStart(); initNarratives(); initCapital(); initNetwork(); initSmartMoney(); initSources();
 initA11y(); initHealth(); initSecNav(); initFx(); initShortcuts(); initTour();

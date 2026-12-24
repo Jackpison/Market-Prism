@@ -376,8 +376,8 @@ body.drawer-open{overflow:hidden}
 /* year detail */
 .y-head{font:500 16px/24px var(--sans);color:var(--ink);margin:8px 0 10px}
 .y-sum{font-size:14.5px;line-height:24px;color:var(--ink2);max-width:68ch;margin:0 0 14px}
-.ystats{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:1px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--line);overflow:hidden;margin:4px 0 14px}
-.ys{background:var(--card2);padding:9px 12px;display:grid;gap:1px}.ys small{font:500 11px/14px var(--sans);color:var(--muted)}.ys b{font:600 15px/20px var(--mono)}
+.ystats{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:1px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card2);overflow:hidden;margin:4px 0 14px}
+.ys{background:var(--card2);box-shadow:0 0 0 1px var(--line);padding:9px 12px;display:grid;gap:1px}.ys small{font:500 11px/14px var(--sans);color:var(--muted)}.ys b{font:600 15px/20px var(--mono)}
 
 /* ================= Trends pages (narratives, capital, smart money) ================= */
 .card>h2,.card>.listhead h2{font:600 15px/24px var(--sans);letter-spacing:-.011em;margin:0 0 10px;display:flex;align-items:center;gap:8px}
@@ -632,7 +632,7 @@ abbr.term:hover{text-decoration-color:var(--acc)}abbr.term:focus-visible{outline
 .qtile{gap:6px}
 /* the markets chart is taller than the overview mini charts: do not clip it, and keep the axis labels */
 .chartbox:has(#line){height:auto;overflow:visible}
-.chartbox:has(#line) #line{width:100%;height:auto;aspect-ratio:1000/400}
+.chartbox:has(#line) #line{width:100%;height:auto}
 
 /* design pass: six headline tiles never leave an orphan row; the network map stays readable on phones */
 .tiles.kpi-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -875,7 +875,6 @@ table.matrix th.n{white-space:normal;min-width:74px;line-height:16px}
   .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-items:end}
   .controls>label{display:grid;gap:3px;font-size:13px;color:var(--muted);min-width:0}.controls>label:has(input[type=checkbox]){display:flex;align-items:center;gap:7px;min-height:36px;color:var(--ink2)}
   .controls label{flex-wrap:nowrap}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#view-markets .controls>label:first-child{grid-column:1/-1}
-  .chartbox:has(#line){overflow-x:auto}.chartbox:has(#line) #line{width:680px}
   .controls select,.controls input[type=number],.controls input[type=search]{width:100%;min-width:0;margin:0}
   .controls>input[type=search]{grid-column:1/-1}
   #view-months .controls{grid-template-columns:auto minmax(0,1fr) auto}#monthHead{grid-column:1/-1}
@@ -930,3 +929,14 @@ table.matrix th.n{white-space:normal;min-width:74px;line-height:16px}
   .mx{border-spacing:1px}.mx th:first-child{width:42px}.mx abbr span{display:none}.mx td{font-size:10.5px}.mx-cards{grid-template-columns:minmax(0,1fr)}
   .sh{grid-template-columns:minmax(0,1fr)}.sh-w li{grid-template-columns:minmax(0,1fr)}
 }
+
+/* page review: stress test, capital, network, data & sources */
+#sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;margin:18px 0 8px}#sliders .slider{margin:0}
+.st-h{margin:22px 0 2px}#outs .outs{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}
+.cf-how{margin:0 0 12px}.cf-how summary{cursor:pointer;font:500 13px/20px var(--sans);color:var(--acc)}.cf-how p{margin:6px 0 0}
+.cf-two{gap:28px}.nnote{margin-top:14px}
+.src-sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:4px 0 14px}.src-sum b{font-weight:600}
+#view-about{display:grid;gap:18px}#view-about>*{min-width:0}#view-about:not(.on){display:none}
+@media (max-width:1100px){#outs .outs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){#sliders,#outs .outs{grid-template-columns:minmax(0,1fr)}}
+:root[data-theme=light] .badge:is(.i0,.i1,.i2,.i3,.i4){color:#0b0f14}

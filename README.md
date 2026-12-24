@@ -31,7 +31,7 @@ Live site: **https://jackpison.github.io/Market-Prism/** · Atom alerts feed: [`
 | **Yield curve** | Month-end Treasury curves since 1990 with a scrubber, inversion and steepening markers |
 | **Stress test** | Inflation, rates, oil and credit shocks with modelled impact and its uncertainty |
 | **Trends** | Narrative velocity vs capital backing for 13 themes, a Smart Money Inflow Index, DeFi liquidity, VC clusters, an asset-propagation network, a smart-money signal stream and a past-cycle overlay |
-| **History** | A year-by-year timeline from 1926, **Past crises** (ten falls since 1990 replayed day by day against the score), a **Monthly explorer** with every month since 1996 (events to 2025, computed numbers to today) and long-run market charts |
+| **History** | A year-by-year timeline from 1926, **Past crises** (ten falls since 1990 replayed day by day against the score), a **Monthly explorer** with every month since 1996 (hand-written events, computed numbers to today) and long-run market charts |
 | **Alerts** | Regime changes, indicators turning red and trend quadrant moves, logged to `data/alerts.json`, published as an Atom feed and raised as GitHub issues |
 
 ### Indicators (23)
@@ -125,7 +125,7 @@ python3 scripts/backtest.py            # track record -> data/indicators/backtes
 python3 scripts/build_overlap.py       # do the signs repeat each other? other weightings -> data/indicators/overlap.json
 python3 scripts/build_history.py       # daily composite since 1990 + append-only logs -> data/history/ (add --rebuild only if scoring rules change)
 python3 scripts/build_context.py       # months since 1996 and past crises -> data/monthly/metrics.json, data/history/crises.json
-python3 scripts/build_monthly.py       # monthly events 1996-2025 from scripts/defs/
+python3 scripts/build_monthly.py       # monthly events 1996-2026 from scripts/defs/
 python3 scripts/fetch_trends.py        # trend signals -> data/macro_data.json
 python3 scripts/alerts.py              # change log and feed
 python3 scripts/build_yearly.py        # rebuild data/yearly/overview.json (summaries + computed metrics)

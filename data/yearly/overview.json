@@ -2018,21 +2018,21 @@
  },
  {
   "year": 2026,
-  "headline": "Partial year - to be completed with sourced research",
+  "headline": "Still running: war with Iran and an oil shock; two Fed rate rises; a record in October, then a fall in technology shares",
   "regime": "In progress",
   "impact": 0,
   "tags": [],
   "confidence": "low",
-  "summary": "2026 is a partial year, so this entry is built from the data on this site rather than a finished narrative. Through 2026-11, the S&P 500 is up 4.8% year to date, the Nasdaq Composite up 2.7%, gold down 18.4%. On the macro side, US unemployment has averaged 4.2%, the federal funds rate stands at 3.88%, the 10-year Treasury yield at 5.13%, WTI crude has averaged about $87 a barrel. The early-warning composite currently reads 32 (Watch) across 23 indicators; see the Overview and Radar pages for the live picture. The headline themes above are provisional. A full, sourced narrative will replace this text once the year closes and its events can be checked against primary sources, so treat the entry as a work in progress rather than a settled account.",
+  "summary": "2026 is a partial year, so this entry is built from the data on this site rather than a finished narrative. Through 2026-12, the S&P 500 is up 8.6% year to date, the Nasdaq Composite up 8.5%, gold down 16.0%. On the macro side, US unemployment has averaged 4.2%, the federal funds rate stands at 3.88%, the 10-year Treasury yield at 4.97%, WTI crude has averaged about $87 a barrel. The early-warning composite currently reads 33 (Watch) across 37 indicators; see the Overview and Radar pages for the live picture. The headline themes above are provisional. A full, sourced narrative will replace this text once the year closes and its events can be checked against primary sources, so treat the entry as a work in progress rather than a settled account.",
   "metrics": {
-   "sp500_return_pct": 4.8,
-   "nasdaq_return_pct": 2.7,
-   "gold_return_pct": -18.4,
-   "cpi_inflation_pct": 3.5,
+   "sp500_return_pct": 8.6,
+   "nasdaq_return_pct": 8.5,
+   "gold_return_pct": -16.0,
+   "cpi_inflation_pct": 3.4,
    "fed_funds_end_pct": 3.88,
-   "treasury_10y_end_pct": 5.13,
-   "unemployment_avg_pct": 4.23,
-   "wti_avg_usd": 86.69,
+   "treasury_10y_end_pct": 4.97,
+   "unemployment_avg_pct": 4.21,
+   "wti_avg_usd": 86.94,
    "recession_months": 0
   }
  }

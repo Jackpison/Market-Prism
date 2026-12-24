@@ -13,6 +13,8 @@
 | metrics | object or null | computed by `scripts/build_yearly.py` from `data/market/`: S&P 500 / Nasdaq / gold calendar-year % change (where the series exist), CPI Dec/Dec %, December-average fed funds and 10Y yield, average unemployment and WTI, recession months |
 
 ## data/monthly/YYYY.json (12 rows per file)
+Built by `scripts/build_monthly.py` from `scripts/defs/months_*.py`. The running year has its own file (`months_2026.py`) and is updated by hand.
+
 | field | type | meaning |
 |---|---|---|
 | month | `YYYY-MM` | month |

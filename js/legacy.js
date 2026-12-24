@@ -59,7 +59,7 @@ async function init(){
   catch(e){ $('#stats').innerHTML = '<div class="notice" style="grid-column:1/-1">Could not load data. If you opened this file directly, serve it instead: <code>python3 -m http.server</code> then open http://localhost:8000</div>'; return; }
   try { S.monthIdx = (await getJSON('data/monthly/index.json')).years; } catch(e){ S.monthIdx = []; }
   try { S.series = (await getJSON('data/market/index.json')).series; } catch(e){ S.series = []; }
-  buildControls(); drawStats(); drawBars(); drawList(); selectYear(S.years.find(y=>y.year===2000) ? 2000 : S.years[0].year, true);
+  buildControls(); drawStats(); drawBars(); drawList(); selectYear((S.years.filter(y=>y.impact>0).pop() || S.years[0]).year, true);
   buildMarkets(); buildLearn(); buildAbout();
   route();
 }
@@ -97,21 +97,21 @@ function buildControls(){
 }
 function refresh(){ drawBars(); drawList(); }
 function drawBars(){
-  const svg = $('#bars'), W = 1010, H = 190, base = H - 22, step = W / S.years.length;
+  const svg = $('#bars'), W = Math.max(300, Math.round(svg.clientWidth || 1010)), gap = W < 600 ? 20 : 10, H = 190, base = H - 22, step = W / S.years.length;
   let h = '';
   S.years.forEach((y,i)=>{
     const bh = Math.max(y.impact/5*(base-14), 3), x = i*step;
-    h += `<rect class="bar i${y.impact}${matches(y)?'':' dim'}${S.sel===y.year?' sel':''}" data-year="${y.year}" x="${x+1}" y="${base-bh}" width="${step-2}" height="${bh}" rx="1.5"></rect>`;
-    if (y.year % 10 === 0) h += `<line class="axis" x1="${x+step/2}" x2="${x+step/2}" y1="${base}" y2="${base+4}"/><text class="axis" x="${x+step/2}" y="${H-6}" text-anchor="middle" fill="currentColor" style="font-size:10px;fill:var(--muted)">${y.year}</text>`;
+    h += `<rect class="bar i${y.impact}${matches(y)?'':' dim'}${S.sel===y.year?' sel':''}" data-year="${y.year}" x="${x+.5}" y="${base-bh}" width="${Math.max(1.5,step-1.5)}" height="${bh}" rx="1.5"></rect>`;
+    if (y.year % gap === 0) h += `<line class="axis" x1="${x+step/2}" x2="${x+step/2}" y1="${base}" y2="${base+4}"/><text class="axis" x="${x+step/2}" y="${H-6}" text-anchor="middle" fill="currentColor" style="font-size:11px;fill:var(--muted)">${y.year}</text>`;
   });
   h += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
-  svg.innerHTML = h;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
   svg.onclick = e => { const y = e.target.dataset?.year; if (y) selectYear(+y); };
   svg.onmousemove = e => { const y = e.target.dataset?.year; if (!y) return hideTip(); const r = S.years.find(v=>v.year==y); showTip(`<b>${r.year}</b> (impact ${r.impact})<br>${esc(r.regime)}`, e); };
   svg.onmouseleave = hideTip;
 }
 function drawList(){
-  const f = S.years.filter(matches);
+  const f = S.years.filter(matches).reverse();   // newest first
   $('#count').textContent = `(${f.length})`;
   $('#list').innerHTML = f.length ? f.map(y=>`<div class="row${S.sel===y.year?' sel':''}" data-year="${y.year}"><b>${y.year}</b><span>${esc(y.headline.length>110?y.headline.slice(0,108)+'...':y.headline)}</span><em>${y.impact?'impact '+y.impact:'n/a'}</em></div>`).join('') : '<p class="muted">No years match the filters.</p>';
   $('#list').onclick = e => { const r = e.target.closest('.row'); if (r) selectYear(+r.dataset.year); };
@@ -172,19 +172,19 @@ async function plot(){
   $('#mkMsg').textContent = '';
   const y0 = +$('#from').value || 1900, y1 = +$('#to').value || 2030, t0 = Date.UTC(y0,0,1), t1 = Date.UTC(y1+1,0,1);
   pts = pts.filter(p=>p[0]>=t0 && p[0]<t1); if (pts.length < 2){ svg.innerHTML=''; $('#mkMsg').textContent='No data in this range for this series.'; return; }
-  const W=1000,H=400,m={l:58,r:14,t:18,b:28}, log = $('#log').checked && pts.every(p=>p[1]>0);
+  const W=Math.max(300,Math.min(1200,Math.round(svg.clientWidth||1000))), small=W<600, H=small?300:400, m={l:small?46:58,r:14,t:18,b:28}, log = $('#log').checked && pts.every(p=>p[1]>0);
   const tf = v => log ? Math.log(v) : v, ys = pts.map(p=>tf(p[1])); let lo = Math.min(...ys), hi = Math.max(...ys); const pad=(hi-lo)*.05||1; lo-=pad; hi+=pad;
   const X = t => m.l + (t-t0)/(t1-t0)*(W-m.l-m.r), Y = v => H-m.b - (tf(v)-lo)/(hi-lo)*(H-m.t-m.b);
   let h = '';
   if ($('#rec').checked && S.recession){ let st=null; S.recession.forEach(([t,v],i)=>{ if (v===1 && st===null) st=t; if ((v!==1||i===S.recession.length-1) && st!==null){ const a=Math.max(st,t0), b=Math.min(t,t1); if (b>a) h+=`<rect class="rec" x="${X(a)}" y="${m.t}" width="${X(b)-X(a)}" height="${H-m.t-m.b}"/>`; st=null; } }); }
   for (let k=0;k<=5;k++){ const v = lo+(hi-lo)*k/5, real = log?Math.exp(v):v, yy = H-m.b-(H-m.t-m.b)*k/5;
-    h += `<line x1="${m.l}" x2="${W-m.r}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${m.l-6}" y="${yy+3}" text-anchor="end" style="font-size:10px;fill:var(--muted)">${real>=1000?Math.round(real).toLocaleString():real.toPrecision(3)}</text>`; }
-  const span = y1-y0+1, stepY = span>60?10:span>25?5:span>10?2:1;
-  for (let y=Math.ceil(y0/stepY)*stepY; y<=y1; y+=stepY) h += `<text x="${X(Date.UTC(y,0,1))}" y="${H-10}" text-anchor="middle" style="font-size:10px;fill:var(--muted)">${y}</text>`;
+    h += `<line x1="${m.l}" x2="${W-m.r}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${m.l-6}" y="${yy+3}" text-anchor="end" style="font-size:11px;fill:var(--muted)">${real>=1000?Math.round(real).toLocaleString():real.toPrecision(3)}</text>`; }
+  const span = y1-y0+1, stepY = (span>60?10:span>25?5:span>10?2:1)*(small&&span>5?2:1);
+  for (let y=Math.ceil(y0/stepY)*stepY; y<=y1; y+=stepY) h += `<text x="${X(Date.UTC(y,0,1))}" y="${H-10}" text-anchor="middle" style="font-size:11px;fill:var(--muted)">${y}</text>`;
   h += `<path class="ser" d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}"/>`;
   if (+$('#evt').value) S.years.filter(y=>y.impact>=+$('#evt').value && y.year>=y0 && y.year<=y1).forEach(y=>{ const x = X(Date.UTC(y.year,6,1)); h += `<line class="mk" x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}"/><circle class="mkdot" data-year="${y.year}" cx="${x}" cy="${m.t+4}" r="4.5"/>`; });
   h += `<line class="cross" id="cx" y1="${m.t}" y2="${H-m.b}" style="display:none"/>`;
-  svg.innerHTML = h;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
   const cx = svg.querySelector('#cx');
   svg.onmousemove = e => {
     const dot = e.target.dataset?.year; if (dot){ const r = S.years.find(v=>v.year==dot); return showTip(`<b>${r.year}</b>: ${esc(r.headline)}`, e); }
@@ -265,14 +265,15 @@ function buildAbout(){
   $('#about').innerHTML = `<h2>Data and how it works</h2>
   <p>Everything on this site is read from plain files in the repository, so you can download and analyse the same data yourself.</p>
   <ul><li><a href="${raw}data/yearly/overview.json" target="_blank">data/yearly/overview.json</a> : one row per year</li>
-  <li>data/monthly/YYYY.json : month-by-month detail (${S.monthIdx.length} year(s) so far)</li>
+  <li>data/monthly/YYYY.json : month-by-month events (${S.monthIdx.length} years so far)</li>
   <li>data/market/*.csv : real monthly market and macro series (${S.series.length} loaded)</li>
   <li><a href="${raw}data/history/composite_daily.csv" target="_blank">data/history/composite_daily.csv</a> : the composite risk score for every weekday since 1990 (reconstructed first, then logged live)</li>
   <li>data/history/indicators_log.csv and sources_log.csv : append-only daily logs of each indicator and each data source</li></ul>
-  <h3>Refreshing market data</h3>
-  <p>Open the repository's <b>Actions</b> tab, pick <b>Fetch market data</b>, press <b>Run workflow</b>. It downloads the series on GitHub's servers and saves them to the repo. It also runs automatically on the 1st of each month.</p>
+  <h3>When it updates</h3>
+  <p>GitHub refreshes the trend signals about every six hours and the economic indicators on weekday evenings after the US market closes. Runs often start late, so check the dates above. Bitcoin and Ether prices in the top bar are fetched live by your browser.</p>
+  <p>To refresh by hand, open the repository's <b>Actions</b> tab, pick <b>Data · macro indicators</b> or <b>Data · trend signals</b>, and press <b>Run workflow</b>.</p>
   <h3>Method</h3>
-  <p>Qualitative text is written from general historical knowledge and carries a confidence flag. Months without a clearly identified standout event are shown as such instead of being filled with guesses. Numeric values come from the downloaded series, not from hand-typed figures.</p>
+  <p>The numbers are downloaded or computed; the descriptions of years and months are written by hand. Monthly events since 2006 have been reviewed, many of them against news reports, official releases or price data. Older ones come from general historical knowledge, so check anything you plan to quote. Months without a clearly identified standout event are shown as such instead of being filled with guesses.</p>
   <p class="muted">Research and education only. Not financial advice.</p>`;
 }
 
@@ -282,10 +283,11 @@ function route(){
   const t = (location.hash||'#overview').slice(1).split('/')[0], tab = TABS.includes(t) ? t : 'overview';
   $$('.view').forEach(v=>v.classList.toggle('on', v.id==='view-'+tab));
   $('#stats').style.display = tab === 'timeline' ? '' : 'none';
-  if (tab==='markets') plot();
+  if (tab==='markets') plot(); if (tab==='timeline' && S.years.length) drawBars();
   document.dispatchEvent(new CustomEvent('tabchange', {detail: tab}));
 }
 addEventListener('hashchange', route);
+let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { const v = document.querySelector('.view.on'); if (!v) return; if (v.id === 'view-markets') plot(); if (v.id === 'view-timeline' && S.years.length) drawBars(); }, 150); });
 init();
 addEventListener('DOMContentLoaded', route);
 route();

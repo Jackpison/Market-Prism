@@ -2,7 +2,8 @@ import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "defs"))
 from months_1996_2005 import M as M1
 from months_2006_2025 import M as M2
-M = {**M1, **M2}
+from months_2026 import M as M3
+M = {**M1, **M2, **M3}
 base = os.path.join(os.path.dirname(__file__), "..", "data", "monthly")
 for y, rows in M.items():
     assert len(rows) == 12, y

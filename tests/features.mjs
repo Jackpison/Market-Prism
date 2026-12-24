@@ -200,6 +200,11 @@ const mk = async (opts = {}) => { const ctx = await browser.newContext(opts); aw
     await q.click('#crPick [data-id="2000"]'); check(q.url().endsWith('#crises/2000') && /Dot-com/.test(await q.innerText('#view-crises')), 'choosing a crisis should update the page and the link');
     await q.goto(`${BASE}#months/2008`, { waitUntil: 'networkidle' }); await q.waitForSelector('#monthGrid .mcard');
     check(await q.$eval('#monthYear', s => s.value) === '2008' && (await q.$$('#monthGrid .mcard')).length === 12 && /Lehman/.test(await q.innerText('#monthGrid')), 'a month link should open that year with its events');
+    await q.goto(`${BASE}#months/2026`, { waitUntil: 'networkidle' }); await q.waitForSelector('#monthGrid .mcard .ev'); check(/Warsh/.test(await q.innerText('#monthGrid')), '2026 should show its written events');
+    await q.goto(`${BASE}#about`, { waitUntil: 'networkidle' }); await q.waitForSelector('#srcHealth table'); check((await q.$$('#srcHealth table')).length === 2 && /core sources reporting/.test(await q.innerText('#srcHealth')), 'Data & sources should show source health and how recent each indicator is');
+    await q.setViewportSize({ width: 390, height: 844 }); for (const [t, id] of [['markets', '#line'], ['timeline', '#bars']]) { await q.goto(`${BASE}#${t}`, { waitUntil: 'networkidle' }); await q.waitForSelector(id + ' text'); check(await q.$eval(id, s => s.getBoundingClientRect().right <= innerWidth && Math.abs(s.viewBox.baseVal.width - s.clientWidth) < 3), t + ': the chart should fit a phone screen at its real size'); }
+    await q.setViewportSize({ width: 1360, height: 900 });
+    await q.goto(`${BASE}#months/2008`, { waitUntil: 'networkidle' }); await q.waitForSelector('#monthGrid .mcard');
     await q.click('#prevY'); check(await q.$eval('#monthYear', s => s.value) === '2007', 'the earlier-year button should work');
     await q.goto(`${BASE}#start`, { waitUntil: 'networkidle' }); await q.waitForSelector('#view-start .sh'); check(/22/.test(await q.innerText('#view-start')) && (await q.$$('#view-start details')).length >= 4, 'the first-steps page should use real numbers and have questions');
     await c.close();

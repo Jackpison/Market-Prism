@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2026-01",
+  "event": "S&P 500 passes 7,000 for the first time; Fed holds rates (28 Jan); Kevin Warsh is named as next Fed chair (30 Jan)",
+  "market_effect": "Shares start the year with a small gain",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2026-02",
+  "event": "Supreme Court strikes down many of the 2025 tariffs (20 Feb); US and Israel begin strikes on Iran (28 Feb)",
+  "market_effect": "Iran moves to close the Strait of Hormuz, a key route for the world's oil",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2026-03",
+  "event": "War with Iran disrupts oil shipments",
+  "market_effect": "Oil jumps to around $100 a barrel and the S&P 500 falls 5%, its largest monthly fall of 2026 so far",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2026-04",
+  "event": "US and Iran agree a ceasefire (early April)",
+  "market_effect": "Shares rebound: the best month for the S&P 500 since November 2020",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2026-05",
+  "event": "Kevin Warsh is sworn in as Fed chair (22 May)",
+  "market_effect": "Shares keep rising while higher oil prices push inflation above 4%",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2026-06",
+  "event": "US and Iran sign an agreement meant to end the war (17 Jun)",
+  "market_effect": "Oil falls back; gold drops sharply",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2026-07",
+  "event": "The US-Iran truce breaks down (8 Jul)",
+  "market_effect": "Oil climbs again and long-term borrowing costs rise",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2026-08",
+  "event": "S&P 500 sets a new record (13 Aug); Warsh stresses fighting inflation in his Jackson Hole speech (28 Aug)",
+  "market_effect": "Shares rise, helped by hopes for artificial intelligence",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2026-09",
+  "event": "Fed raises rates to 3.75-4.00% (16 Sep), its first rise since 2023",
+  "market_effect": "The US 10-year yield reaches its highest level in more than 20 years",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2026-10",
+  "event": "S&P 500 and Nasdaq reach records (6 Oct), then technology shares slide",
+  "market_effect": "Investors question how much is being spent on artificial intelligence",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2026-11",
+  "event": "Democrats win both houses of Congress in the midterm elections (3 Nov); technology shares sell off (20 Nov)",
+  "market_effect": "The S&P 500 falls more than 10% below its October record",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2026-12",
+  "event": "Fed raises rates again, to 4.00-4.25% (9 Dec)",
+  "market_effect": "Bitcoin drops below $45,000 early in the month; shares recover some of November's losses",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

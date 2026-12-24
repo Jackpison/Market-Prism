@@ -1,12 +1,13 @@
 import { tip } from '../util.js';
 const H = 330, m = { l: 44, r: 14, t: 14, b: 30 };
 const widthOf = svg => Math.max(300, Math.min(760, Math.round(svg.clientWidth || 760)));   // drawn at its real width on phones, so labels keep their size
-export function scaleFor(curves) { const all = curves.flat().filter(x => x != null); return { lo: Math.min(0, ...all) - .3, hi: Math.max(...all) + .4 }; }
+export function scaleFor(curves) { const all = curves.flat().filter(x => x != null); return { lo: Math.floor(Math.min(0, ...all)), hi: Math.ceil(Math.max(...all) + .2) }; }
 /** 2D curve for one date plus an optional ghost (e.g. a year earlier). */
 export function draw2D(svg, labels, curve, ghost, sc) {
   const W = widthOf(svg), X = i => m.l + i / (labels.length - 1) * (W - m.l - m.r), Y = v => H - m.b - (v - sc.lo) / (sc.hi - sc.lo) * (H - m.t - m.b);
   let h = '';
-  for (let k = 0; k <= 5; k++) { const v = sc.lo + (sc.hi - sc.lo) * k / 5, y = Y(v); h += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/><text class="ax" x="${m.l - 6}" y="${y + 3}" text-anchor="end">${v.toFixed(1)}%</text>`; }
+  const step = sc.hi - sc.lo > 7 ? 2 : 1;
+  for (let v = Math.ceil(sc.lo / step) * step; v <= sc.hi; v += step) { const y = Y(v); h += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/><text class="ax" x="${m.l - 6}" y="${y + 3}" text-anchor="end">${v}%</text>`; }
   h += `<line class="zero" x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}"/>`;
   labels.forEach((l, i) => { h += `<text class="ax" x="${X(i)}" y="${H - 10}" text-anchor="middle">${l}</text>`; });
   const path = (c, cls) => { const p = c.map((v, i) => v == null ? null : [X(i), Y(v)]).filter(Boolean); return p.length > 1 ? `<polyline class="${cls}" fill="none" points="${p.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}"/>` : ''; };

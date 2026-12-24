@@ -100,5 +100,5 @@ Y = [
 (2023,"SVB fails (10 Mar) then Credit Suisse; AI boom led by Nvidia; GPT-4 released","AI boom begins",4,["banks","ai","semiconductors"],"high"),
 (2024,"US spot Bitcoin ETFs (Jan); Nvidia passes $3T (Jun); yen carry unwind (5 Aug); Fed cuts (Sep); Bitcoin >$100k (Dec)","AI and crypto expansion",4,["ai","bitcoin","etf","fed"],"high"),
 (2025,"DeepSeek shock (27 Jan); 'Liberation Day' tariffs (2 Apr) and rebound; Nvidia ~$4-5T; Bitcoin record ~$126k (Oct); gold >$4,000","Tariffs and AI capex",4,["tariffs","ai","gold","bitcoin"],"medium"),
-(2026,"Partial year - to be completed with sourced research","In progress",0,[],"low"),
+(2026,"Still running: war with Iran and an oil shock; two Fed rate rises; a record in October, then a fall in technology shares","In progress",0,[],"low"),
 ]
