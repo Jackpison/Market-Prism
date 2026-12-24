@@ -17,12 +17,7 @@
   "stablecoins": "Dormant / Seed",
   "agentic_ai": "Smart Money Stealth"
  },
- "pending": {
-  "grid_storage": [
-   "Dormant / Seed",
-   1
-  ]
- },
+ "pending": {},
  "last_alert": {
   "ai_infra": "2026-12-15T16:07Z",
   "humanoid": "2026-12-19T03:59Z",
