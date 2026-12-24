@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2012-01",
+  "event": "Fed adopts a formal 2% inflation target (25 Jan)",
+  "market_effect": "A strong start to the year for shares",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2012-02",
+  "event": "Second Greek rescue agreed, 130 billion euros (21 Feb)",
+  "market_effect": "Fears of a disorderly default ease",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2012-03",
+  "event": "Greece completes the largest debt restructuring in history (9 Mar)",
+  "market_effect": "Shares reach a post-crisis high",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2012-04",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2012-05",
+  "event": "Facebook lists at $38 a share (18 May)",
+  "market_effect": "The shares lose about half their value in the next months, later recover",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2012-06",
+  "event": "Spain asks for up to 100 billion euros for its banks (9 Jun)",
+  "market_effect": "The euro's survival is openly questioned",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2012-07",
+  "event": "ECB president Draghi: 'whatever it takes' (26 Jul)",
+  "market_effect": "A single sentence turns the euro crisis",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2012-08",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2012-09",
+  "event": "ECB offers unlimited bond purchases (6 Sep); Fed starts a third round (13 Sep)",
+  "market_effect": "Shares hit multi-year highs",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2012-10",
+  "event": "Hurricane Sandy closes the New York Stock Exchange for two days (29-30 Oct)",
+  "market_effect": "The first two-day weather closure since 1888",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2012-11",
+  "event": "Obama re-elected (6 Nov)",
+  "market_effect": "Attention turns to looming tax rises and spending cuts",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2012-12",
+  "event": "Fed ties low rates to unemployment (12 Dec); Abe wins in Japan (16 Dec)",
+  "market_effect": "The yen weakens on the promise of easy money",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

@@ -1,0 +1,32 @@
+{
+ "generated": "2026-12-24T16:45Z",
+ "horizon_days": 30,
+ "days": 16,
+ "first": "2026-11-06",
+ "last": "2026-11-23",
+ "periods": 1,
+ "min_periods": 12,
+ "verdict": "too_early",
+ "labels": {
+  "Dormant / Seed": {
+   "n": 142,
+   "mean_excess": -0.0188,
+   "share_ahead": 0.37
+  },
+  "Mainstream Trend": {
+   "n": 2,
+   "mean_excess": -0.0509,
+   "share_ahead": 0.0
+  },
+  "Retail Hype / Bubble": {
+   "n": 7,
+   "mean_excess": -0.1449,
+   "share_ahead": 0.29
+  },
+  "Smart Money Stealth": {
+   "n": 57,
+   "mean_excess": -0.0033,
+   "share_ahead": 0.42
+  }
+ }
+}

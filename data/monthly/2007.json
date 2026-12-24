@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2007-01",
+  "event": "Apple unveils the iPhone (9 Jan)",
+  "market_effect": "The start of the smartphone era",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2007-02",
+  "event": "HSBC warns of US mortgage losses (7 Feb); Shanghai drops about 9% (27 Feb)",
+  "market_effect": "The Dow falls 416 points in a day, ending a long calm stretch",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2007-03",
+  "event": "New Century, a large subprime lender, runs out of funding",
+  "market_effect": "Trouble in risky mortgages becomes front-page news",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2007-04",
+  "event": "New Century files for bankruptcy (2 Apr); Dow closes above 13,000 (25 Apr)",
+  "market_effect": "Shares ignore the mortgage problem",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2007-05",
+  "event": "S&P 500 closes above its 2000 record (30 May)",
+  "market_effect": "It took seven years to regain the dot-com peak",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2007-06",
+  "event": "Two Bear Stearns funds built on subprime mortgages collapse",
+  "market_effect": "Investors begin to doubt the value of mortgage bonds",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2007-07",
+  "event": "Dow closes above 14,000 (19 Jul)",
+  "market_effect": "Credit markets are already tightening underneath",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2007-08",
+  "event": "BNP Paribas freezes three funds (9 Aug); Fed cuts its emergency lending rate (17 Aug)",
+  "market_effect": "Banks stop trusting each other: often seen as the start of the financial crisis",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2007-09",
+  "event": "Run on Northern Rock in the UK (14 Sep); Fed cuts rates to 4.75% (18 Sep)",
+  "market_effect": "The first run on a British bank in over a century",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2007-10",
+  "event": "S&P 500 peaks at 1,565 (9 Oct)",
+  "market_effect": "The high before a 57% fall",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2007-11",
+  "event": "Citigroup's chief executive resigns after mortgage losses (4 Nov)",
+  "market_effect": "Big banks report billions in write-downs",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2007-12",
+  "event": "US recession begins; Fed opens a new lending facility for banks (12 Dec)",
+  "market_effect": "The recession was only officially dated a year later",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

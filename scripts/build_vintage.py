@@ -1,14 +1,14 @@
 """Release-date history: what the composite said at each past month-end using only the data that existed then.
 
 The reconstructed composite differs from what a reader would have seen at the time for two separate reasons:
-  timing     observations are dated by the period they describe, not by their release. April unemployment is dated 1 April but came out in
-             May, so a reconstruction for 30 April already uses it.
+  timing     the reconstruction uses each figure from its USUAL publication day on (config `release_lag`); a release that came earlier or later
+             than usual (a shutdown, a holiday) is off by that much.
   revisions  several series are changed after they are first published.
 This script asks FRED's archive (ALFRED, no key needed) for each late or revised input as it stood at a month-end and recomputes the affected
 indicators and the composite. Three versions are stored so the two effects can be told apart:
   asof     what the data said then
   known    today's values, but only for the observations that had been released by then
-  revised  the reconstruction as the daily history does it (today's values, dated by period)
+  revised  the reconstruction as the daily history does it (today's values, dated by usual publication day)
 asof - known is the effect of revisions; known - revised is the effect of timing.
 
   data/history/composite_asof.csv    date,asof,known,revised,n_vint
@@ -134,7 +134,7 @@ def summary(cfg, comp):
 
 def main(fetch=fetch_vintage, today=None, workers=8, batch=12):
     cfg = json.load(open(B.P("config", "indicators.json"))); today = today or B.TODAY
-    base = {i["id"]: B.metric(i) for i in cfg["indicators"]}
+    base = {i["id"]: B.released(i) for i in cfg["indicators"]}
     comp = {r["date"]: r for r in read_csv(F_COMP)}; ind = {(r["date"], r["id"]): r for r in read_csv(F_IND)}
     todo = [d for d in month_ends(START, today) if d.isoformat() not in comp]
     print("vintage: %d months in file, %d to fetch" % (len(comp), len(todo)))
@@ -167,14 +167,14 @@ def main(fetch=fetch_vintage, today=None, workers=8, batch=12):
 def save(cfg, comp, ind, first_vint, base, today):
     """Write the files. known and revised are recomputed from the current data every time; the as-of columns are kept as first written."""
     age = {i["id"]: cfg["stale_days"][i["freq"]] + 45 for i in cfg["indicators"]}; byid = {i["id"]: i for i in cfg["indicators"]}
-    ind = {k: r for k, r in ind.items() if k[1] in byid}
+    ind = {k: r for k, r in ind.items() if k[1] in byid}; raw = {k: B.metric(i) for k, i in byid.items()}      # raw: dated by period, to look up the exact observation that was out
     for dkey, r in comp.items():
         d = dt.date.fromisoformat(dkey); now, known = {}, {}
         for k, i in byid.items():
             v = base[k].at(d, max_age=age[k]); x = B.score(i, v); q = ind.get((dkey, k)); y = x
             if q is not None:
                 q["revised_value"], q["revised_score"] = fmt(v), fmt(x)
-                y = B.score(i, known_value(base[k], d, dt.date.fromisoformat(q["asof_obs"]), age[k]))
+                y = B.score(i, known_value(raw[k], d, dt.date.fromisoformat(q["asof_obs"]), age[k]))
             if x is not None: now[k] = x
             if y is not None: known[k] = y
         r["revised"], r["known"] = fmt(B.composite(cfg, now)[0]), fmt(B.composite(cfg, known)[0])

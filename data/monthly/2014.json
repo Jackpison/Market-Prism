@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2014-01",
+  "event": "Argentina devalues the peso (23-24 Jan)",
+  "market_effect": "A brief emerging-market scare",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2014-02",
+  "event": "Yellen becomes Fed chair (3 Feb); bitcoin exchange Mt. Gox fails (28 Feb)",
+  "market_effect": "Shares recover quickly",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2014-03",
+  "event": "Russia annexes Crimea (18 Mar)",
+  "market_effect": "Sanctions begin",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2014-04",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2014-05",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2014-06",
+  "event": "ECB introduces a negative interest rate (5 Jun); oil peaks for the year",
+  "market_effect": "European bond yields fall to record lows",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2014-07",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2014-08",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2014-09",
+  "event": "Alibaba lists in New York, the largest listing at the time (19 Sep)",
+  "market_effect": "The dollar strengthens",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2014-10",
+  "event": "Fed ends its bond purchases (29 Oct); Bank of Japan expands (31 Oct)",
+  "market_effect": "A sharp mid-month sell-off reverses",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2014-11",
+  "event": "OPEC decides not to cut production (27 Nov)",
+  "market_effect": "Oil collapses",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2014-12",
+  "event": "Russia raises rates to 17% to defend the rouble (16 Dec)",
+  "market_effect": "Oil falls below $60",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

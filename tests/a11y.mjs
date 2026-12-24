@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const BASE = process.argv[2] || 'http://localhost:8000/index.html';
-const TABS = ['overview', 'radar', 'yield', 'stress', 'narratives', 'capital', 'network', 'smart', 'timeline', 'months', 'markets', 'learn', 'about'];
+const TABS = ['overview', 'start', 'map', 'crises', 'radar', 'yield', 'stress', 'narratives', 'capital', 'network', 'smart', 'timeline', 'months', 'markets', 'learn', 'about'];
 const IMPACT = new Set(['serious', 'critical']); const found = new Map();
 const browser = await chromium.launch();
 for (const theme of ['dark', 'light']) {
@@ -26,6 +26,7 @@ for (const theme of ['dark', 'light']) {   // the data-health banner only exists
   await ctx.addInitScript(t => { try { localStorage.setItem('mt-theme', t); localStorage.setItem('mt-tour-done', '1'); } catch (e) {} }, theme);
   const page = await ctx.newPage();
   await page.route('**/data/macro_data.json', async r => { const resp = await r.fetch(); const j = await resp.json(); j.status = Object.assign({}, j.status, { arxiv: { ok: 0, fail: 4, errors: ['forced by the test'], state: 'failed' } }); await r.fulfill({ response: resp, json: j }); });
+  await page.route('**/data/history/sources_log.csv', r => r.fulfill({ contentType: 'text/csv', body: 'date,source,ok,fail,state\n2026-01-01,arxiv,0,4,failed\n' }));   // one bad run is not enough: the day before must have failed too
   await page.goto(`${BASE}#overview`, { waitUntil: 'networkidle' }); await page.waitForSelector('#healthbar:not([hidden])'); await page.waitForTimeout(500);
   await page.evaluate(axeSource);
   const res = await page.evaluate(() => axe.run(document.getElementById('healthbar'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }, resultTypes: ['violations'] }));
@@ -34,4 +35,4 @@ for (const theme of ['dark', 'light']) {   // the data-health banner only exists
 }
 await browser.close();
 if (found.size) { console.error('A11Y VIOLATIONS (serious/critical):'); for (const [id, e] of found) console.error(`  - ${id} (${e.v.impact}): ${e.v.help}\n      pages: ${[...e.where].join(', ')}\n      e.g. ${[...e.nodes].slice(0, 3).join(' | ')}`); process.exit(1); }
-console.log('a11y ok: no serious or critical axe violations on 13 pages x dark/light');
+console.log('a11y ok: no serious or critical axe violations on 16 pages x dark/light');

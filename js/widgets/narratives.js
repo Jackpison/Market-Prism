@@ -1,4 +1,4 @@
-import { $, $$, esc, num, signed, loadScript, cssVar, onTab, routeParts } from '../util.js';
+import { getJSON, $, $$, esc, num, signed, loadScript, cssVar, onTab, routeParts } from '../util.js';
 import { loadTrends, loadHistory, SECTORS, HORIZONS, SECTOR_COLOR, QUAD_CLASS, NO_DATA, statusTable, loadSourceLog, reliability } from '../trendsData.js';
 import { spark } from '../charts/spark.js';
 import { icon } from '../icons.js';
@@ -18,6 +18,7 @@ async function load() {
   H = await loadHistory(); const relCache = reliability(await loadSourceLog());
   const Q = [['Smart Money Stealth', 'Capital is ahead of attention', 'stealth'], ['Mainstream Trend', 'Money and attention agree', 'main'], ['Retail Hype / Bubble', 'Attention is ahead of capital', 'hype'], ['Dormant / Seed', 'Little of either so far', 'dormant']];
   const qn = q => D.trends.filter(t => t.quadrant === q).length;
+  const EV = await getJSON('data/trends_eval.json').catch(() => null);
   root.innerHTML = `<div class="bento">
    <section class="tiles c12 qtiles">${Q.map(([q, sub, k]) => `<button type="button" class="tile qtile q-${k}" data-q="${q}" aria-pressed="false"><div class="t-top"><span class="t-name">${q}</span></div><div class="t-val">${qn(q)}<small> of ${D.trends.length}</small></div><div class="t-d">${sub}</div></button>`).join('')}</section>
    <section class="card c12" id="trendGrid"><div class="card-h mx-h"><div><h2>Narrative velocity &amp; capital tracker</h2><p class="muted small" style="margin:4px 0 0">Updated ${esc(D.generated.replace('T', ' '))} UTC, refreshed every 6 hours. NVS needs at least a day of lag: sources report the last complete UTC day. Select a trend for its evidence.</p></div>
@@ -25,8 +26,9 @@ async function load() {
     <label class="sel-l">Horizon <select id="fH"><option value="all">All</option>${HORIZONS.map(h => `<option>${h}</option>`).join('')}</select></label>
     <label class="sel-l">Sector <select id="fS"><option value="all">All</option>${SECTORS.map(h => `<option>${h}</option>`).join('')}</select></label><button class="ghost" id="fR" type="button">Reset</button></div></div>
     <div class="tgrid" id="nbody"></div></section>
+   ${evalCard(EV)}
    <section class="card c7"><div class="card-h"><h2>Trend radar: hype vs capital</h2></div><div class="chartwrap"><canvas id="scatter"></canvas></div><p class="muted small" id="qnote"></p></section>
-   <section class="card c5"><div class="card-h"><h2>How to read it</h2></div><div class="qguide">${Q.map(([q, sub, k]) => `<div class="qg"><span class="pill q-${k}">${q}</span><p>${sub}. ${{ stealth: 'Historically the most interesting quadrant, and the one most likely to be early or wrong.', main: 'The theme is recognised and funded; upside is usually already in the price.', hype: 'Stories without matching flows tend to fade, or to be late-stage bubbles.', dormant: 'Nothing to act on yet. Watch for a score crossing 50.' }[k]}</p></div>`).join('')}
+   <section class="card c5"><div class="card-h"><h2>How to read it</h2></div><div class="qguide">${Q.map(([q, sub, k]) => `<div class="qg"><span class="pill q-${k}">${q}</span><p>${sub}. ${{ stealth: 'The idea: money may be early. It may also be wrong.', main: 'The theme is widely known and funded, so much of it may already be in the price.', hype: 'The idea: a story without money behind it may fade.', dormant: 'Nothing to act on yet. Watch for a score crossing 50.' }[k]}</p></div>`).join('')}
      <p class="muted small">Axes are scored 0-100 with lines at 50. NVS is narrative velocity across free public sources; capital combines market-tape footprints with the Smart Money Inflow Index.</p></div></section>
    <section class="card c12"><div class="card-h"><h2>Past-trend benchmark overlay</h2></div><p class="muted small">Overlay the current basket on a historical speculative cycle, aligned by days since the cycle's start. Historical paths are real price data; this is pattern comparison, not a forecast.</p>
     <div class="controls"><label>Trend <select id="bT"></select></label><label>Historical cycle <select id="bB">${D.benchmarks.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></label>
@@ -113,5 +115,13 @@ async function drawBench() {
     options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false, scales: { x: { type: 'linear', min: 0, max: after, title: { display: true, text: 'Days since cycle start (rebased to 100)', color: mut }, grid: { color: ln }, ticks: { color: mut } }, y: { title: { display: true, text: 'Index (start = 100)', color: mut }, grid: { color: ln }, ticks: { color: mut } } }, plugins: { legend: { labels: { color: mut } } } } });
   const bAt = b.path[Math.min(L, b.path.length - 1)], cNow = now[now.length - 1].y;
   $('#bRead').innerHTML = `<b>Reading:</b> after ${cur.length - 1} days the current basket is <b>${signed(cNow - 100, 0, '%')}</b>; the ${esc(b.name)} was <b>${signed(bAt - 100, 0, '%')}</b> at the same point. That cycle peaked at day ${b.peak_day} (${signed(b.peak_value - 100, 0, '%')}) and then fell as much as <b>${Math.abs(b.max_drawdown_after_peak * 100).toFixed(0)}%</b> from the peak${b.complete ? '' : ' (cycle still unfolding, so this is incomplete)'}. Similar shape is not evidence of a similar outcome.`;
+}
+/** Did the labels say anything about what came next? Says "too early" until enough separate 30-day stretches exist. */
+function evalCard(e) {
+  if (!e) return '';
+  const left = Math.max(1, e.min_periods - e.periods);
+  return `<section class="card c12" id="evalCard"><div class="card-h"><h2>Do these labels work?</h2></div>
+    ${e.verdict === 'too_early' ? `<p class="lead-s"><b>Too early to say.</b> We save the labels every day and check how each theme's shares did over the next ${e.horizon_days} days. So far that covers ${e.periods} separate ${e.horizon_days}-day stretch${e.periods === 1 ? '' : 'es'}. We want at least ${e.min_periods} before judging, which takes about ${left} more month${left === 1 ? '' : 's'}.</p><p class="oh-note">Until then, read the labels as a description of today and not as a signal to buy or sell.</p>`
+    : `<p class="lead-s">Average result over the ${e.horizon_days} days after each label, compared with the whole US market (${e.days} days checked, ${e.periods} separate stretches).</p><div class="tw"><table class="ia-t"><thead><tr><th>Label on the day</th><th class="n">Cases</th><th class="n">Against the market</th><th class="n">Did better</th></tr></thead><tbody>${Object.entries(e.labels || {}).map(([q, v]) => `<tr><th scope="row">${esc(q)}</th><td class="n">${v.n}</td><td class="n">${signed(v.mean_excess * 100, 1, '%')}</td><td class="n">${Math.round(v.share_ahead * 100)}%</td></tr>`).join('')}</tbody></table></div><p class="oh-note">Days overlap, so there is much less independent evidence than the number of cases suggests.</p>`}</section>`;
 }
 export function initNarratives() { onTab('narratives', load); document.addEventListener('click', e => { if (e.target.closest('[data-reset]')) { const r = $('#fR'); if (r) r.click(); } }); }

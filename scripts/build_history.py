@@ -3,14 +3,14 @@
 
 Writes data/history/:
   composite_daily.csv   one row per weekday since 1990: composite, the six category scores, `n` (how many indicators had data that day: early years rest on fewer) and `src`
-                        recon = reconstructed once from the data as it stands today (final, revised values: not what was published at the time)
+                        recon = reconstructed from the data as it stands today, each figure used only from its usual publication date on (values are the revised ones)
                         live  = computed on the day itself, then never rewritten
                         fill  = a skipped day computed later (a run was missed)
   indicators_log.csv    one row per indicator per day as the pipeline reported it (value, score, status, observation date, age): grows from the day it is first run
   sources_log.csv       one row per data source per day: how many requests worked, how many failed, and its state
 
 Usage:  python3 scripts/build_history.py            append new days and today's log rows (rebuilds the composite file if it does not exist yet)
-        python3 scripts/build_history.py --rebuild  recompute the whole composite file as `recon` (keeps nothing: use only when scoring rules change)
+        python3 scripts/build_history.py --rebuild  recompute every reconstructed row (use when scoring rules change); rows recorded live are kept
 Rows already written are never changed, except today's own rows when the script runs again on the same day."""
 import csv, datetime as dt, json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -41,9 +41,9 @@ def composite_header(cfg):
 
 
 def score_days(cfg, days):
-    """[(date, composite, {category: score}, n_indicators)] for each day, scoring every indicator from the latest observation available that day.
+    """[(date, composite, {category: score}, n_indicators)] for each day, scoring every indicator from the latest observation published by that day (config `release_lag`).
     Same method as the backtest (stale limit + 45 days), so month-end values equal backtest composite_series."""
-    series = [(i, B.metric(i), cfg["stale_days"][i["freq"]] + 45) for i in cfg["indicators"]]
+    series = [(i, B.released(i), cfg["stale_days"][i["freq"]] + 45) for i in cfg["indicators"]]
     out = []
     for d in days:
         sc = {}
@@ -134,6 +134,8 @@ def main():
     if "--rebuild" in sys.argv or not old or old_head != head:
         days = weekdays(START, today)
         rows = [to_row(cfg, d, c, k, n, "live" if d == today else "recon") for d, c, k, n in score_days(cfg, days)]
+        kept = {r[0]: r for r in old if r[-1] == "live"} if old_head == head else {}
+        rows = [kept.get(r[0], r) for r in rows]
         print("composite: rebuilt %d rows (%s to %s) as recon" % (len(rows), rows[0][0], rows[-1][0]))
     else:
         last = dt.date.fromisoformat(old[-1][0]); days = weekdays(last + dt.timedelta(days=1), today)

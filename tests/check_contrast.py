@@ -27,5 +27,8 @@ for name, t in THEMES.items():
             if r < 4.5: print("FAIL %s: --%s on --%s = %.2f (< 4.5)" % (name, fg, bg, r)); bad += 1
     r = ratio(t.get("on-acc", t["bg"]), t["acc"])      # text on filled accent buttons / active chips / skip link
     if r < 4.5: print("FAIL %s: text on --acc = %.2f" % (name, r)); bad += 1
+    for hue in ("orange", "acc"):                        # market map tiles: ink on the strongest tint (36% in js/widgets/marketMap.js)
+        mix = "#" + "".join("%02x" % round(int(t[hue][i:i + 2], 16) * .36 + int(t["card2"][i:i + 2], 16) * .64) for i in (1, 3, 5)); r = ratio(t["ink"], mix)
+        if r < 4.5: print("FAIL %s: --ink on a full --%s map tile = %.2f" % (name, hue, r)); bad += 1
     print("%s theme: lowest text pair %.2f:1" % (name, min(ratio(t[f], t[b]) for f in FG for b in BG)))
 sys.exit(1 if bad else 0)

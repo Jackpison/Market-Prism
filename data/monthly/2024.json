@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2024-01",
+  "event": "US approves funds that hold bitcoin directly (10 Jan)",
+  "market_effect": "S&P 500 reaches its first record in two years",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2024-02",
+  "event": "Nvidia's results lift shares worldwide (21 Feb)",
+  "market_effect": "AI spending drives the market",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2024-03",
+  "event": "Bank of Japan raises rates for the first time since 2007 (19 Mar)",
+  "market_effect": "The end of negative rates worldwide",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2024-04",
+  "event": "Bitcoin 'halving' (19-20 Apr)",
+  "market_effect": "Shares fall about 4% as inflation proves sticky",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2024-05",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2024-06",
+  "event": "ECB starts cutting rates (6 Jun); Nvidia passes $3 trillion",
+  "market_effect": "A few large companies produce most of the gains",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2024-07",
+  "event": "Faulty software update halts computers worldwide (19 Jul); Bank of Japan raises rates (31 Jul)",
+  "market_effect": "Money moves from large to smaller companies",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2024-08",
+  "event": "Japanese shares fall 12% in a day (5 Aug)",
+  "market_effect": "Borrowing in yen unwinds; markets recover within weeks",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2024-09",
+  "event": "Fed cuts rates by 0.50 points (18 Sep)",
+  "market_effect": "The first cut since 2020; the yield curve returns to normal",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2024-10",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2024-11",
+  "event": "Trump elected (5 Nov)",
+  "market_effect": "Shares, the dollar and bitcoin jump",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2024-12",
+  "event": "Bitcoin passes $100,000 (5 Dec); Fed cuts but signals fewer to come (18 Dec)",
+  "market_effect": "Shares slip at year end",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

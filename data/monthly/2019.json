@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2019-01",
+  "event": "Powell says the Fed will be 'patient' (4 Jan)",
+  "market_effect": "The best January for shares since 1987",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2019-02",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2019-03",
+  "event": "The 10-year yield falls below the 3-month yield (22 Mar)",
+  "market_effect": "The first such inversion since 2007",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2019-04",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2019-05",
+  "event": "US raises tariffs on Chinese goods to 25% (10 May); Uber lists the same day",
+  "market_effect": "Shares fall about 6%",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2019-06",
+  "event": "The Fed signals that cuts are coming (19 Jun)",
+  "market_effect": "Shares return to records",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2019-07",
+  "event": "Fed cuts rates for the first time since 2008 (31 Jul)",
+  "market_effect": "Described as insurance against the trade war",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2019-08",
+  "event": "The 10-year yield briefly dips below the 2-year yield (14 Aug)",
+  "market_effect": "The Dow drops 800 points that day",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2019-09",
+  "event": "Attack on Saudi oil sites (14 Sep); overnight lending rates spike (17 Sep)",
+  "market_effect": "The Fed starts lending to money markets again",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2019-10",
+  "event": "Fed cuts rates a third time (30 Oct)",
+  "market_effect": "The Fed also begins buying Treasury bills",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2019-11",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2019-12",
+  "event": "US and China agree a first trade deal (13 Dec)",
+  "market_effect": "Shares end the year near records",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

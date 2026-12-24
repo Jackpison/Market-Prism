@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const [, , OUT = 'screens', BASE = 'http://localhost:8000/index.html', mode] = process.argv;
 mkdirSync(OUT, { recursive: true });
-const TABS = ['overview', 'radar', 'yield', 'stress', 'narratives', 'capital', 'network', 'smart', 'timeline', 'months', 'markets', 'learn', 'about'];
+const TABS = ['overview', 'start', 'map', 'crises', 'radar', 'yield', 'stress', 'narratives', 'capital', 'network', 'smart', 'timeline', 'months', 'markets', 'learn', 'about'];
 const browser = await chromium.launch();
 const shot = async (theme, vp, scale, jobs) => {
   const ctx = await browser.newContext({ viewport: vp, colorScheme: theme, deviceScaleFactor: scale, reducedMotion: 'reduce' });

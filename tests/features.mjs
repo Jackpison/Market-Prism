@@ -186,6 +186,24 @@ const mk = async (opts = {}) => { const ctx = await browser.newContext(opts); aw
     await q2.goto(`${BASE}#overview`, { waitUntil: 'networkidle' }); await q2.waitForSelector('.tk[data-sym="BTC-USD"]'); await q2.waitForTimeout(600);
     check((await q2.textContent('.tk[data-sym="BTC-USD"] .tk-c')) === 'delayed' && !(await q2.$('.tk.is-live')) && /\d/.test(await q2.innerText('.tk[data-sym="BTC-USD"] .tk-p')), 'a failing live source must leave the data-run price in place'); await c2.close();
   }
+  { // market map, past crises, three decades by month, first steps
+    const c = await page.context().browser().newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' }); await c.addInitScript(() => { try { localStorage.setItem('mt-tour-done', '1'); } catch (e) {} });
+    const q = await c.newPage(); let up = true;
+    const btc = (await (await q.request.get(BASE.replace(/index\.html.*/, '') + 'data/macro_data.json')).json()).map_quotes['BTC-USD'].last;
+    await q.route('https://api.coinbase.com/**', r => up ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ data: { currency: 'USD', amount: String(btc), rates: { BTC: String(1 / (btc * 1.1)), EUR: '9999' } } }) }) : r.abort());
+    await q.goto(`${BASE}#map`, { waitUntil: 'networkidle' }); await q.waitForFunction(() => /1 prices? live/.test((document.querySelector('#mmLive') || {}).textContent || ''), null, { timeout: 8000 });
+    check(await q.$$eval('#view-map .mm-t', t => t.length) >= 40, 'the market map should show every instrument and theme');
+    await q.click('#mmCard .seg button:nth-child(2)'); check(await q.$eval('#mmCard .seg button:nth-child(2)', b => b.getAttribute('aria-pressed')) === 'true', 'map range should switch');
+    up = false; await q.goto('about:blank'); await q.goto(`${BASE}#map`, { waitUntil: 'networkidle' }); await q.waitForSelector('#view-map .mm-t'); check(!/live/.test(await q.textContent('#mmLive')), 'without the live source nothing may be called live');
+    await q.goto(`${BASE}#crises/2020`, { waitUntil: 'networkidle' }); await q.waitForSelector('#crChart .cr-l');
+    check(await q.$eval('#crPick .on', b => b.dataset.id) === '2020' && /Covid/.test(await q.innerText('#view-crises')), 'a crisis link should open that crisis');
+    await q.click('#crPick [data-id="2000"]'); check(q.url().endsWith('#crises/2000') && /Dot-com/.test(await q.innerText('#view-crises')), 'choosing a crisis should update the page and the link');
+    await q.goto(`${BASE}#months/2008`, { waitUntil: 'networkidle' }); await q.waitForSelector('#monthGrid .mcard');
+    check(await q.$eval('#monthYear', s => s.value) === '2008' && (await q.$$('#monthGrid .mcard')).length === 12 && /Lehman/.test(await q.innerText('#monthGrid')), 'a month link should open that year with its events');
+    await q.click('#prevY'); check(await q.$eval('#monthYear', s => s.value) === '2007', 'the earlier-year button should work');
+    await q.goto(`${BASE}#start`, { waitUntil: 'networkidle' }); await q.waitForSelector('#view-start .sh'); check(/22/.test(await q.innerText('#view-start')) && (await q.$$('#view-start details')).length >= 4, 'the first-steps page should use real numbers and have questions');
+    await c.close();
+  }
   { // radar + drawer history: resolution/range controls, native-frequency limits, graceful fallback
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(`${BASE}#radar`, { waitUntil: 'networkidle' }); await page.waitForSelector('#compBox .hc-ctl');

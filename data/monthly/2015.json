@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2015-01",
+  "event": "Switzerland drops its currency cap (15 Jan); ECB announces bond purchases (22 Jan)",
+  "market_effect": "The Swiss franc jumps, causing big losses at currency brokers",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2015-02",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2015-03",
+  "event": "Nasdaq passes 5,000 for the first time since 2000 (2 Mar)",
+  "market_effect": "The dollar reaches a 12-year high",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2015-04",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2015-05",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2015-06",
+  "event": "Chinese shares peak (12 Jun); Greece closes its banks (from 29 Jun)",
+  "market_effect": "Chinese shares fall about 30% within weeks",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2015-07",
+  "event": "Greek voters reject rescue terms (5 Jul)",
+  "market_effect": "A new rescue is agreed days later",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2015-08",
+  "event": "China devalues the yuan (11 Aug); Dow opens down 1,000 points (24 Aug)",
+  "market_effect": "The first 10% fall in US shares in four years",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2015-09",
+  "event": "Fed holds rates, citing global worries (17 Sep); Volkswagen emissions scandal (18 Sep)",
+  "market_effect": "Shares retest their August low",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2015-10",
+  "event": "Shares rebound strongly",
+  "market_effect": "Fears about China ease",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2015-11",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2015-12",
+  "event": "Fed raises rates for the first time since 2006 (16 Dec)",
+  "market_effect": "The end of seven years near zero; junk bonds are under strain",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

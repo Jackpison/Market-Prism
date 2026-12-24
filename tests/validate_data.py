@@ -144,6 +144,22 @@ if ao:
         except Exception: err("data/history/composite_asof.csv", "non-numeric values on %s" % r.get("date")); break
         if not (0 <= a <= 100 and 0 <= kn <= 100 and 0 <= rv <= 100 and 0 <= nv <= 8): err("data/history/composite_asof.csv", "value out of range on %s" % r.get("date")); break
 
+# ---- three decades by month, past crises, overlap and trend-label check ----
+mt = load("data/monthly/metrics.json")
+if mt:
+    ms = [r[0] for r in mt["rows"]]; n = len(ms); y0, m0 = map(int, ms[0].split("-"))
+    if ms != ["%04d-%02d" % (y0 + (m0 - 1 + i) // 12, (m0 - 1 + i) % 12 + 1) for i in range(n)] or n < 360: err("data/monthly/metrics.json", "months must be complete and in order")
+    if any(len(r) != len(mt["columns"]) for r in mt["rows"]): err("data/monthly/metrics.json", "row length differs from columns")
+    for y in mt["written"]:
+        if not os.path.exists(os.path.join(ROOT, "data", "monthly", "%d.json" % y)): err("data/monthly/metrics.json", "no event file for %s" % y)
+cr = load("data/history/crises.json")
+for c in (cr or {}).get("crises", []):
+    if not (c["peak"] < c["low"] and -90 < c["fall"] < -10 and (c["recovered"] is None or c["recovered"] > c["low"]) and len(c["path"]) > 50): err("data/history/crises.json", "implausible dates or fall for " + c["id"])
+ov = load("data/indicators/overlap.json")
+if ov and not (1 <= ov["effective"] <= ov["scored"] and all(-1 <= p["corr"] <= 1 for p in ov["pairs"])): err("data/indicators/overlap.json", "values out of range")
+te = load("data/trends_eval.json")
+if te and te["verdict"] not in ("too_early", "measurable"): err("data/trends_eval.json", "unknown verdict")
+
 # ---- yearly history: every year has a 500-1000 character narrative and consistent fields ----
 yrs = load("data/yearly/overview.json")
 if yrs:

@@ -3,7 +3,7 @@ import { moveSlider } from './ui2.js';
 
 // Sticky in-page section navigation for long pages. Reads the panels a view has rendered, builds one chip per titled panel, and highlights the
 // section in view. Pages with fewer than three titled panels are left alone. Panels render asynchronously, so a MutationObserver re-runs the scan.
-const VIEWS = ['radar', 'narratives', 'capital', 'smart', 'markets', 'learn'];
+const VIEWS = ['radar', 'map', 'narratives', 'capital', 'smart', 'markets', 'learn'];
 const short = t => t.replace(/\s*[:(,].*$/, '').replace(/^Risk heatmap.*/, 'Heatmap').replace(/^Composite risk history.*/, 'History').replace(/^Track record.*/, 'Track record').trim();
 const clip = t => { if (t.length <= 32) return t; const c = t.slice(0, 31).replace(/\s+\S*$/, '').replace(/\s*[&,-]$/, ''); return c + '…'; };
 

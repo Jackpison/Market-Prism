@@ -9,7 +9,7 @@ alert episodes NOT followed by an event within 18 months (false alarms). Reuses 
 results use exactly the live scoring rules.
 
 Limits (also written into the output): only a handful of independent events (4 recessions, 4-5 bear markets), overlapping 12-month labels,
-revised/vintage-free data, and in-sample thresholds. Treat as a sanity check on each signal, not as proof of forecasting skill."""
+revised values (dated by usual publication day), and in-sample thresholds. Treat as a sanity check on each signal, not as proof of forecasting skill."""
 import bisect, datetime as dt, json, os, statistics, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import build_indicators as B
@@ -78,7 +78,7 @@ def main():
     targets = {"recession": (rec_starts, rec_months), "drawdown": (bear_starts, bear_months)}
     per_ind, by_month = {}, {mi(m): {} for m in MEs}
     for ind in cfg["indicators"]:
-        s = B.metric(ind); stale = cfg["stale_days"][ind["freq"]]; sc = {}
+        s = B.released(ind); stale = cfg["stale_days"][ind["freq"]]; sc = {}
         for me in MEs:
             v = s.at(me, max_age=stale + 45); x = B.score(ind, v)
             if x is not None: sc[mi(me)] = x; by_month[mi(me)][ind["id"]] = x
@@ -104,7 +104,7 @@ def main():
                      "Months already in a recession / bear market are excluded." % (EP_WINDOW, LEAD_WINDOW, EP_WINDOW),
            "caveats": ["Only %d recessions and %d bear markets in sample: every rate below rests on very few independent events." % (len(rec_starts), len(bear_starts)),
                        "12-month labels overlap, so AUC confidence intervals are wider than the sample size suggests.",
-                       "Current data vintages (revised), thresholds chosen with hindsight: results are optimistic compared with real-time use.",
+                       "Figures are used from their usual publication date, but in their latest revised form, and thresholds were chosen with hindsight: results are still optimistic compared with real-time use.",
                        "Indicators with short history cover fewer events: compare events_covered, not just rates."],
            "composite": c, "composite_series": [[ym(m), round(v, 1)] for m, v in sorted(comp.items())], "indicators": rows}
     json.dump(out, open(B.P("data", "indicators", "backtest.json"), "w"), separators=(",", ":"))

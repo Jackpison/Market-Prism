@@ -1,7 +1,7 @@
 // Inline glossary: the first occurrence of a known term inside a container becomes a keyboard-focusable abbreviation with a short definition.
 // Works with hover, keyboard focus and tap; Escape or moving away closes it. Definitions contain no market numbers.
 // Skips links, buttons, code, headings and SVG, so it never changes navigation or layout of controls.
-const TERMS = [
+export const TERMS = [
   ['OAS', /\bOAS\b/, 'Option-adjusted spread: the extra yield a corporate bond pays over a comparable Treasury. A wider spread means investors demand more for taking credit risk.'],
   ['VIX', /\bVIX\b/, 'The expected 30-day volatility of the S&P 500 implied by option prices. Often called the fear gauge.'],
   ['MOVE', /\bMOVE\b/, 'Implied volatility of US Treasury bonds, the bond-market counterpart of the VIX.'],

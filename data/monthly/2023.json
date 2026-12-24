@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2023-01",
+  "event": "US reaches its debt limit (19 Jan)",
+  "market_effect": "Shares rebound",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2023-02",
+  "event": "Fed raises rates to 4.50-4.75% (1 Feb)",
+  "market_effect": "Yields rise again as the economy stays strong",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2023-03",
+  "event": "Silicon Valley Bank fails (10 Mar); UBS takes over Credit Suisse (19 Mar)",
+  "market_effect": "The Fed opens an emergency lending programme for banks",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2023-04",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2023-05",
+  "event": "First Republic Bank fails and is sold (1 May); Nvidia forecasts record sales (24 May)",
+  "market_effect": "The AI boom starts to drive shares",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2023-06",
+  "event": "Debt limit suspended (3 Jun)",
+  "market_effect": "The S&P 500 is 20% above its low",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2023-07",
+  "event": "Fed raises rates to 5.25-5.50% (26 Jul)",
+  "market_effect": "The last rise, and the highest rates since 2001",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2023-08",
+  "event": "Fitch removes the US top credit rating (1 Aug)",
+  "market_effect": "Bond yields rise",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2023-09",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2023-10",
+  "event": "Hamas attacks Israel (7 Oct); 10-year yield touches 5% (23 Oct)",
+  "market_effect": "Shares are 10% below their July high",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2023-11",
+  "event": "Falling inflation lifts shares and bonds together",
+  "market_effect": "One of the best months of the decade for both",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2023-12",
+  "event": "Fed signals rate cuts for 2024 (13 Dec)",
+  "market_effect": "Shares finish near records",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

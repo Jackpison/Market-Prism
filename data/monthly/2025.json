@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2025-01",
+  "event": "Chinese AI model DeepSeek shakes technology shares (27 Jan)",
+  "market_effect": "Nvidia loses almost $600 billion in value in one day, a record",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2025-02",
+  "event": "S&P 500 peaks (19 Feb)",
+  "market_effect": "New tariff announcements unsettle investors",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2025-03",
+  "event": "Shares fall 10% from their peak (13 Mar)",
+  "market_effect": "Worries about tariffs and growth",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2025-04",
+  "event": "Sweeping US tariffs announced (2 Apr), most paused a week later (9 Apr)",
+  "market_effect": "A fall of almost 19% from the peak, then one of the biggest daily gains on record",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2025-05",
+  "event": "US and China cut tariffs for 90 days (12 May); Moody's removes the US top rating (16 May)",
+  "market_effect": "Shares recover",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2025-06",
+  "event": "Israel and Iran exchange strikes (from 13 Jun)",
+  "market_effect": "Oil jumps and falls back; the S&P 500 returns to a record (27 Jun)",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2025-07",
+  "event": "Large US tax and spending law signed (4 Jul); Nvidia passes $4 trillion",
+  "market_effect": "Calm returns",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2025-08",
+  "event": "Powell opens the door to rate cuts (22 Aug)",
+  "market_effect": "Shares rise",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2025-09",
+  "event": "Fed cuts rates to 4.00-4.25% (17 Sep)",
+  "market_effect": "The first cut of the year",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2025-10",
+  "event": "US government shutdown begins (1 Oct); Fed cuts again (29 Oct)",
+  "market_effect": "Official economic figures stop being published",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2025-11",
+  "event": "The longest US government shutdown ends after 43 days (12 Nov)",
+  "market_effect": "Delayed figures leave investors with an incomplete picture",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2025-12",
+  "event": "Fed cuts rates to 3.50-3.75% (10 Dec)",
+  "market_effect": "Third cut in a row",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

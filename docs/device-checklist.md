@@ -25,6 +25,11 @@ The automated tests emulate touch and viewport sizes in Chromium. They cannot se
 - [ ] A dotted glossary term opens its definition when tapped and closes when tapping elsewhere; the definition never runs off screen.
 - [ ] The "What would move the regime" panel stacks into one column and stays readable.
 
+## Market map, crises and months
+- [ ] Market map tiles are readable in two columns, and currency and crypto tiles say "live" after a few seconds.
+- [ ] Past crises: the picker scrolls sideways and the chart readout follows a finger.
+- [ ] Monthly explorer: the 30-year grid fits the screen and tapping a year opens it.
+
 ## Offline and install
 - [ ] Load the site online, switch to airplane mode, reload: the last data shows with an offline notice.
 - [ ] Add to Home Screen: the icon, name and colours are correct.

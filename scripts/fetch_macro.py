@@ -24,7 +24,7 @@ FRED = {  # id -> start date (daily series trimmed to keep files small)
  "STLFSI4":"1993-12-01","DTWEXBGS":"2006-01-01","T10YIE":"2003-01-01","T5YIFR":"2003-01-01","DCOILWTICO":"1990-01-01",
  "MORTGAGE30US":"1990-01-01","M2SL":"1959-01-01","CES0500000003":"2006-01-01","NFCI":"1990-01-01","BAMLH0A3HYC":"1996-01-01","CCSA":"1990-01-01","SOFR":"2018-04-01","WRESBAL":"2002-01-01","GDPNOW":"2011-01-01","BAMLC0A4CBBB":"1996-01-01","DFII10":"2003-01-01","JTSJOL":"2000-12-01","DRCCLACBS":"1991-01-01","USEPUINDXM":"1985-01-01","DFF":"1990-01-01","BAA10Y":"1986-01-01","IC4WSA":"1990-01-01","UMCSENT":"1986-01-01","PERMIT":"1986-01-01","DRTSCILM":"1990-01-01",
 }
-YAHOO = {"vix":"^VIX","vix3m":"^VIX3M","move":"^MOVE","skew":"^SKEW","copper":"HG=F","gold":"GC=F","dxy":"DX-Y.NYB","kre":"KRE","vnq":"VNQ","spy":"SPY"}
+YAHOO = {"vix":"^VIX","vix3m":"^VIX3M","move":"^MOVE","skew":"^SKEW","copper":"HG=F","gold":"GC=F","dxy":"DX-Y.NYB","kre":"KRE","vnq":"VNQ","spy":"SPY","spx":"^GSPC"}
 
 def fred(sid, start):
     if KEY:

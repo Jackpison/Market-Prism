@@ -60,7 +60,7 @@ async function init(){
   try { S.monthIdx = (await getJSON('data/monthly/index.json')).years; } catch(e){ S.monthIdx = []; }
   try { S.series = (await getJSON('data/market/index.json')).series; } catch(e){ S.series = []; }
   buildControls(); drawStats(); drawBars(); drawList(); selectYear(S.years.find(y=>y.year===2000) ? 2000 : S.years[0].year, true);
-  buildMonths(); buildMarkets(); buildLearn(); buildAbout();
+  buildMarkets(); buildLearn(); buildAbout();
   route();
 }
 
@@ -136,31 +136,10 @@ function selectYear(year, silent){
     <p class="muted small">Confidence: ${esc(y.confidence)}. Figures in the grid are computed from this site's market data (calendar-year change; monthly averages for rates), the narrative is curated: verify specifics against primary sources.</p>
     <div class="controls">${hasM?`<button class="ghost" id="goMonths">View month by month</button>`:'<span class="muted">Monthly detail for this year not written yet.</span>'}
     <button class="ghost" id="goMarkets">See on market chart</button></div>`;
-  if (hasM) $('#goMonths').onclick = () => { location.hash = '#months'; showMonthYear(year); };
+  if (hasM) $('#goMonths').onclick = () => { location.hash = '#months/' + year; };
   $('#goMarkets').onclick = () => { $('#from').value = Math.max(1900, year-5); $('#to').value = Math.min(2030, year+5); location.hash = '#markets'; plot(); };
   drawBars(); drawList();
   if (!silent) $$('#list .row.sel')[0]?.scrollIntoView({block:'nearest'});
-}
-
-/* ---------- monthly ---------- */
-function buildMonths(){
-  $('#strip').innerHTML = S.years.map(y=>`<div class="sq${S.monthIdx.includes(y.year)?' has':''}" data-year="${y.year}" title="${y.year}${S.monthIdx.includes(y.year)?'':' (not yet)'}"></div>`).join('');
-  $('#strip').onclick = e => { const y = +e.target.dataset?.year; if (S.monthIdx.includes(y)) showMonthYear(y); };
-  $('#monthYear').innerHTML = S.monthIdx.map(y=>`<option>${y}</option>`).join('');
-  $('#monthYear').onchange = e => showMonthYear(+e.target.value);
-  const step = d => { const i = S.monthIdx.indexOf(+$('#monthYear').value) + d; if (S.monthIdx[i]) showMonthYear(S.monthIdx[i]); };
-  $('#prevY').onclick = () => step(-1); $('#nextY').onclick = () => step(1);
-  if (S.monthIdx.length) showMonthYear(S.monthIdx[0]); else $('#monthGrid').innerHTML = '<p class="muted">No monthly data yet.</p>';
-}
-async function showMonthYear(y){
-  $('#monthYear').value = y; $$('.sq').forEach(s=>s.classList.toggle('cur', +s.dataset.year===y));
-  const yr = S.years.find(v=>v.year===y); $('#monthHead').textContent = yr ? yr.regime : '';
-  try { S.months[y] = S.months[y] || await getJSON(`data/monthly/${y}.json`); } catch(e){ $('#monthGrid').innerHTML = '<p class="muted">Could not load this year.</p>'; return; }
-  $('#monthGrid').innerHTML = S.months[y].map(m=>{
-    const mi = parseInt(m.month.slice(5),10)-1, quiet = !m.event;
-    const met = m.metrics ? Object.entries(m.metrics).map(([k,v])=>`${esc(k)}: ${esc(v)}`).join(' &middot; ') : '';
-    return `<div class="mcard${quiet?' quiet':''}"><h4>${MONTHS[mi]} ${y}</h4><div class="ev">${quiet?'No standout event identified':esc(m.event)}</div><div class="ctx">${esc(m.market_effect)}</div>${met?`<div class="muted">${met}</div>`:''}</div>`;
-  }).join('');
 }
 
 /* ---------- markets ---------- */
@@ -298,7 +277,7 @@ function buildAbout(){
 }
 
 /* ---------- routing ---------- */
-const TABS = ['overview','radar','yield','stress','narratives','capital','network','smart','timeline','months','markets','learn','about'];
+const TABS = ['overview','start','radar','map','yield','stress','narratives','capital','network','smart','timeline','crises','months','markets','learn','about'];
 function route(){
   const t = (location.hash||'#overview').slice(1).split('/')[0], tab = TABS.includes(t) ? t : 'overview';
   $$('.view').forEach(v=>v.classList.toggle('on', v.id==='view-'+tab));

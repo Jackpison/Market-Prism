@@ -43,12 +43,18 @@ jobs:
       - name: Backtest indicators against recessions and bear markets
         run: python scripts/backtest.py
         continue-on-error: true
+      - name: Overlap between indicators and sensitivity to the weights
+        run: python scripts/build_overlap.py
+        continue-on-error: true
       - name: Daily composite history and logs (append only)
         run: python scripts/build_history.py
         continue-on-error: true   # a problem here must never block the main data refresh; the validation step below still checks the files
       - name: Release-date history (adds the newest completed month-end, from FRED's archive)
         run: python scripts/build_vintage.py
         continue-on-error: true   # network to the archive is slow (about 10 s a request) and optional; a failure only leaves the file one month behind
+      - name: Monthly numbers and past crises (computed from the files above)
+        run: python scripts/build_context.py
+        continue-on-error: true
       - name: Validate data files
         run: python tests/validate_data.py
       - name: Job summary

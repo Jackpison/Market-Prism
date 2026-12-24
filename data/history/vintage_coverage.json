@@ -30,12 +30,12 @@
  "summary": {
   "months": 203,
   "months_with_vintage": 203,
-  "mean_abs_diff": 1.01,
-  "mean_abs_revision": 0.61,
-  "mean_abs_timing": 0.72,
-  "max_abs_diff": 10.5,
-  "max_abs_diff_month": "2020-04",
-  "regime_differs_months": 9
+  "mean_abs_diff": 0.65,
+  "mean_abs_revision": 0.64,
+  "mean_abs_timing": 0.06,
+  "max_abs_diff": 2.8,
+  "max_abs_diff_month": "2022-11",
+  "regime_differs_months": 4
  },
  "note": "As-of values use FRED/ALFRED vintages for the inputs that are published late or revised; market prices and rates are used as they are. A series with no vintage that early falls back to today's data for that month."
 }

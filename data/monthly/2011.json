@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2011-01",
+  "event": "Mass protests in Egypt (from 25 Jan)",
+  "market_effect": "Oil rises on supply worries",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2011-02",
+  "event": "Uprising in Libya cuts oil exports",
+  "market_effect": "Brent crude passes $100",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2011-03",
+  "event": "Earthquake, tsunami and nuclear accident in Japan (11 Mar)",
+  "market_effect": "Global supply chains are disrupted",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2011-04",
+  "event": "Portugal asks for a rescue (6 Apr); silver nears $50",
+  "market_effect": "Commodity prices peak",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2011-05",
+  "event": "LinkedIn shares double on their first day (19 May)",
+  "market_effect": "A new wave of internet listings",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2011-06",
+  "event": "The Fed's second round of bond purchases ends",
+  "market_effect": "Growth slows and shares drift lower",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2011-07",
+  "event": "US political standoff over the debt limit",
+  "market_effect": "Investors prepare for a possible missed payment",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2011-08",
+  "event": "S&P removes the US top credit rating (5 Aug)",
+  "market_effect": "The Dow falls 635 points on the next trading day; Treasuries rise anyway",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2011-09",
+  "event": "Gold peaks near $1,900 (early Sep); Fed announces 'Operation Twist' (21 Sep)",
+  "market_effect": "Investors look for safety",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2011-10",
+  "event": "Euro leaders agree a 50% cut in Greek debt held by banks (27 Oct)",
+  "market_effect": "Shares have one of their best months in decades",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2011-11",
+  "event": "Italy's prime minister Berlusconi resigns (12 Nov); central banks ease dollar funding (30 Nov)",
+  "market_effect": "Italian borrowing costs pass 7%",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2011-12",
+  "event": "ECB lends banks money for three years (21 Dec)",
+  "market_effect": "Takes pressure off European banks",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

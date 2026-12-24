@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2006-01",
+  "event": "Fed raises rates to 4.50%; Bernanke confirmed as chair (31 Jan)",
+  "market_effect": "Alan Greenspan's 18 years at the Fed end with rates still rising",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2006-02",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2006-03",
+  "event": "Fed raises rates to 4.75% (28 Mar)",
+  "market_effect": "Higher borrowing costs start to cool a very hot housing market",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2006-04",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2006-05",
+  "event": "Fed raises rates to 5.00% (10 May); shares fall worldwide",
+  "market_effect": "Investors pull back from emerging markets and commodities as inflation worries grow",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2006-06",
+  "event": "Fed raises rates to 5.25% (29 Jun)",
+  "market_effect": "The last of 17 increases in a row; rates stay here for over a year",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2006-07",
+  "event": "War between Israel and Hezbollah in Lebanon",
+  "market_effect": "Oil climbs to a record at the time, close to $78 a barrel",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2006-08",
+  "event": "Fed leaves rates unchanged after 17 rises (8 Aug)",
+  "market_effect": "Shares recover on hopes that the rate rises are over",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2006-09",
+  "event": "Hedge fund Amaranth loses about $6 billion on natural gas",
+  "market_effect": "A single bad bet sinks a large fund, with little wider damage",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2006-10",
+  "event": "Google agrees to buy YouTube for $1.65 billion (9 Oct); Dow closes above 12,000 (19 Oct)",
+  "market_effect": "Confidence is high while US house prices begin to slip",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2006-11",
+  "event": "Democrats win both houses of Congress (7 Nov)",
+  "market_effect": "Markets barely react",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2006-12",
+  "event": "Subprime lender Ownit Mortgage files for bankruptcy (28 Dec)",
+  "market_effect": "One of the first small cracks in US mortgage lending",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

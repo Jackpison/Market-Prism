@@ -170,6 +170,20 @@ def test_gscpi_parser_skips_header_blanks_and_bad_cells():
     assert "xlrd==2.0.2" in open(os.path.join(ROOT, ".github", "workflows", "fetch-data.yml")).read()      # the workflow must install the parser
 
 
+def test_label_check_stays_too_early_until_enough_separate_periods():
+    d0 = F.END - F.dt.timedelta(days=800); days = [d0 + F.dt.timedelta(days=i) for i in range(801)]; saved = F.chart
+    F.chart = lambda s: [(d, 100 * (1.001 if s == "UP" else 1.0) ** i) for i, d in enumerate(days)]
+    try:
+        tr = [{"id": "t", "tickers": ["UP"]}]
+        h = lambda n: [{"date": d.isoformat(), "t": {"t": [20, 80]}} for d in days[:n]]
+        short = F.evaluate_labels(h(40), tr); full = F.evaluate_labels(h(801), tr)
+    finally: F.chart = saved
+    assert short["verdict"] == "too_early" and short["periods"] == 2
+    assert full["verdict"] == "measurable" and full["labels"]["Smart Money Stealth"]["share_ahead"] == 1.0 and abs(full["labels"]["Smart Money Stealth"]["mean_excess"] - (1.001 ** 30 - 1)) < 1e-3
+    assert full["days"] == 801 - 30                                              # days whose outcome is not known yet are left out
+    assert F.evaluate_labels([], tr)["days"] == 0
+
+
 if __name__ == "__main__":
     for n, f in list(globals().items()):
         if n.startswith("test_"): f(); print("ok", n)

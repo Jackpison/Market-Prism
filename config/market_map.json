@@ -1,0 +1,24 @@
+{
+ "note": "What the Market map page shows. sym = Yahoo symbol; feeds = indicator ids this price goes into; live = Coinbase currency code refreshed in the browser (inverse: quoted as USD per unit); unit pp = a yield in percent.",
+ "groups": [
+  {"id": "shares", "name": "Shares around the world", "tells": "How investors feel about company profits. When most regions fall together, the cause is usually global.", "items": [
+   {"sym": "^GSPC", "name": "S&P 500", "sub": "500 large US companies"}, {"sym": "^IXIC", "name": "Nasdaq", "sub": "US, mostly technology"}, {"sym": "^RUT", "name": "Russell 2000", "sub": "Smaller US companies"},
+   {"sym": "^STOXX50E", "name": "Euro Stoxx 50", "sub": "Euro area"}, {"sym": "^FTSE", "name": "FTSE 100", "sub": "UK"}, {"sym": "^N225", "name": "Nikkei 225", "sub": "Japan"},
+   {"sym": "^HSI", "name": "Hang Seng", "sub": "Hong Kong"}, {"sym": "000001.SS", "name": "Shanghai", "sub": "Mainland China"}, {"sym": "^BSESN", "name": "Sensex", "sub": "India"}]},
+  {"id": "fear", "name": "Fear and credit", "tells": "Rising VIX and MOVE, or falling junk bonds and bank shares, mean investors are getting nervous.", "items": [
+   {"sym": "^VIX", "name": "VIX", "sub": "Expected share swings", "feeds": ["vix"]}, {"sym": "^MOVE", "name": "MOVE", "sub": "Expected bond swings", "feeds": ["move"]},
+   {"sym": "HYG", "name": "Junk bonds", "sub": "Fund of risky company debt"}, {"sym": "KRE", "name": "Regional banks", "sub": "US bank shares", "feeds": ["kre"]}]},
+  {"id": "rates", "name": "Interest rates", "tells": "What it costs to borrow. Yields rising fast put pressure on shares, homes and governments.", "items": [
+   {"sym": "^IRX", "name": "3-month yield", "sub": "US Treasury bill", "unit": "pp", "feeds": ["t10y3m"]}, {"sym": "^TNX", "name": "10-year yield", "sub": "US Treasury", "unit": "pp", "feeds": ["t10y3m", "t10y2y"]},
+   {"sym": "TLT", "name": "Long US bonds", "sub": "Price falls when yields rise"}]},
+  {"id": "fx", "name": "Currencies", "tells": "A fast-rising dollar makes debt harder to repay outside the US.", "items": [
+   {"sym": "DX-Y.NYB", "name": "Dollar index", "sub": "Against six currencies", "feeds": ["usd"]}, {"sym": "EURUSD=X", "name": "Euro", "sub": "Dollars per euro", "live": "EUR", "inverse": true, "dp": 4}, {"sym": "GBPUSD=X", "name": "Pound", "sub": "Dollars per pound", "live": "GBP", "inverse": true, "dp": 4},
+   {"sym": "JPY=X", "name": "Yen", "sub": "Yen per dollar", "live": "JPY"}, {"sym": "CNY=X", "name": "Yuan", "sub": "Yuan per dollar", "live": "CNY", "dp": 4}, {"sym": "INR=X", "name": "Rupee", "sub": "Rupees per dollar", "live": "INR"}]},
+  {"id": "commodities", "name": "Commodities", "tells": "Oil drives inflation, copper follows factories, and gold rises when people want safety.", "items": [
+   {"sym": "CL=F", "name": "Oil (WTI)", "sub": "Dollars a barrel", "feeds": ["oil"]}, {"sym": "NG=F", "name": "Natural gas", "sub": "US futures"}, {"sym": "GC=F", "name": "Gold", "sub": "Dollars an ounce", "feeds": ["cugold"]},
+   {"sym": "SI=F", "name": "Silver", "sub": "Dollars an ounce"}, {"sym": "HG=F", "name": "Copper", "sub": "Dollars a pound", "feeds": ["cugold"], "dp": 3}, {"sym": "ZW=F", "name": "Wheat", "sub": "US cents a bushel"}]},
+  {"id": "crypto", "name": "Crypto", "tells": "Trades day and night, so it often shows a change of mood first. It is also the most volatile group here.", "items": [
+   {"sym": "BTC-USD", "name": "Bitcoin", "sub": "US dollars", "live": "BTC", "inverse": true}, {"sym": "ETH-USD", "name": "Ether", "sub": "US dollars", "live": "ETH", "inverse": true}, {"sym": "SOL-USD", "name": "Solana", "sub": "US dollars", "live": "SOL", "inverse": true}]}
+ ],
+ "companies": {"ACN": "Accenture", "AMZN": "Amazon", "AVGO": "Broadcom", "CCJ": "Cameco", "CEG": "Constellation Energy", "COIN": "Coinbase", "COPX": "Copper miners fund", "CRM": "Salesforce", "DDOG": "Datadog", "DLR": "Digital Realty", "EPAM": "EPAM Systems", "EQIX": "Equinix", "ETN": "Eaton", "FCX": "Freeport-McMoRan", "GEV": "GE Vernova", "GOOGL": "Alphabet", "HOOD": "Robinhood", "MA": "Mastercard", "META": "Meta", "MSFT": "Microsoft", "MU": "Micron", "NNE": "Nano Nuclear", "NOW": "ServiceNow", "NVDA": "Nvidia", "OKLO": "Oklo", "PLTR": "Palantir", "PWR": "Quanta Services", "SMR": "NuScale", "SNOW": "Snowflake", "UEC": "Uranium Energy", "URA": "Uranium fund", "V": "Visa", "VNQ": "US property fund", "VRT": "Vertiv", "VST": "Vistra", "XLU": "US utilities fund"}
+}

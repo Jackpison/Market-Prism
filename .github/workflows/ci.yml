@@ -61,7 +61,7 @@ jobs:
         run: python scripts/backtest.py
 
   browser:
-    name: Browser tests (13 pages, dark and light, desktop and phone)
+    name: Browser tests (16 pages, dark and light, desktop and phone)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -3,6 +3,8 @@
 MarketPrism watches public economic data and turns it into an early-warning picture. It is for research and education. It does not forecast and it is not financial advice.
 
 ## Start here (60 seconds)
+New to markets? The **Start here** page explains the score in six short steps with today's numbers.
+
 1. **Overview** shows the regime scale (Calm, Watch, Elevated, Critical), the indicators that changed, and any trends heating up. Start with the scale and the "This week" card.
 2. **Radar** lists all 37 indicators: 22 are scored and 15 are experimental (shown, but not part of the composite). Green is normal, yellow is a warning, orange or red is stress. Every status also has a label and a shape, so you never depend on colour alone.
 3. Open any indicator to see its chart, why it matters, how it behaved before past downturns, and where the data comes from.
@@ -14,13 +16,15 @@ MarketPrism watches public economic data and turns it into an early-warning pict
 |---|---|
 | Overview | Get the one-screen summary: regime, biggest movers, trends, alerts |
 | Radar | Check every indicator, filter by category, export CSV, read the track record |
+| Market map | See world prices at a glance and how each sign adds to the score |
 | Yield curve | See whether the curve is inverted and how it has moved |
 | Stress test | Try a rate, oil or credit shock and see rough asset sensitivities |
 | Narratives | Follow speculative themes (AI, crypto, space, and so on) on a radar |
 | Capital | See where money flows: ETFs, stablecoins, funds, and filings |
 | Network | Explore links between themes and the companies behind them |
 | Smart money | Read what large investors disclosed (delayed filings, not live) |
-| Timeline, Months, Markets | Browse 100 years of history by year, month and market |
+| Past crises | Replay ten big falls and see what the signs said before, during and after |
+| Timeline, Monthly explorer, Markets | Browse 100 years by year, 30 years by month, and long-run market charts |
 | Learn | Read the guide, methodology and the research notes |
 
 ## Features worth knowing

@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2018-01",
+  "event": "S&P 500 peaks after a rush of buying (26 Jan)",
+  "market_effect": "Bond yields rise quickly",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2018-02",
+  "event": "Volatility funds collapse as the VIX doubles in a day (5 Feb)",
+  "market_effect": "A 10% fall in nine trading days",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2018-03",
+  "event": "US tariffs on steel and aluminium (8 Mar); Fed raises rates (21 Mar)",
+  "market_effect": "The trade war begins",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2018-04",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2018-05",
+  "event": "US leaves the Iran nuclear deal (8 May)",
+  "market_effect": "Oil rises; Italy's politics unsettle bonds",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2018-06",
+  "event": "Fed raises rates to 1.75-2.00% (13 Jun)",
+  "market_effect": "Emerging markets weaken",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2018-07",
+  "event": "First US-China tariffs take effect (6 Jul)",
+  "market_effect": "US shares rise while Chinese shares fall",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2018-08",
+  "event": "Apple reaches $1 trillion (2 Aug); Turkish lira crashes (10 Aug)",
+  "market_effect": "US shares hit records",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2018-09",
+  "event": "US tariffs on $200 billion of Chinese goods (24 Sep); Fed raises rates (26 Sep)",
+  "market_effect": "The high point before the fall",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2018-10",
+  "event": "Powell says rates are 'a long way' from neutral (3 Oct)",
+  "market_effect": "A sharp sell-off led by technology",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2018-11",
+  "event": "Oil has its worst month in ten years",
+  "market_effect": "Growth fears spread",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2018-12",
+  "event": "Fed raises rates to 2.25-2.50% (19 Dec)",
+  "market_effect": "The worst December for shares since 1931",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

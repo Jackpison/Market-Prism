@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2008-01",
+  "event": "Bank of America agrees to buy Countrywide (11 Jan); Fed makes an emergency 0.75-point cut (22 Jan)",
+  "market_effect": "Shares have their worst January in years",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2008-02",
+  "event": "Tax-rebate stimulus signed (13 Feb); UK nationalises Northern Rock",
+  "market_effect": "Governments begin to step in",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2008-03",
+  "event": "Bear Stearns rescued in a sale to JPMorgan, backed by the Fed (16 Mar)",
+  "market_effect": "Markets rally for two months, believing the worst is over",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2008-04",
+  "event": "Fed cuts rates to 2.00% (30 Apr)",
+  "market_effect": "Oil and food prices are rising fast at the same time",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2008-05",
+  "event": "Oil passes $130 a barrel",
+  "market_effect": "High fuel prices squeeze households already hit by falling home values",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2008-06",
+  "event": "Shares slide as bank losses grow",
+  "market_effect": "Oil nears $140 while the economy weakens",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2008-07",
+  "event": "Oil peaks near $147; IndyMac bank fails (both 11 Jul)",
+  "market_effect": "Fear spreads to mortgage giants Fannie Mae and Freddie Mac",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2008-08",
+  "event": "War between Russia and Georgia (from 8 Aug)",
+  "market_effect": "Oil keeps falling as demand weakens",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2008-09",
+  "event": "Fannie Mae and Freddie Mac taken over (7 Sep); Lehman Brothers fails (15 Sep); AIG rescued (16 Sep)",
+  "market_effect": "Lending between banks nearly stops worldwide",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2008-10",
+  "event": "$700 billion bank rescue signed (3 Oct); central banks cut rates together (8 Oct)",
+  "market_effect": "One of the worst months for shares since 1987",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2008-11",
+  "event": "Obama elected (4 Nov); Fed announces its first large bond purchases (25 Nov)",
+  "market_effect": "The start of 'quantitative easing'",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2008-12",
+  "event": "Madoff fraud revealed (11 Dec); Fed cuts rates to almost zero (16 Dec)",
+  "market_effect": "Rates stay near zero for seven years",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

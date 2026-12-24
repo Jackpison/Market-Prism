@@ -4,6 +4,9 @@ import { analogues, transitions, contributions, spells, weekSummary } from '../j
 import { recent, trendOf, flips, filterWatched, byDay } from '../js/alertsView.js';
 import { PLAIN, GUIDE, plainEvent } from '../js/plain.js';
 import { PAGES } from '../js/pages.js';
+import { pointsOf } from '../js/widgets/marketMap.js';
+import { describe } from '../js/widgets/months.js';
+import { persistentFailures } from '../js/health.js';
 import fs from 'node:fs';
 const fail = []; const check = (ok, msg) => { if (!ok) fail.push(msg); };
 
@@ -134,10 +137,28 @@ check(byDay(recent(ev, NOWMS, 14)).map(g => g[0]).join() === '2026-12-03,2026-12
 { // plain-language layer: every indicator and every working page is explained, and alert titles lose the arrow notation
   const ids = JSON.parse(fs.readFileSync(new URL('../config/indicators.json', import.meta.url), 'utf8')).indicators.map(i => i.id);
   check(ids.every(i => PLAIN[i]) && Object.keys(PLAIN).every(i => ids.includes(i)), 'plain.js must have exactly one sentence per configured indicator: ' + ids.filter(i => !PLAIN[i]).join(', '));
-  check(Object.keys(PAGES).every(p => ['learn', 'about'].includes(p) || (GUIDE[p] || []).length === 3), 'every page except the docs needs a three-part guide');
+  check(Object.keys(PAGES).every(p => ['learn', 'about', 'start'].includes(p) || (GUIDE[p] || []).length === 3), 'every page except the docs needs a three-part guide');
   const e = plainEvent({ kind: 'quadrant', title: 'Gold: Dormant / Seed -> Smart Money Stealth', detail: 'x' });
   check(e.title === 'Gold is now Smart Money Stealth' && /^Money is moving in.*Was Dormant \/ Seed\.$/.test(e.detail), 'plain event ' + JSON.stringify(e));
   check(plainEvent({ kind: 'regime', title: 'Risk regime rose: Watch -> Elevated' }).title === 'Risk regime rose: from Watch to Elevated', 'plain regime event');
+}
+
+{ // market map: the areas' points add up to the composite the site shows
+  const L = JSON.parse(fs.readFileSync(new URL('../data/indicators/latest.json', import.meta.url), 'utf8')), P = pointsOf(L), sum = P.reduce((s, c) => s + c.points, 0);
+  check(Math.abs(sum - L.composite) < 0.2, `area points should add up to the composite: ${sum} vs ${L.composite}`);
+  check(P.every(c => Math.abs(c.items.reduce((s, x) => s + x.points, 0) - c.points) < 1e-9), 'indicator points should add up to their area');
+  const M = JSON.parse(fs.readFileSync(new URL('../config/market_map.json', import.meta.url), 'utf8')), ids = L.indicators.map(i => i.id);
+  check(M.groups.every(g => g.items.every(i => (i.feeds || []).every(f => ids.includes(f)))), 'market map feeds must name real indicators');
+}
+{ // monthly sentence
+  check(describe({ spx: -5.04, score_chg: 6.2, mover: 'vol' }, { vol: 'market swings' }) === 'US shares fell 5.0%, and the stress score rose 6 points, mostly because of market swings.', 'monthly sentence: ' + describe({ spx: -5.04, score_chg: 6.2, mover: 'vol' }, { vol: 'market swings' }));
+  check(describe({ spx: .2, score_chg: 1 }) === 'US shares ended the month little changed, and the stress score hardly moved.' && describe({ spx: null, score_chg: null }) === 'The stress score hardly moved.' && describe(null) === '', 'monthly sentence edge cases');
+}
+{ // health banner: a core source must have failed on two logged days
+  const st = { arxiv: { state: 'failed' }, hn: { state: 'live' }, gdelt: { state: 'failed' } }, log = s => `date,source,ok,fail,state\n2026-12-01,arxiv,0,4,failed\n2026-12-02,arxiv,4,0,${s}\n2026-12-03,arxiv,0,4,failed`;
+  check(persistentFailures(st, log('live'), '2026-12-03').length === 0, 'one bad day must not raise the banner');
+  check(persistentFailures(st, log('failed'), '2026-12-03').join() === 'arxiv', 'two bad days must raise it, optional sources never');
+  check(persistentFailures(st, '', '2026-12-03').join() === 'arxiv', 'without a log a failure is reported');
 }
 
 if (fail.length) { console.error('history tests FAILED:\n - ' + fail.join('\n - ')); process.exit(1); }

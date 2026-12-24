@@ -13,7 +13,7 @@ import { gauge, gaugeLegend, REGIME_TEXT, regimeVar } from '../charts/gauge.js';
 import { isWatched, toggleWatch } from '../watch.js';
 import { toast } from '../fx.js';
 
-let loaded = false, D = null, HM = null, BT = null, AL = null, filter = 'all', attentionOnly = false, selId = null, opener = null;
+let loaded = false, D = null, HM = null, BT = null, OV = null, AL = null, filter = 'all', attentionOnly = false, selId = null, opener = null;
 const STATUS_LABEL = { green: 'OK', yellow: 'WARN', red: 'ALERT', nodata: 'NO DATA', stale: 'STALE' };
 const STATUS_WORD = { green: 'Normal', yellow: 'Warning', red: 'Alert', nodata: 'No data', stale: 'Stale' };
 const PILL = { green: 'st-live', yellow: 'st-partial', red: 'st-failed', nodata: 'st-unconfigured', stale: 'st-unconfigured' };
@@ -25,6 +25,7 @@ async function load() {
   try { D = await getJSON('data/indicators/latest.json'); } catch (e) { root.innerHTML = `<div class="card"><h2>Early-warning radar</h2><div class="notice">${RUN_HINT}</div></div>`; return; }
   try { HM = await getJSON('data/indicators/heatmap.json'); } catch (e) { HM = null; }
   try { BT = await getJSON('data/indicators/backtest.json'); } catch (e) { BT = null; }
+  OV = await getJSON('data/indicators/overlap.json').catch(() => null);
   try { AL = await getJSON('data/alerts.json'); } catch (e) { AL = null; }
   render(root);
 }
@@ -68,6 +69,7 @@ function render(root) {
     ${HM ? `<section class="card ${AL ? 'c7' : 'c12'}"><div class="card-h"><h2>Composite history</h2></div><div id="compBox"><svg id="comp" class="lc"></svg></div><p class="oh-note" id="compNote" hidden></p></section>
     <section class="card c12"><div class="card-h"><h2>Risk heatmap</h2></div><p class="muted small">Each cell is the indicator's risk score at month end, last ${HM.months.length} months. Darker red means higher risk. Grey = no data. Credit-spread history on FRED is limited to roughly 3 years.</p><svg id="hm" class="hm"></svg></section>` : ''}
     ${BT ? trackCard() : ''}
+    ${overlapCard(OV)}
   </div>`;
   drawRadar($('#radar'), D.categories);
   $('#radar').setAttribute('aria-label', 'Category risk radar. ' + D.categories.map(k => `${k.name} ${k.score == null ? 'no data' : Math.round(k.score)}`).join(', ') + '. Scale 0 to 100.');
@@ -104,6 +106,15 @@ function alertsCard() {
 
 /** Verdict from backtest AUC: skill is judged against 0.5 (coin flip). Wording is deliberately cautious: very few independent events. */
 const verdict = a => a == null ? ['n/a', 'st-unconfigured'] : a >= 0.65 ? ['Useful', 'st-live'] : a >= 0.55 ? ['Weak', 'st-partial'] : ['No skill', 'st-failed'];
+function overlapCard(o) {
+  if (!o || !(o.pairs || []).length) return '';
+  const other = o.schemes.filter(x => x.id !== 'current'), now = o.schemes.find(x => x.id === 'current'), same = other.every(x => x.regime === now.regime);
+  return `<section class="card c12" id="overlapCard"><div class="card-h"><h2>Do the signs repeat each other?</h2></div>
+    <p class="lead-s">Partly. The ${o.scored} scored signs carry about as much separate information as <b>${Math.round(o.effective)} unrelated ones</b>. When several flash together it may be one problem seen from several sides.</p>
+    <div class="ia-grid"><div class="ia-blk"><h3>Signs that move together most</h3><div class="tw"><table class="ia-t"><thead><tr><th>Pair</th><th class="n">Similarity</th></tr></thead><tbody>${o.pairs.slice(0, 6).map(p => `<tr><th scope="row"><a href="#radar/${esc(p.a)}">${esc(p.a_name)}</a> and <a href="#radar/${esc(p.b)}">${esc(p.b_name)}</a></th><td class="n">${num(p.corr, 2)}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="ia-blk"><h3>Would other weights change the answer?</h3><p>${same ? `Not today: every version below still says <b>${esc(now.regime)}</b>.` : 'Today, yes: the versions below disagree, so read the regime with extra care.'}</p><div class="tw"><table class="ia-t"><thead><tr><th>How signs are weighted</th><th class="n">Score today</th><th class="n">Same regime, past months</th></tr></thead><tbody>${o.schemes.map(x => `<tr><th scope="row">${esc(x.name)}</th><td class="n">${num(x.today, 0)} ${esc(x.regime)}</td><td class="n">${x.id === 'current' ? '' : Math.round(x.same_regime * 100) + '%'}</td></tr>`).join('')}</tbody></table></div></div></div>
+    <p class="oh-note">Similarity is the correlation of monthly scores since 1990: 1 means always together, 0 means unrelated. Pairs with under five years of shared history are treated as unrelated, so the true overlap is a little larger.</p></section>`;
+}
 function trackCard() {
   const cell = (r, k) => { const t = r.recession[k]; return t.hit_rate == null ? '<span class="muted">n/a</span>' : `${Math.round(t.hit_rate * 100)}% <span class="muted">(${t.hits}/${t.events_covered})</span>`; };
   const row = (r, k) => {

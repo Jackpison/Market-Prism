@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2021-01",
+  "event": "Small investors send GameStop shares up more than tenfold",
+  "market_effect": "Brokers restrict trading on 28 January",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2021-02",
+  "event": "Bitcoin passes $50,000; bond yields rise",
+  "market_effect": "Investors begin to think about inflation",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2021-03",
+  "event": "$1.9 trillion support law signed (11 Mar); investment firm Archegos collapses (26 Mar)",
+  "market_effect": "Banks lose more than $10 billion on Archegos",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2021-04",
+  "event": "Coinbase lists in New York (14 Apr)",
+  "market_effect": "Crypto enthusiasm peaks for the first time that year",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2021-05",
+  "event": "Bitcoin falls about 30% at one point on 19 May",
+  "market_effect": "China steps up its crackdown on crypto",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2021-06",
+  "event": "Fed signals earlier rate rises (16 Jun)",
+  "market_effect": "US inflation passes 5%",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2021-07",
+  "event": "China tightens rules on technology and education companies",
+  "market_effect": "Chinese shares listed in the US fall sharply",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2021-08",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2021-09",
+  "event": "Chinese developer Evergrande misses payments",
+  "market_effect": "A 5% fall in US shares",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2021-10",
+  "event": "First US bitcoin futures fund starts trading (19 Oct)",
+  "market_effect": "Shares rebound to records",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2021-11",
+  "event": "Nasdaq peaks (19 Nov); bitcoin peaks near $69,000; Omicron variant found (26 Nov)",
+  "market_effect": "Fed begins to slow its bond purchases",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2021-12",
+  "event": "US inflation reaches 7.0%, the highest since 1982",
+  "market_effect": "Fed speeds up the end of its purchases (15 Dec)",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

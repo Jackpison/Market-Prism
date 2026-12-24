@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2022-01",
+  "event": "S&P 500 peaks (3 Jan)",
+  "market_effect": "Shares fall as the Fed prepares to raise rates",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2022-02",
+  "event": "Russia invades Ukraine (24 Feb)",
+  "market_effect": "Oil, gas and wheat prices surge",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2022-03",
+  "event": "Fed raises rates for the first time since 2018 (16 Mar)",
+  "market_effect": "Oil briefly passes $120",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2022-04",
+  "event": "Nasdaq falls 13%",
+  "market_effect": "Its worst month since 2008",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2022-05",
+  "event": "Fed raises rates by 0.50 points (4 May); crypto token TerraUSD collapses",
+  "market_effect": "About $40 billion of value disappears in days",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2022-06",
+  "event": "Inflation peaks at 9.1%; Fed raises rates by 0.75 points (15 Jun)",
+  "market_effect": "Shares are more than 20% below their peak: a bear market",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2022-07",
+  "event": "Second 0.75-point rise (27 Jul); the 10-year yield stays below the 2-year yield",
+  "market_effect": "Shares bounce",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2022-08",
+  "event": "Powell warns of 'some pain' (26 Aug)",
+  "market_effect": "The bounce ends",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2022-09",
+  "event": "UK budget plan triggers a bond crisis (23 Sep)",
+  "market_effect": "The Bank of England steps in; the pound hits a record low",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2022-10",
+  "event": "S&P 500 bottoms (12 Oct)",
+  "market_effect": "25% below its peak",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2022-11",
+  "event": "Crypto exchange FTX fails (11 Nov); ChatGPT released (30 Nov)",
+  "market_effect": "One boom ends as another begins",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2022-12",
+  "event": "Fed raises rates by 0.50 points to 4.25-4.50% (14 Dec)",
+  "market_effect": "The worst year for shares since 2008 and one of the worst ever for bonds",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

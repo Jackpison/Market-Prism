@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2020-01",
+  "event": "US-China trade deal signed (15 Jan); China locks down Wuhan (23 Jan)",
+  "market_effect": "Markets take little notice at first",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2020-02",
+  "event": "S&P 500 peaks (19 Feb), then falls as Covid spreads",
+  "market_effect": "The fastest 10% fall from a peak on record",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2020-03",
+  "event": "Fed cuts rates to zero (15 Mar); shares fall 12% in a day (16 Mar); $2.2 trillion support law (27 Mar)",
+  "market_effect": "The low is 23 March, 34% below the peak",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2020-04",
+  "event": "US oil price falls below zero (20 Apr); unemployment reaches 14.8%",
+  "market_effect": "Shares have their best month since 1987 while the economy is shut",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2020-05",
+  "event": "Economies begin to reopen",
+  "market_effect": "Shares rise faster than the news",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2020-06",
+  "event": "Nasdaq returns to record highs",
+  "market_effect": "Technology companies gain from life at home",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2020-07",
+  "event": "EU agrees a joint recovery fund (21 Jul); gold reaches a record",
+  "market_effect": "The dollar weakens",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2020-08",
+  "event": "Fed says it will tolerate inflation above 2% for a while (27 Aug)",
+  "market_effect": "S&P 500 back at records; Apple passes $2 trillion",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2020-09",
+  "event": "Technology shares drop about 10%",
+  "market_effect": "A pause after a very fast rise",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2020-10",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2020-11",
+  "event": "Biden elected (3 Nov); Pfizer vaccine shown to work (9 Nov)",
+  "market_effect": "The best month for the Dow since 1987",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2020-12",
+  "event": "First vaccinations; Tesla joins the S&P 500 (21 Dec)",
+  "market_effect": "A year that began with a crash ends at records",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

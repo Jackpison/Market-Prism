@@ -12,7 +12,7 @@ Each indicator has a *warn* and a *crit* threshold and a direction (higher or lo
 They are **heuristics chosen by the maintainer** from commonly cited levels (for example an inverted yield curve, or the Sahm rule trigger at 0.5pp). They were **not fitted by an optimiser**, but they were set **with hindsight of past cycles**, which flatters any backtest. Edit them in `config/indicators.json` and rerun `scripts/build_indicators.py`.
 
 ## What the backtest can and cannot say
-See *Backtest* for the method. In short: about four recessions and a handful of bear markets exist in the sample, labels overlap, data are revised vintages, and results are optimistic. A high AUC means the signal ranked pre-event months higher in this sample, not that it will do so next time.
+See *Backtest* for the method. In short: about four recessions and a handful of bear markets exist in the sample, labels overlap, figures count from their usual publication date but in today's revised form, and results are optimistic. A high AUC means the signal ranked pre-event months higher in this sample, not that it will do so next time.
 
 ## Stress test
 Scenario impacts come from simple regressions of monthly returns on rate and oil changes. R-squared is low for most assets, so the unexplained swing dwarfs the modelled effect. Treat outputs as directional scenarios. Assets without enough data use labelled prior assumptions.

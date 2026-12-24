@@ -136,6 +136,29 @@ def test_committed_breadth_and_lead_files():
     assert rows[0] == "date,warn,red,n" and len(rows) > 9000
 
 
+def test_release_dates_hide_figures_until_they_are_public():
+    import build_indicators as B
+    ind = {"id": "x", "release_lag": 35}; s = B.Ser([(D(2020, 3, 1), 4.4), (D(2020, 4, 1), 14.7), (B.TODAY, 5.0)])
+    r = B.released(ind, s)
+    assert r.at(D(2020, 4, 30)) == 4.4 and r.at(D(2020, 5, 6)) == 14.7       # April's figure appears in May
+    assert max(r.d) == B.TODAY and r.at(B.TODAY) == 5.0                         # nothing is pushed into the future: today's score does not change
+    assert B.released({"id": "x"}, s) is s
+
+
+def test_every_late_series_has_a_release_lag():
+    cfg = {i["id"]: i for i in json.load(open(os.path.join(ROOT, "config", "indicators.json")))["indicators"]}
+    for k in ("m2yoy", "sahm", "claims", "umcsent", "permits", "sloos", "nfci", "stlfsi"): assert cfg[k].get("release_lag", 0) > 0, k
+    for k in ("vix", "t10y3m", "kre"): assert cfg[k].get("release_lag", 0) <= 1, k
+
+
+def test_overlap_effective_count():
+    import build_overlap as O
+    ids = ["a", "b", "c"]
+    assert O.effective(ids, {}) == 3 and abs(O.effective(ids, {("a", "b"): 1, ("a", "c"): 1, ("b", "c"): 1}) - 1) < 1e-9
+    assert O.flat({"a": 10, "b": 30}, {"a": 1, "b": 3}) == 25 and O.flat({}, {}) is None
+    d = json.load(open(os.path.join(ROOT, "data", "indicators", "overlap.json"))); assert 1 <= d["effective"] <= d["scored"]
+
+
 if __name__ == "__main__":
     for n, f in list(globals().items()):
         if n.startswith("test_"): f(); print("ok", n)

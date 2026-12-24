@@ -77,7 +77,8 @@
    "sources": [
     "FRED T10Y3M"
    ],
-   "track": "Daily. Watch level, 3-month change (velocity) and the first close back above zero."
+   "track": "Daily. Watch level, 3-month change (velocity) and the first close back above zero.",
+   "release_lag": 0
   },
   {
    "id": "t10y2y",
@@ -104,7 +105,8 @@
    "sources": [
     "FRED T10Y2Y"
    ],
-   "track": "Daily; compare with 10Y-3M for disagreement."
+   "track": "Daily; compare with 10Y-3M for disagreement.",
+   "release_lag": 0
   },
   {
    "id": "netliq",
@@ -138,7 +140,8 @@
    "sources": [
     "FRED WALCL, RRPONTSYD, WTREGEN"
    ],
-   "track": "Weekly (Thursday release). Thresholds are heuristic, tune from backtests."
+   "track": "Weekly (Thursday release). Thresholds are heuristic, tune from backtests.",
+   "release_lag": 1
   },
   {
    "id": "m2yoy",
@@ -166,7 +169,8 @@
    "sources": [
     "FRED M2SL"
    ],
-   "track": "Monthly. Roadmap: add euro area, China, Japan aggregates (ECB, PBoC, BoJ) for a global M2."
+   "track": "Monthly. Roadmap: add euro area, China, Japan aggregates (ECB, PBoC, BoJ) for a global M2.",
+   "release_lag": 55
   },
   {
    "id": "hyoas",
@@ -193,7 +197,8 @@
    "sources": [
     "FRED BAMLH0A0HYM2 (ICE data; FRED currently serves only about 3 years of history)"
    ],
-   "track": "Daily. Use 3M change as a velocity trigger."
+   "track": "Daily. Use 3M change as a velocity trigger.",
+   "release_lag": 0
   },
   {
    "id": "igoas",
@@ -220,7 +225,8 @@
    "sources": [
     "FRED BAMLC0A0CM (limited history)"
    ],
-   "track": "Daily."
+   "track": "Daily.",
+   "release_lag": 0
   },
   {
    "id": "stlfsi",
@@ -247,7 +253,8 @@
    "sources": [
     "FRED STLFSI4"
    ],
-   "track": "Weekly."
+   "track": "Weekly.",
+   "release_lag": 6
   },
   {
    "id": "kre",
@@ -275,7 +282,8 @@
    "sources": [
     "Yahoo Finance KRE"
    ],
-   "track": "Daily; pair with the 2Y yield to see unrealised-loss pressure."
+   "track": "Daily; pair with the 2Y yield to see unrealised-loss pressure.",
+   "release_lag": 0
   },
   {
    "id": "usd",
@@ -304,7 +312,8 @@
    "sources": [
     "Yahoo DX-Y.NYB; fallback FRED DTWEXBGS"
    ],
-   "track": "Daily."
+   "track": "Daily.",
+   "release_lag": 0
   },
   {
    "id": "cugold",
@@ -335,7 +344,8 @@
    "sources": [
     "Yahoo HG=F, GC=F"
    ],
-   "track": "Daily."
+   "track": "Daily.",
+   "release_lag": 0
   },
   {
    "id": "oil",
@@ -365,7 +375,8 @@
    "sources": [
     "FRED DCOILWTICO; fallback WTISPLC"
    ],
-   "track": "Daily."
+   "track": "Daily.",
+   "release_lag": 0
   },
   {
    "id": "be10",
@@ -393,7 +404,8 @@
    "sources": [
     "FRED T10YIE"
    ],
-   "track": "Daily; compare with 5Y5Y forward (T5YIFR)."
+   "track": "Daily; compare with 5Y5Y forward (T5YIFR).",
+   "release_lag": 0
   },
   {
    "id": "vix",
@@ -420,7 +432,8 @@
    "sources": [
     "Yahoo ^VIX"
    ],
-   "track": "Daily."
+   "track": "Daily.",
+   "release_lag": 0
   },
   {
    "id": "move",
@@ -447,7 +460,8 @@
    "sources": [
     "Yahoo ^MOVE"
    ],
-   "track": "Daily."
+   "track": "Daily.",
+   "release_lag": 0
   },
   {
    "id": "sahm",
@@ -474,7 +488,8 @@
    "sources": [
     "FRED UNRATE (via data/market/unemployment_rate.csv)"
    ],
-   "track": "Monthly, first Friday release."
+   "track": "Monthly, first Friday release.",
+   "release_lag": 37
   },
   {
    "id": "skew",
@@ -502,7 +517,8 @@
    "sources": [
     "Yahoo ^SKEW"
    ],
-   "track": "Daily. Experimental."
+   "track": "Daily. Experimental.",
+   "release_lag": 0
   },
   {
    "id": "gex",
@@ -530,7 +546,8 @@
    "sources": [
     "SqueezeMetrics public DIX/GEX file (unofficial, may disappear)"
    ],
-   "track": "Daily; free dark-pool (DIX) and GEX data are limited, so treat as experimental."
+   "track": "Daily; free dark-pool (DIX) and GEX data are limited, so treat as experimental.",
+   "release_lag": 0
   },
   {
    "id": "nfci",
@@ -557,7 +574,8 @@
    "sources": [
     "FRED NFCI (Chicago Fed)"
    ],
-   "track": "Weekly. Watch the level and its direction."
+   "track": "Weekly. Watch the level and its direction.",
+   "release_lag": 5
   },
   {
    "id": "baa10y",
@@ -584,7 +602,8 @@
    "sources": [
     "FRED BAA10Y (Moody's)"
    ],
-   "track": "Daily."
+   "track": "Daily.",
+   "release_lag": 0
   },
   {
    "id": "claims",
@@ -612,7 +631,8 @@
    "sources": [
     "FRED IC4WSA (US Dept of Labor)"
    ],
-   "track": "Weekly, Thursdays."
+   "track": "Weekly, Thursdays.",
+   "release_lag": 5
   },
   {
    "id": "umcsent",
@@ -639,7 +659,8 @@
    "sources": [
     "FRED UMCSENT (University of Michigan)"
    ],
-   "track": "Monthly, with a mid-month preliminary read."
+   "track": "Monthly, with a mid-month preliminary read.",
+   "release_lag": 27
   },
   {
    "id": "permits",
@@ -667,7 +688,8 @@
    "sources": [
     "FRED PERMIT (US Census Bureau)"
    ],
-   "track": "Monthly."
+   "track": "Monthly.",
+   "release_lag": 48
   },
   {
    "id": "sloos",
@@ -694,7 +716,8 @@
    "sources": [
     "FRED DRTSCILM (Federal Reserve Senior Loan Officer Survey)"
    ],
-   "track": "Quarterly."
+   "track": "Quarterly.",
+   "release_lag": 40
   },
   {
    "id": "ccc",
@@ -722,7 +745,8 @@
    "sources": [
     "FRED BAMLH0A3HYC (ICE data; FRED serves only about 3 years of history)"
    ],
-   "track": "Daily."
+   "track": "Daily.",
+   "release_lag": 0
   },
   {
    "id": "ccsa",
@@ -751,7 +775,8 @@
    "sources": [
     "FRED CCSA (US Dept of Labor)"
    ],
-   "track": "Weekly, Thursdays (one week behind initial claims)."
+   "track": "Weekly, Thursdays (one week behind initial claims).",
+   "release_lag": 12
   },
   {
    "id": "vixterm",
@@ -782,7 +807,8 @@
    "sources": [
     "Yahoo ^VIX and ^VIX3M"
    ],
-   "track": "Daily."
+   "track": "Daily.",
+   "release_lag": 0
   },
   {
    "id": "sofrgap",
@@ -814,7 +840,8 @@
    "sources": [
     "FRED SOFR (NY Fed) and DFF (effective fed funds)"
    ],
-   "track": "Daily; SOFR starts April 2018."
+   "track": "Daily; SOFR starts April 2018.",
+   "release_lag": 0
   },
   {
    "id": "bbb",
@@ -842,7 +869,8 @@
    "sources": [
     "FRED BAMLC0A4CBBB (ICE data; about 3 years of history)"
    ],
-   "track": "Daily."
+   "track": "Daily.",
+   "release_lag": 0
   },
   {
    "id": "realy10",
@@ -870,7 +898,8 @@
    "sources": [
     "FRED DFII10 (US Treasury, via Federal Reserve)"
    ],
-   "track": "Daily."
+   "track": "Daily.",
+   "release_lag": 0
   },
   {
    "id": "reserves",
@@ -899,7 +928,8 @@
    "sources": [
     "FRED WRESBAL (Federal Reserve H.4.1)"
    ],
-   "track": "Weekly, Thursdays (Wednesday level)."
+   "track": "Weekly, Thursdays (Wednesday level).",
+   "release_lag": 1
   },
   {
    "id": "jolts",
@@ -928,7 +958,8 @@
    "sources": [
     "FRED JTSJOL (BLS JOLTS)"
    ],
-   "track": "Monthly, with about a 5-week lag."
+   "track": "Monthly, with about a 5-week lag.",
+   "release_lag": 68
   },
   {
    "id": "ccdelinq",
@@ -956,7 +987,8 @@
    "sources": [
     "FRED DRCCLACBS (Federal Reserve, commercial banks)"
    ],
-   "track": "Quarterly, about 2 months after quarter-end."
+   "track": "Quarterly, about 2 months after quarter-end.",
+   "release_lag": 142
   },
   {
    "id": "epu",
@@ -984,7 +1016,8 @@
    "sources": [
     "FRED USEPUINDXM (policyuncertainty.com)"
    ],
-   "track": "Monthly."
+   "track": "Monthly.",
+   "release_lag": 35
   },
   {
    "id": "gdpnow",
@@ -1012,7 +1045,8 @@
    "sources": [
     "FRED GDPNOW (Federal Reserve Bank of Atlanta)"
    ],
-   "track": "Updated after major releases; FRED keeps the latest estimate for each quarter."
+   "track": "Updated after major releases; FRED keeps the latest estimate for each quarter.",
+   "release_lag": 118
   },
   {
    "id": "debtgrowth",
@@ -1041,7 +1075,8 @@
    "sources": [
     "U.S. Treasury FiscalData, Debt to the Penny"
    ],
-   "track": "Daily."
+   "track": "Daily.",
+   "release_lag": 1
   },
   {
    "id": "avgint",
@@ -1069,7 +1104,8 @@
    "sources": [
     "U.S. Treasury FiscalData, Average Interest Rates on Treasury Securities"
    ],
-   "track": "Monthly."
+   "track": "Monthly.",
+   "release_lag": 8
   },
   {
    "id": "gscpi",
@@ -1097,7 +1133,8 @@
    "sources": [
     "Federal Reserve Bank of New York, GSCPI (published as an .xls file; read with xlrd)"
    ],
-   "track": "Monthly, early in the following month."
+   "track": "Monthly, early in the following month.",
+   "release_lag": 7
   }
  ],
  "stale_days": {

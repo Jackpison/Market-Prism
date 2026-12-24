@@ -563,7 +563,7 @@ def score_trend(t, cfg, src, tape, flows, yc, defi_out):
         parts.append((0.6 if smii is not None else 1.0, tp))
     if smii is not None: parts.append((0.4 if len(parts) else 1.0, smii))
     capital = round(sum(w * v for w, v in parts) / sum(w for w, _ in parts), 1) if parts else None
-    quad = None if nvs is None or capital is None else ("Mainstream Trend" if capital >= 50 and nvs >= 50 else "Smart Money Stealth" if capital >= 50 else "Retail Hype / Bubble" if nvs >= 50 else "Dormant / Seed")
+    quad = quadrant(nvs, capital)
     return {"id": tid, "name": t["name"], "sector": t["sector"], "horizon": t["horizon"], "hypothesis": t["hypothesis"], "nvs": nvs, "z_combined": None if zc is None else round(zc, 2), "sentiment": {"tone": tone, "skew": round(s, 2), "multiplier": round(S, 2)},
             "stage": STAGES[stage], "stage_index": stage, "tier_z": {k: None if v is None else round(v, 2) for k, v in tiers.items()}, "quadrant": quad,
             "narrative_sources": {k: {"z": v[0]["z"], "last": v[0]["last"], "mean": v[0]["mean"], "sd": v[0]["sd"], "series": v[0]["series"][-31:], "weekly": bool(v[0].get("weekly"))} for k, v in got.items()},
@@ -602,6 +602,41 @@ def make_signals(trs, tapes, defi_out, flows_by, yc, srcs):
     order = {"High": 0, "Medium": 1, "Speculative": 2}; sig.sort(key=lambda s: order[s["strength"]]); return sig
 
 # ------------------------------------------------------------------ assembly
+EVAL_DAYS, EVAL_MIN_PERIODS = 30, 12
+def quadrant(nvs, cap):
+    return None if nvs is None or cap is None else ("Mainstream Trend" if cap >= 50 and nvs >= 50 else "Smart Money Stealth" if cap >= 50 else "Retail Hype / Bubble" if nvs >= 50 else "Dormant / Seed")
+def evaluate_labels(hist, trends):
+    """Did a label say anything about what came next? For every saved day whose outcome is known: return of the theme's equal-weight basket over the next 30 calendar days minus SPY's, grouped by the label on that day.
+    Days overlap heavily, so `periods` (separate 30-day stretches covered) is the real sample size; below EVAL_MIN_PERIODS the verdict is always "too_early"."""
+    def at(sym, d):
+        rows = chart(sym); v = None
+        for x in rows:
+            if x[0] > d: break
+            v = x[1]
+        return v if rows and rows[0][0] <= d else None
+    def fwd(syms, d):
+        out = []
+        for x in syms:
+            a, b = at(x, d), at(x, d + dt.timedelta(days=EVAL_DAYS))
+            if a and b: out.append(b / a - 1)
+        return sum(out) / len(out) if out else None
+    groups = {}; days = []; bench = {}
+    for h in hist:
+        d = parse_day(h["date"])
+        if d + dt.timedelta(days=EVAL_DAYS) > END: continue
+        bench[d] = fwd(["SPY"], d)
+        if bench[d] is None: continue
+        used = False
+        for t in trends:
+            v = h["t"].get(t["id"]); q = quadrant(v[0], v[1]) if v else None; f = fwd(t["tickers"], d) if q else None
+            if f is None: continue
+            groups.setdefault(q, []).append(f - bench[d]); used = True
+        if used: days.append(d)
+    periods = 0 if not days else (days[-1] - days[0]).days // EVAL_DAYS + 1
+    return {"generated": NOW.strftime("%Y-%m-%dT%H:%MZ"), "horizon_days": EVAL_DAYS, "days": len(days), "first": days[0].isoformat() if days else None, "last": days[-1].isoformat() if days else None,
+            "periods": periods, "min_periods": EVAL_MIN_PERIODS, "verdict": "too_early" if periods < EVAL_MIN_PERIODS else "measurable",
+            "labels": {q: {"n": len(x), "mean_excess": round(sum(x) / len(x), 4), "share_ahead": round(sum(y > 0 for y in x) / len(x), 2)} for q, x in sorted(groups.items())}}
+
 def quote(sym):
     r = chart(sym)
     if len(r) < 2: return None
@@ -611,8 +646,9 @@ def quote(sym):
 
 def main():
     out_dir = os.environ.get("TRENDS_OUT", P("data")); cfg = json.load(open(P("config", "trends.json"))); net = json.load(open(P("config", "network.json")))
+    mm = [i["sym"] for g in json.load(open(P("config", "market_map.json")))["groups"] for i in g["items"]]
     trends = cfg["trends"]; t0 = time.time()
-    syms = {s for t in trends for s in t["tickers"] + ([t["etf"]] if t.get("etf") else [])} | {"SPY"} | {s for s, _ in cfg["ticker"]} | {x for g in net["graphs"] for n in g["nodes"] for x in n["tickers"]}
+    syms = {s for t in trends for s in t["tickers"] + ([t["etf"]] if t.get("etf") else [])} | {"SPY"} | {s for s, _ in cfg["ticker"]} | set(mm) | {x for g in net["graphs"] for n in g["nodes"] for x in n["tickers"]}
     with ThreadPoolExecutor(max_workers=14) as ex:
         yfut = [ex.submit(chart, s) for s in sorted(syms)]
         sfut = [ex.submit(run_source, n, trends) for n in NARR_SOURCES]
@@ -625,6 +661,7 @@ def main():
     signals = make_signals(scored, tapes, defi_out, flows, yc, src)
     ticker = [dict(sym=s, name=n, **q) for s, n in cfg["ticker"] for q in [quote(s)] if q]
     nq = {s: q for s in sorted({x for g in net["graphs"] for n in g["nodes"] for x in n["tickers"]}) for q in [quote(s)] if q}
+    mq = {s: q for s in mm for q in [quote(s)] if q}
     macro = None
     try:
         L = json.load(open(P("data", "indicators", "latest.json"))); pick = {r["id"]: r.get("value") for r in L["indicators"] if r["id"] in ("t10y2y", "t10y3m", "hyoas", "vix", "move", "sahm")}
@@ -635,7 +672,7 @@ def main():
            "method": {"nvs": "NVS = 100*(1-exp(-max(z*S,0)/3)); z = weighted mean of per-source z-scores (last complete day vs prior 30 days, floored sigma); S = 1 + 0.5*sentiment (GDELT tone/5, clamped to [-1,1]).",
                       "smii": "0.4*VC cluster + 0.4*options call skew + 0.2*13F net change, renormalised over available components; coverage reported.",
                       "capital": "0.6*tape score (+ DeFi flows for crypto) + 0.4*SMII; VC trends use SMII only. Tape = relative strength, dollar-volume ratio, Chaikin money flow."},
-           "status": status, "ticker": ticker, "macro": macro, "trends": scored, "defi": defi_out, "signals": signals, "benchmarks": bench, "network_quotes": nq}
+           "status": status, "ticker": ticker, "macro": macro, "trends": scored, "defi": defi_out, "signals": signals, "benchmarks": bench, "network_quotes": nq, "map_quotes": mq}
     os.makedirs(out_dir, exist_ok=True)
     json.dump(doc, open(os.path.join(out_dir, "macro_data.json"), "w"), separators=(",", ":"), default=str)
     hp = os.path.join(out_dir, "trends_history.json")
@@ -643,6 +680,8 @@ def main():
     except Exception: hist = []
     snap = {"date": NOW.date().isoformat(), "t": {t["id"]: [t["nvs"], t["capital"]["score"], t["smii"]["score"]] for t in scored}}
     hist = [h for h in hist if h["date"] != snap["date"]] + [snap]; json.dump(hist[-500:], open(hp, "w"), separators=(",", ":"))
+    try: json.dump(evaluate_labels(hist, trends), open(os.path.join(out_dir, "trends_eval.json"), "w"), indent=1)
+    except Exception as e: print("label check skipped:", e)
     print("trends:", len(scored), "| signals:", len(signals), "| runtime %.0fs" % (time.time() - t0))
     for k, v in status.items(): print("  %-22s %-8s ok=%-3d fail=%-3d %s" % (k, v["state"], v["ok"], v["fail"], "; ".join(v["errors"])[:110]))
     for t in scored: print("  %-12s NVS=%-6s cap=%-6s smii=%-6s %-20s %s" % (t["id"], t["nvs"], t["capital"]["score"], t["smii"]["score"], t["stage"], t["quadrant"]))

@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2013-01",
+  "event": "Congress avoids the 'fiscal cliff' (1 Jan)",
+  "market_effect": "Shares jump",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2013-02",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2013-03",
+  "event": "Dow passes its 2007 record (5 Mar); Cyprus rescue hits bank depositors (25 Mar)",
+  "market_effect": "Shares keep climbing",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2013-04",
+  "event": "Bank of Japan launches huge bond purchases (4 Apr); gold drops about 9% in one day (15 Apr)",
+  "market_effect": "Gold's long rise ends",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2013-05",
+  "event": "Bernanke says bond purchases could slow (22 May)",
+  "market_effect": "Bond yields begin to jump: the 'taper tantrum'",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2013-06",
+  "event": "Fed outlines how purchases could end (19 Jun)",
+  "market_effect": "Bonds, gold and emerging markets fall together",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2013-07",
+  "event": "Detroit files for bankruptcy (18 Jul)",
+  "market_effect": "The largest US city ever to do so",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2013-08",
+  "event": "Emerging-market currencies slide; the Indian rupee hits a record low",
+  "market_effect": "Money returns to the US as yields rise",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2013-09",
+  "event": "Fed surprises by not slowing purchases (18 Sep)",
+  "market_effect": "Shares and bonds jump",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2013-10",
+  "event": "US government shuts down for 16 days (1-16 Oct)",
+  "market_effect": "Markets look through it",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2013-11",
+  "event": "Twitter lists (7 Nov); bitcoin passes $1,000 for the first time",
+  "market_effect": "Optimism returns to technology shares",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2013-12",
+  "event": "Fed starts to slow bond purchases (18 Dec)",
+  "market_effect": "Shares end their best year since the 1990s",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

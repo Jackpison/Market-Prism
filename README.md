@@ -25,11 +25,13 @@ Live site: **https://jackpison.github.io/Market-Prism/** · Atom alerts feed: [`
 | Area | What you get |
 |---|---|
 | **Overview** | Composite risk scale and regime (Calm, Watch, Elevated, Critical), what is driving it, 5-year composite chart with regime bands, key indicator tiles, risk by area, yield-curve comparison, trend radar, recent changes, and your own watchlist |
+| **Start here** | Six short steps for newcomers using today's real numbers, questions to test yourself, a word list and free places to learn more |
 | **Radar** | 22 scored leading indicators (plus 15 experimental ones that are shown but not scored), measured against warning and critical thresholds, a filterable matrix, a detail drawer for each indicator (logic, thresholds, history, sources), a 15-year heatmap and a backtested track record against recessions and bear markets |
+| **Market map** | 31 world prices in six groups plus the 13 investment themes, coloured by change over a day, a month or three months; currencies and crypto refresh live. Below it: how each warning sign adds up to today's score |
 | **Yield curve** | Month-end Treasury curves since 1990 with a scrubber, inversion and steepening markers |
 | **Stress test** | Inflation, rates, oil and credit shocks with modelled impact and its uncertainty |
 | **Trends** | Narrative velocity vs capital backing for 13 themes, a Smart Money Inflow Index, DeFi liquidity, VC clusters, an asset-propagation network, a smart-money signal stream and a past-cycle overlay |
-| **History** | A year-by-year timeline from 1926 with a 500-1000 character summary for every year and key numbers computed from market data, a monthly explorer and long-run market charts |
+| **History** | A year-by-year timeline from 1926, **Past crises** (ten falls since 1990 replayed day by day against the score), a **Monthly explorer** with every month since 1996 (events to 2025, computed numbers to today) and long-run market charts |
 | **Alerts** | Regime changes, indicators turning red and trend quadrant moves, logged to `data/alerts.json`, published as an Atom feed and raised as GitHub issues |
 
 ### Indicators (23)
@@ -83,7 +85,7 @@ All free, all fetched by GitHub Actions on a schedule.
 | FRED archive (ALFRED) | Earlier versions of the revised series, for the as-first-published comparison |
 | U.S. Treasury FiscalData | Total public debt (daily), average interest rate on federal debt (monthly); no key needed |
 | Yahoo Finance | Equity, volatility, commodity and FX series, ticker, options skew, 13F holder changes |
-| Coinbase public spot API | Live Bitcoin and Ether prices in the ticker, fetched by the browser every minute (no key, nothing sent but the request; if it fails the last data-run price stays). All other ticker prices are the last daily close |
+| Coinbase public prices | Live Bitcoin and Ether in the ticker, and live currencies and crypto on the Market map while that page is open, fetched by the browser every minute (no key, nothing sent but the request; if it fails the last data-run price stays). All other prices are the last daily close or data-run price |
 | DefiLlama | DeFi TVL, stablecoin supply, DEX volume |
 | Hacker News, GitHub, arXiv, Wikipedia, GDELT, SEC EDGAR (filing mentions, Form D) | Narrative velocity per trend |
 | Y Combinator directory | Early-stage VC clusters |
@@ -120,7 +122,10 @@ python3 scripts/fetch_market_data.py   # long-history monthly series
 python3 scripts/fetch_macro.py         # daily macro series (FRED, Yahoo)
 python3 scripts/build_indicators.py    # indicators, heatmap, yield curve, stress betas
 python3 scripts/backtest.py            # track record -> data/indicators/backtest.json
+python3 scripts/build_overlap.py       # do the signs repeat each other? other weightings -> data/indicators/overlap.json
 python3 scripts/build_history.py       # daily composite since 1990 + append-only logs -> data/history/ (add --rebuild only if scoring rules change)
+python3 scripts/build_context.py       # months since 1996 and past crises -> data/monthly/metrics.json, data/history/crises.json
+python3 scripts/build_monthly.py       # monthly events 1996-2025 from scripts/defs/
 python3 scripts/fetch_trends.py        # trend signals -> data/macro_data.json
 python3 scripts/alerts.py              # change log and feed
 python3 scripts/build_yearly.py        # rebuild data/yearly/overview.json (summaries + computed metrics)
@@ -164,7 +169,7 @@ js/                   main.js boots everything; shell, palette, shortcuts, secna
   widgets/            one module per page: overview, earlyWarning, yieldCurve, stressTest, narratives, capitalFlows, network, smartMoney, ticker
   charts/             SVG chart helpers (gauge, radar, heatmap, line, yield, spark)
 vendor/               Chart.js, vis-network, fonts, licences (no third-party requests at runtime)
-config/               indicators.json (generated from scripts/defs/indicator_defs.py), trends.json, network.json
+config/               indicators.json (generated from scripts/defs/indicator_defs.py), trends.json, network.json, market_map.json
 scripts/              data pipeline: fetch_*.py, build_*.py, backtest.py, alerts.py (hand-edited definitions live in scripts/defs/)
 data/                 macro/ market/ (raw series) · indicators/ (computed) · yearly/ monthly/ (curated history) · alerts.json, feed.xml
 docs/                 00 guide, 01-08 research notes, 09 methodology (generated), device-checklist.md, data-schema.md, img/ (README screenshots)

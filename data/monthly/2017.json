@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2017-01",
+  "event": "Dow closes above 20,000 (25 Jan)",
+  "market_effect": "A calm and steady rise begins",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2017-02",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2017-03",
+  "event": "Fed raises rates to 0.75-1.00% (15 Mar); UK begins to leave the EU (29 Mar)",
+  "market_effect": "Little market reaction",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2017-04",
+  "event": "First round of the French election (23 Apr)",
+  "market_effect": "Relief in Europe as Macron leads",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2017-05",
+  "event": "The VIX falls below 10",
+  "market_effect": "Traders expect almost no volatility",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2017-06",
+  "event": "Fed raises rates to 1.00-1.25% (14 Jun)",
+  "market_effect": "Shares keep rising",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2017-07",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2017-08",
+  "event": "Hurricane Harvey hits Texas (25 Aug)",
+  "market_effect": "Refineries close and petrol prices jump",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2017-09",
+  "event": "Fed says it will start to shrink its bond holdings (20 Sep)",
+  "market_effect": "A slow end to crisis-era policy",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2017-10",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2017-11",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2017-12",
+  "event": "Bitcoin nears $20,000 (17 Dec); US corporate tax cut signed (22 Dec)",
+  "market_effect": "A crypto bubble peaks as shares end a year without one losing month",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

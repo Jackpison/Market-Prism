@@ -49,7 +49,7 @@ def lead_stats(scores, eps, window=WINDOW, busy=()):
 
 def build(cfg, days, composite_rows, out_dir):
     scored = [i for i in cfg["indicators"] if i.get("weight", 1.0) > 0]
-    series = [(i, B.metric(i), cfg["stale_days"][i["freq"]] + 45) for i in scored]
+    series = [(i, B.released(i), cfg["stale_days"][i["freq"]] + 45) for i in scored]
     per = {i["id"]: [] for i in scored}; breadth = []; without = {i["id"]: [] for i in scored}
     for d in days:
         warn = red = n = 0; sc = {}
@@ -68,7 +68,7 @@ def build(cfg, days, composite_rows, out_dir):
     os.replace(tmp, os.path.join(out_dir, "breadth_daily.csv"))
     eps = episodes(composite_rows)
     doc = {"generated": B.TODAY.isoformat(), "window_days": WINDOW, "episode_level": ELEVATED, "episodes": [e.isoformat() for e in eps],
-           "note": "Descriptive history over few episodes (small, overlapping samples, revised data dated by period). Compare hit/covered with window_rate and precision with base_rate: without a clear gap the indicator did no better than chance. Not a forecast.",
+           "note": "Descriptive history over few episodes (small, overlapping samples, revised values dated by usual publication day). Compare hit/covered with window_rate and precision with base_rate: without a clear gap the indicator did no better than chance. Not a forecast.",
            "indicators": {k: lead_stats(v, episodes(without[k]), busy={d for d, c in without[k] if c >= ELEVATED}) for k, v in per.items() if v}}
     tmp = os.path.join(out_dir, "lead_times.json.tmp")
     with open(tmp, "w") as f: json.dump(doc, f, indent=1)

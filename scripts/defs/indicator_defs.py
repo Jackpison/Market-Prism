@@ -195,6 +195,11 @@ I(id="gex",name="Dealer gamma exposure, GEX (experimental)",cat="vol",calc="sque
   why="Shipping delays and shortages push goods prices up. The index peaked at 4.4 in late 2021, just before inflation hit a 40-year high.",
   history={"2008":"Below zero as trade collapsed.","2020":"Jumped to 3.4 in April 2020 as factories and ports shut.","2022":"Peaked at 4.4 in December 2021, then eased through 2022-23."},
   sources=["Federal Reserve Bank of New York, GSCPI (published as an .xls file; read with xlrd)"],track="Monthly, early in the following month."),]
+# Calendar days from the date a figure carries (usually the START of the period it describes) to the day it is first published. Past scores only use a
+# figure from that day on, so the history never knows something early. Daily market prices and rates are public the same day (0).
+# Checked against FRED's archive in tests/test_history.py; quarterly GDPNow counts from the quarter's start to its last estimate.
+RELEASE_LAG={"netliq":1,"reserves":1,"claims":5,"ccsa":12,"nfci":5,"stlfsi":6,"m2yoy":55,"sahm":37,"umcsent":27,"permits":48,"sloos":40,"jolts":68,"epu":35,"ccdelinq":142,"gdpnow":118,"debtgrowth":1,"avgint":8,"gscpi":7}
+for i in IND: i["release_lag"]=RELEASE_LAG.get(i["id"],0)
 cfg={"version":1,"note":"Thresholds are heuristics for monitoring, not forecasts. Edit and rerun scripts/build_indicators.py.","regimes":[{"max":25,"label":"Calm"},{"max":45,"label":"Watch"},{"max":65,"label":"Elevated"},{"max":101,"label":"Critical"}],"categories":CATS,"indicators":IND,
  "stale_days":{"daily":10,"weekly":16,"monthly":70,"quarterly":130}}
 out=os.path.join(os.path.dirname(__file__),"..","..","config","indicators.json")

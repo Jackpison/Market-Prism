@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2010-01",
+  "event": "Apple unveils the iPad (27 Jan)",
+  "market_effect": "Shares slip on worries about Greece and tighter lending in China",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2010-02",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2010-03",
+  "event": "Affordable Care Act signed (23 Mar)",
+  "market_effect": "Shares rise steadily",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2010-04",
+  "event": "Deepwater Horizon oil disaster (20 Apr); Greece asks for a rescue (23 Apr)",
+  "market_effect": "Stress returns to government bonds",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2010-05",
+  "event": "First Greek rescue, 110 billion euros (2 May); 'flash crash' (6 May)",
+  "market_effect": "The Dow drops almost 1,000 points and recovers most of it within minutes",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2010-06",
+  "event": "Tesla lists at $17 a share (29 Jun)",
+  "market_effect": "Recession fears return and shares fall",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2010-07",
+  "event": "Dodd-Frank banking reform signed (21 Jul)",
+  "market_effect": "The main US rule change after the crisis",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2010-08",
+  "event": "Bernanke hints at more bond purchases (27 Aug)",
+  "market_effect": "Shares and commodities start a strong rise",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2010-09",
+  "event": "The recession is officially dated: it ended in June 2009 (announced 20 Sep)",
+  "market_effect": "A strong September for shares",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2010-10",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2010-11",
+  "event": "Fed launches a second round of bond purchases, $600 billion (3 Nov); Ireland asks for a rescue (21 Nov)",
+  "market_effect": "The euro crisis widens",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2010-12",
+  "event": "Protests begin in Tunisia (17 Dec)",
+  "market_effect": "The start of the Arab Spring, which later lifts oil prices",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

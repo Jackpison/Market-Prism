@@ -1,0 +1,148 @@
+{
+ "generated": "2026-12-24",
+ "months": 444,
+ "scored": 22,
+ "effective": 8.3,
+ "pairs": [
+  {
+   "a": "t10y3m",
+   "b": "t10y2y",
+   "a_name": "10Y-3M Treasury spread",
+   "b_name": "10Y-2Y Treasury spread",
+   "same_area": true,
+   "corr": 0.8,
+   "months": 444
+  },
+  {
+   "a": "stlfsi",
+   "b": "nfci",
+   "a_name": "St. Louis Fed Financial Stress Index",
+   "b_name": "Chicago Fed financial conditions (NFCI)",
+   "same_area": true,
+   "corr": 0.74,
+   "months": 396
+  },
+  {
+   "a": "stlfsi",
+   "b": "baa10y",
+   "a_name": "St. Louis Fed Financial Stress Index",
+   "b_name": "Baa corporate bond spread",
+   "same_area": true,
+   "corr": 0.73,
+   "months": 396
+  },
+  {
+   "a": "kre",
+   "b": "nfci",
+   "a_name": "Regional banks drawdown (KRE)",
+   "b_name": "Chicago Fed financial conditions (NFCI)",
+   "same_area": true,
+   "corr": 0.7,
+   "months": 247
+  },
+  {
+   "a": "stlfsi",
+   "b": "vix",
+   "a_name": "St. Louis Fed Financial Stress Index",
+   "b_name": "VIX",
+   "same_area": false,
+   "corr": 0.69,
+   "months": 396
+  },
+  {
+   "a": "claims",
+   "b": "sloos",
+   "a_name": "Initial jobless claims, 4-week avg, yoy",
+   "b_name": "Bank lending standards (SLOOS)",
+   "same_area": false,
+   "corr": 0.66,
+   "months": 432
+  },
+  {
+   "a": "kre",
+   "b": "move",
+   "a_name": "Regional banks drawdown (KRE)",
+   "b_name": "MOVE (bond volatility)",
+   "same_area": false,
+   "corr": 0.66,
+   "months": 247
+  },
+  {
+   "a": "move",
+   "b": "nfci",
+   "a_name": "MOVE (bond volatility)",
+   "b_name": "Chicago Fed financial conditions (NFCI)",
+   "same_area": false,
+   "corr": 0.65,
+   "months": 290
+  },
+  {
+   "a": "kre",
+   "b": "sloos",
+   "a_name": "Regional banks drawdown (KRE)",
+   "b_name": "Bank lending standards (SLOOS)",
+   "same_area": true,
+   "corr": 0.64,
+   "months": 247
+  },
+  {
+   "a": "nfci",
+   "b": "sloos",
+   "a_name": "Chicago Fed financial conditions (NFCI)",
+   "b_name": "Bank lending standards (SLOOS)",
+   "same_area": true,
+   "corr": 0.63,
+   "months": 440
+  }
+ ],
+ "schemes": [
+  {
+   "id": "current",
+   "name": "Weights in use",
+   "today": 33.2,
+   "regime": "Watch",
+   "corr": 1.0,
+   "mean_abs_diff": 0.0,
+   "same_regime": 1.0
+  },
+  {
+   "id": "equal_areas",
+   "name": "All six areas count the same",
+   "today": 31.2,
+   "regime": "Watch",
+   "corr": 0.994,
+   "mean_abs_diff": 1.5,
+   "same_regime": 0.93
+  },
+  {
+   "id": "equal_indicators",
+   "name": "Every indicator counts the same",
+   "today": 31.1,
+   "regime": "Watch",
+   "corr": 0.94,
+   "mean_abs_diff": 4.2,
+   "same_regime": 0.78
+  },
+  {
+   "id": "shared_votes",
+   "name": "Indicators that move together share one vote",
+   "today": 33.1,
+   "regime": "Watch",
+   "corr": 0.992,
+   "mean_abs_diff": 1.6,
+   "same_regime": 0.93
+  }
+ ],
+ "leave_out": {
+  "min": {
+   "id": "t10y2y",
+   "name": "10Y-2Y Treasury spread",
+   "composite": 29.2
+  },
+  "max": {
+   "id": "t10y3m",
+   "name": "10Y-3M Treasury spread",
+   "composite": 37.2
+  }
+ }
+}

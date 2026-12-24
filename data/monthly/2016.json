@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2016-01",
+  "event": "Trading halted in China twice in one week (4 and 7 Jan)",
+  "market_effect": "The worst first week of a year on record for US shares at the time",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2016-02",
+  "event": "Oil bottoms near $26 a barrel (11 Feb)",
+  "market_effect": "Shares bottom on the same day",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2016-03",
+  "event": "ECB cuts rates further and buys company bonds (10 Mar)",
+  "market_effect": "Credit markets recover",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2016-04",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2016-05",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2016-06",
+  "event": "UK votes to leave the European Union (23 Jun)",
+  "market_effect": "The pound has its biggest one-day fall in decades; shares recover within weeks",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2016-07",
+  "event": "US 10-year yield falls to a record low at the time, near 1.4% (8 Jul)",
+  "market_effect": "Investors search the world for income",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2016-08",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2016-09",
+  "event": "Bank of Japan starts to control long-term yields (21 Sep)",
+  "market_effect": "A new kind of central-bank policy",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2016-10",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2016-11",
+  "event": "Trump elected (8 Nov); OPEC agrees to cut output (30 Nov)",
+  "market_effect": "Yields, bank shares and the dollar jump",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2016-12",
+  "event": "Fed raises rates to 0.50-0.75% (14 Dec)",
+  "market_effect": "The second rise in a decade",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

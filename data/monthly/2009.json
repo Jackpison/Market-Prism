@@ -1,0 +1,86 @@
+[
+ {
+  "month": "2009-01",
+  "event": "Bank shares fall sharply as losses mount",
+  "market_effect": "New worries that large banks will need to be nationalised",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2009-02",
+  "event": "$787 billion stimulus signed (17 Feb)",
+  "market_effect": "Shares keep falling despite the support",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2009-03",
+  "event": "S&P 500 bottoms at 676 (9 Mar); Fed expands bond purchases (18 Mar)",
+  "market_effect": "The start of what became an 11-year rise in shares",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2009-04",
+  "event": "G20 leaders agree joint support (2 Apr); Chrysler files for bankruptcy (30 Apr)",
+  "market_effect": "Shares rebound strongly",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2009-05",
+  "event": "US bank stress-test results published (7 May)",
+  "market_effect": "Knowing the size of the hole calms investors",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2009-06",
+  "event": "General Motors files for bankruptcy (1 Jun); recession ends",
+  "market_effect": "Jobs keep disappearing for months afterwards",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2009-07",
+  "event": "Company profits beat low expectations",
+  "market_effect": "Shares resume their climb",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2009-08",
+  "event": "Bernanke nominated for a second term (25 Aug)",
+  "market_effect": "Policy continuity",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2009-09",
+  "event": null,
+  "market_effect": "",
+  "metrics": null,
+  "confidence": "context-only"
+ },
+ {
+  "month": "2009-10",
+  "event": "Unemployment peaks at 10.0%; Greece admits a much larger deficit",
+  "market_effect": "The seeds of the euro crisis",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2009-11",
+  "event": "Dubai World asks to delay debt payments (25 Nov)",
+  "market_effect": "A short scare about government-linked debt",
+  "metrics": null,
+  "confidence": "high"
+ },
+ {
+  "month": "2009-12",
+  "event": "Fitch cuts Greece's credit rating (8 Dec)",
+  "market_effect": "Greek borrowing costs begin to rise",
+  "metrics": null,
+  "confidence": "high"
+ }
+]

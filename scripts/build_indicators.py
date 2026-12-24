@@ -98,6 +98,12 @@ def metric(ind):
         return Ser(pts)
     return Ser([])
 
+def released(ind, s=None):
+    """The indicator's series dated by when each value became public (config `release_lag`), for anything that looks at the past. A value already in
+    the file is public by definition, so no date is later than today: the newest score is the same with or without the lag."""
+    s = metric(ind) if s is None else s; lag = dt.timedelta(days=ind.get("release_lag", 0))
+    return Ser(list({min(d + lag, TODAY): v for d, v in zip(s.d, s.v)}.items())) if lag else s
+
 def score(ind, v):
     if v is None: return None
     x = abs(v - ind["center"]) if "center" in ind else (abs(v) if ind.get("two_sided") else v)
@@ -191,9 +197,9 @@ def main():
         stale = cfg["stale_days"][eff if ind["freq"] == "daily" and eff != "daily" else ind["freq"]]
         row = {k: ind[k] for k in ("id", "name", "cat", "unit", "freq", "direction", "warn", "crit", "logic", "why", "history", "sources", "track") if k in ind}
         row.update({"weight": ind.get("weight", 1.0), "two_sided": bool(ind.get("two_sided")), "center": ind.get("center")})
-        hm = []
+        hm = []; pub = released(ind, s)
         for me in MEs:
-            v = s.at(me, max_age=stale + 45); sc = score(ind, v)
+            v = pub.at(me, max_age=stale + 45); sc = score(ind, v)
             hm.append(None if sc is None else round(sc, 1))
         hm_rows.append({"id": ind["id"], "name": ind["name"], "cat": ind["cat"], "scores": hm})
         if not len(s):

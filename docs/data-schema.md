@@ -18,7 +18,7 @@
 | month | `YYYY-MM` | month |
 | event | string or null | the standout event(s); null = none confidently identified |
 | market_effect | string | impact or context |
-| metrics | object or null | filled later from `data/market/` |
+| metrics | object or null | unused; the computed numbers are in `metrics.json` below |
 | confidence | high / context-only | `context-only` = no standout event, regime context only |
 
 ## data/market/*.csv
@@ -32,7 +32,7 @@ One row per weekday from 1990-01-01: `date, composite, <one column per category>
 - `n` is how many scored indicators had data that day. It is 5 in 1990 and 22 today, so early values rest on much less evidence. Read them as a rough guide only.
 - `src` says where the row came from: `recon` = reconstructed once from the data as it stands today (final, revised values, not what was published at the time); `live` = computed on the day itself; `fill` = a skipped day computed later because a run was missed.
 - Rows are never rewritten. Only today's own `live` row is refreshed if the job runs twice in a day.
-- Dates are observation dates, not release dates: a series is treated as known from the date it refers to, even though some (such as weekly claims or monthly surveys) are published days or weeks later. The backtest scores the same way and also uses revised data (see `docs/08-backtest.md`), so both inherit this optimism.
+- Each figure counts from its usual publication date (`release_lag` days after the period it describes), so nothing is known before it was out. Values are still today's revised ones (see `docs/08-backtest.md`). Files in `data/history/ind/` keep observation dates.
 
 ## data/history/indicators_log.csv
 
@@ -69,8 +69,8 @@ Release-date history at month-ends since January 2010, built by `scripts/build_v
 `composite_asof.csv` has `date, asof, known, revised, n_vint`:
 
 - `asof`: the composite from the data that was out at the time.
-- `known`: today's values, but only for the observations that had been released by then. `asof - known` is the effect of revisions.
-- `revised`: the reconstruction as `composite_daily.csv` does it, with figures dated by the period they describe. `known - revised` is the effect of release timing: a 30 April row already contains April unemployment, which came out in May.
+- `known`: today's revised values, but only for the exact observations that had been released by then. `asof - known` is the effect of revisions.
+- `revised`: the reconstruction as `composite_daily.csv` does it, using each series' usual release delay. `known - revised` is what is left because real release dates vary around the usual one.
 - `n_vint`: how many of the eight late or revised inputs had a true archive version that month.
 
 `indicators_asof.csv` has `date, id, asof_obs, asof_value, asof_score, revised_value, revised_score` (`asof_obs` is the newest observation out by then). `vintage_coverage.json` lists the first month each series has a version and summary differences.
@@ -80,3 +80,18 @@ The inputs are `M2SL`, `UNRATE`, `IC4WSA`, `UMCSENT`, `PERMIT`, `DRTSCILM`, `NFC
 ## data/history/ind/<id>.csv
 
 One file per indicator: `date, value`. The value is the derived number the dashboard shows for that indicator (for example a year-on-year change or a drawdown, not the raw series), at the series' own native frequency since 1990, or since the source starts (FRED serves only about 3 years of credit spreads). Unlike the logs these files are regenerated from the raw data on every run, so data revisions flow through. The drawer draws the warn and critical lines from `latest.json`, and only offers day or week resolution when the series is really published that often.
+
+## data/monthly/metrics.json
+Built by `scripts/build_context.py`. `columns` names the fields of each array in `rows`, one row per month since January 1996: percentage change of the S&P 500, Nasdaq and gold (`spx`, `ndq`, `gold`), month-end or monthly `y10`, `fedfunds`, `cpi` (year on year), `unemp`, `oil`, `vix`, the composite `score` with its change and the area that moved it most (`mover`, `mover_chg`), and `recession` (1 or 0). `partial` is the running month and `written` lists the years that have an event file.
+
+## data/history/crises.json
+Ten falls, defined in `scripts/defs/crises.py`; every number is computed. `peak`, `low` and `recovered` are closing dates of the S&P 500, `score` holds the composite around the fall, `elevated_days` of `days_before` counts days at 45 or more in the year before the peak, `warn_peak` and `warn_low` list indicators in warning, and `path` is the price and score line for the chart.
+
+## data/indicators/overlap.json
+`effective` is the number of unrelated indicators that would carry the same information as the `scored` ones, `pairs` the closest pairs, `schemes` today's composite under other weights with the share of past months in the same regime, and `leave_out` the effect of dropping single indicators.
+
+## data/trends_eval.json
+Did a trend label say anything about the next 30 days? Mean return of the theme's shares minus SPY per label. `periods` counts separate 30-day stretches; below `min_periods` the `verdict` is `too_early` and the site says so.
+
+## data/macro_data.json: map_quotes
+Last price and change over a day, a month and three months for each symbol in `config/market_map.json`.
