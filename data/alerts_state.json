@@ -20,19 +20,15 @@
  "pending": {
   "ai_power": [
    "Dormant / Seed",
-   1
+   2
   ],
   "copper": [
    "Dormant / Seed",
-   1
+   2
   ],
   "humanoid": [
    "Dormant / Seed",
-   1
-  ],
-  "agentic_ai": [
-   "Mainstream Trend",
-   1
+   2
   ]
  },
  "last_alert": {
