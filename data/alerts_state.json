@@ -4,33 +4,20 @@
  "red": [],
  "quads": {
   "ai_infra": "Smart Money Stealth",
-  "ai_power": "Smart Money Stealth",
+  "ai_power": "Dormant / Seed",
   "smr_nuclear": "Dormant / Seed",
   "uranium": "Dormant / Seed",
-  "copper": "Smart Money Stealth",
+  "copper": "Dormant / Seed",
   "gold": "Smart Money Stealth",
   "grid_storage": "Smart Money Stealth",
   "quantum": "Smart Money Stealth",
-  "humanoid": "Smart Money Stealth",
+  "humanoid": "Dormant / Seed",
   "glp1": "Smart Money Stealth",
   "crypto_defi": "Dormant / Seed",
   "stablecoins": "Dormant / Seed",
   "agentic_ai": "Smart Money Stealth"
  },
- "pending": {
-  "ai_power": [
-   "Dormant / Seed",
-   2
-  ],
-  "copper": [
-   "Dormant / Seed",
-   2
-  ],
-  "humanoid": [
-   "Dormant / Seed",
-   2
-  ]
- },
+ "pending": {},
  "last_alert": {
   "ai_infra": "2026-12-15T16:07Z",
   "humanoid": "2026-12-19T03:59Z",
@@ -41,7 +28,7 @@
   "grid_storage": "2026-12-16T16:52Z",
   "gold": "2026-12-12T21:40Z",
   "quantum": "2026-12-19T01:28Z",
-  "ai_power": "2026-12-19T01:28Z",
+  "ai_power": "2026-12-26T02:35Z",
   "uranium": "2026-12-22T03:25Z"
  }
 }

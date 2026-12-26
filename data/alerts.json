@@ -1,6 +1,16 @@
 {
- "generated": "2026-12-25T19:00Z",
+ "generated": "2026-12-26T02:35Z",
  "events": [
+  {
+   "ts": "2026-12-26T02:35Z",
+   "kind": "quadrant",
+   "severity": "info",
+   "trend": "ai_power",
+   "from": "Smart Money Stealth",
+   "to": "Dormant / Seed",
+   "title": "AI data-center power crunch: Smart Money Stealth -> Dormant / Seed",
+   "detail": "Narrative velocity vs capital score moved the trend between quadrants. Shown on the site and in the feed; it does not open a GitHub issue."
+  },
   {
    "ts": "2026-12-22T03:25Z",
    "kind": "quadrant",
