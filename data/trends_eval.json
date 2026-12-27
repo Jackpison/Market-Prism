@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T13:44Z",
+ "generated": "2026-12-27T22:32Z",
  "horizon_days": 30,
  "days": 19,
  "first": "2026-11-06",
@@ -10,7 +10,7 @@
  "labels": {
   "Dormant / Seed": {
    "n": 172,
-   "mean_excess": -0.0078,
+   "mean_excess": -0.0077,
    "share_ahead": 0.4
   },
   "Mainstream Trend": {
