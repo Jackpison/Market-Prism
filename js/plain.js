@@ -15,7 +15,7 @@ export const PLAIN = {
   be10: 'How far expected inflation has drifted from its usual level.',
   vix: 'How big the stock-market swings are that traders expect over the next month.',
   move: 'How big the swings are that traders expect in government bonds.',
-  sahm: 'How far unemployment has risen from its recent low. An early sign of recession.',
+  sahm: 'How far unemployment has risen from its recent low. A sign that a recession may be starting.',
   skew: 'How much traders pay to insure against a sudden stock-market crash.',
   gex: 'Whether option dealers are likely to calm or amplify daily stock moves.',
   nfci: 'How easy it is to borrow across the financial system. Above zero is tighter than average.',

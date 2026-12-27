@@ -1,55 +1,73 @@
-# Narrative velocity, capital tracking and smart-money engine
+# How trends are scored
 
-> A research aid for noticing where attention and capital move before consensus forms. It does **not** predict returns. Scores are heuristics built from free public data; each source's live/partial/failed state is shown on the site and recorded in `data/macro_data.json`.
+The trend pages ask two questions about 13 investment themes: are people talking about it, and is money following? This page explains how both are measured.
 
-## Pipeline
-`scripts/fetch_trends.py` runs every 6 hours (GitHub Action `update_trends.yml`), reads `config/trends.json` (13 editorial trend definitions with queries, baskets and horizons), collects the sources below in parallel, and writes `data/macro_data.json` plus a daily snapshot in `data/trends_history.json`. The site is static and reads those files.
+> **In short:** attention comes from news, code, research and filings. Money comes from prices, trading, options and start-ups. Comparing the two puts each theme in one of four groups. None of this predicts returns.
 
-## Narrative Velocity Score (NVS)
-For each source, z = (volume of the last complete UTC day minus its prior 30-day mean) / sigma, where sigma is floored (count series: sqrt of the mean, so a quiet baseline cannot create absurd z-scores) and z is clipped to [-5, 8].
+## The four groups
+| Group | Money | Attention |
+|---|---|---|
+| Smart Money Stealth | High | Low |
+| Mainstream Trend | High | High |
+| Retail Hype / Bubble | Low | High |
+| Dormant / Seed | Low | Low |
 
-- **Source-specific corrections:** Wikipedia daily pageviews are published about a day late, so that window is shifted one day back. SEC filing mentions are measured as a share of a control query's filing volume (the word "revenue"), because 10-Q filings cluster in earnings season and raw counts spike for every theme at once. Hacker News queries use exact-word matching (otherwise "DeFi" matches "define"). GDELT days that the API did not report are ignored rather than counted as zero.
-- Combined z = weighted mean of available per-source z values (negative values clipped at -2).
-- Sentiment skew S = 1 + 0.5 x s, where s = GDELT average news tone over the last 3 days divided by 5, clamped to [-1, 1].
-- **NVS = 100 x (1 - exp(-max(z x S, 0) / 3))**, a saturating map to 0-100. Under pure noise the average NVS is about 10, and only about 2-3% of cases exceed 50 (checked by simulation).
+"High" means 50 or more out of 100. It is too early to say whether these groups tell you anything about later returns. [Narratives](https://jackpison.github.io/Market-Prism/#narratives) shows the evidence as it builds up.
 
-## Infiltration stages
-| Stage | Evidence used (highest tier with z at least 1.0) |
+## Measuring attention
+The attention score is called NVS, or Narrative Velocity Score. It asks how unusual the latest day or week is compared with that theme's own recent past.
+
+1. Count mentions in each source.
+2. Compare the count with its recent average, and with how much it normally varies.
+3. Combine the sources, then adjust slightly for whether news tone is positive or negative.
+4. Convert the result to a score from 0 to 100.
+
+A quiet theme usually scores about 10. Random noise alone passes 50 only 2 to 3% of the time in our simulation.
+
+## How far a theme has spread
+| Stage | Where the attention is seen |
 |---|---|
-| Fringe / Seed | GitHub new repositories, arXiv papers |
-| Developer / Reddit | Hacker News mentions, Reddit (often blocked from cloud servers) |
-| FinTwit / VC | SEC filing mentions and tape attention (dollar-volume z). **X/Twitter data is not freely available**, so this stage is inferred, not observed |
-| Mainstream News | GDELT news volume, Wikipedia pageviews |
+| Fringe / Seed | New code projects and research papers |
+| Developer / Reddit | Hacker News, and Reddit when available |
+| FinTwit / VC | Company filings and unusual trading. Posts on X cannot be measured for free, so this stage is inferred |
+| Mainstream News | News articles and Wikipedia page views |
 
-## Capital backing and SMII
-- **SMII = 0.4 x VC cluster + 0.4 x options call skew + 0.2 x 13F net buying**, renormalised over components that returned data (coverage is shown).
-  - VC cluster: share of Y Combinator's two latest *complete* batches (future-labelled and under-50-company batches are ignored) matching the theme versus the prior six, ratio mapped to 0-100. It is a seed-stage sample, not total venture funding. SEC Form D filings are not text-searchable in EDGAR full-text search, so that input is unavailable.
-  - Options skew: call share of nearest-expiry option volume on the lead ETF and up to three stocks, compared with a typical baseline (45% for ETFs, which skew put-heavy from hedging; 62% for single stocks) and scaled so +20 points above baseline scores 100. The baselines are my estimates. It is **not** a dark-pool measure.
-  - 13F net buying: position-weighted change across top reported institutional holders (quarterly, up to about 45 days stale).
-- **Capital score** = 0.6 x tape score + 0.4 x SMII (crypto trends average the tape with a DeFi flow score; private-VC trends use SMII only). Tape score = mean of relative strength vs SPY (3M), dollar-volume ratio (20d/90d) and Chaikin money flow (20d).
-- **Quadrants** split at 50 on both axes: Smart Money Stealth (capital high, hype low), Mainstream Trend, Retail Hype / Bubble (hype high, capital low), Dormant / Seed.
+## Measuring money
+| Score | How it is made |
+|---|---|
+| SMII (Smart Money Inflow Index) | 40% start-ups, 40% options, 20% holdings of big funds |
+| Price and trading | Strength against the market over three months, trading volume, and whether buying or selling dominates |
+| Capital score | 60% price and trading, 40% SMII. Crypto themes also use crypto money flows |
 
-## DeFi liquidity (DefiLlama)
-Total value locked, stablecoin supply and net minting or burning, and DEX volume. Flow score = mean of TVL 30d change, stablecoin 30d change and DEX 1-month change, each scaled to 0-100. Above 60 reads risk-on, below 40 risk-off.
+- **Start-ups:** the share of recent Y Combinator companies that match the theme. It is a small sample of very young companies.
+- **Options:** how much trading is in calls, which gain when prices rise, compared with a typical level. The typical levels are estimates.
+- **Big funds:** changes in reported holdings. These filings can be more than six weeks old.
 
-## Historical overlays
-Real daily price history, equal-weight baskets rebased to 100 at each cycle's start (EV/SPAC 2020, crypto 2020-21, generative AI 2023, GFC 2007-09, dot-com 1998-2002). Shape similarity is descriptive. Each cycle's start date is my editorial choice.
+When an input is missing, the others share its weight and the page shows how much data was available.
 
-## What is measured, proxied, or unavailable
+## What is measured and what is a stand-in
 | Item | Status |
 |---|---|
-| Hacker News, Wikipedia, GitHub, arXiv, SEC filing mentions | Measured (free APIs) |
-| GDELT news volume and tone | Measured once a day per trend. The free API often refuses requests, so a trend can be missing until a later run that day |
-| Reddit | Needs free API credentials (`REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` repo secrets); unauthenticated requests are blocked from cloud servers |
-| SEC Form D | Proxy: weekly count of new Form D filers (EDGAR daily index, amendments excluded) whose *name* contains a trend keyword. Names are coarse; reported as partial when a trend has no matching filers |
-| X / FinTwit | Unavailable (no free API); stage inferred |
-| Dark-pool prints | Unavailable per ticker; options skew used as a proxy |
-| 13F | Proxy via Yahoo institutional-ownership changes |
-| VC deals | Proxy via YC batches and SEC Form D mentions; no Crunchbase/PitchBook |
-| On-chain whale wallets | Unavailable (needs paid keys) |
-| Network graph links | Editorial hypotheses, not computed causality |
+| Hacker News, Wikipedia, GitHub, arXiv, SEC filing mentions | Measured |
+| GDELT news volume and tone | Measured, but the free service often refuses requests, so gaps are common |
+| SEC Form D | Stand-in: weekly count of new filings whose company name contains one of the theme's keywords |
+| Start-up investment | Stand-in: Y Combinator companies. No paid deal database is used |
+| Holdings of big funds | Stand-in: ownership changes reported by Yahoo Finance |
+| Reddit | Off, because it needs a login that has not been set up |
+| X (Twitter), private trading venues, crypto wallets | Not available for free |
+| Links on the Asset network | Opinion: ideas about what may affect what, not calculated |
+
+## Crypto money flows
+The flow score averages three changes over a month: money held in lending and trading apps (TVL), the supply of stablecoins, and trading volume. Above 60 suggests investors are taking more risk. Below 40 suggests less.
 
 ## Known limits
-- Daily sources lag by up to a day; 13F lags by weeks; YC batches change twice a year.
-- Keyword queries are noisy ("copper" or "gold" appear in many unrelated contexts). Queries live in `config/trends.json` and can be tuned.
-- Thresholds, weights and lead horizons are heuristics. Backtest before relying on them, and record changes in git.
+- Words such as "gold" and "copper" appear in many unrelated texts.
+- Most sources are a day behind, and fund holdings are weeks behind.
+- The weights and cut-offs are judgement calls.
+
+## For developers
+`scripts/fetch_trends.py` runs about every six hours and reads the themes from `config/trends.json`. Exact formulas:
+
+- z = (latest count - recent average) / usual variation, limited to between -5 and 8. The variation has a minimum, so very quiet themes cannot produce extreme values.
+- NVS = 100 x (1 - exp(-max(z x S, 0) / 3)), where S runs from 0.5 to 1.5 with news tone.
+- Company filings are compared with all filings that contain the word "revenue", because every theme is mentioned more in reporting season.

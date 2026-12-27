@@ -1,33 +1,34 @@
-# Multi-layer impact analysis, 1 to 20 years (Pillar 3)
+# Impact by horizon: 1 to 20 years
 
-> A structural framework. Magnitudes depend heavily on the starting point (valuations, leverage, inflation) and policy response. Treat as hypotheses to test against data, not predictions.
+The same shock looks different after one year and after twenty. This page sets out what usually matters at each distance, for banks, for investors and for households.
 
-## Layer 1: Financial institutions and banking
+> **In short:** in the first year, interest rates and fear matter most. Over ten years, the price you started from matters. Over twenty, growth, inflation and technology do.
 
-| Horizon | What typically happens | Key metrics |
+These are common patterns, not predictions. The result depends on how high prices and debts were at the start, and on how governments respond.
+
+## Banks
+| When | What usually happens | What to watch |
 |---|---|---|
-| 1 year | Mark-to-market losses on bond portfolios when rates rise (loss roughly = duration x yield change); deposit outflows to money funds; NIM squeezes if deposit costs rise faster than asset yields; lending standards tighten | Unrealised AFS/HTM losses, uninsured deposit share, NIM, loan growth |
-| 3-5 years | Losses crystallise or roll off; weak banks consolidate or fail; capital rules tighten after crises; credit losses peak 1-2 years after the shock | CET1 ratios, charge-offs, commercial real estate exposure |
-| 10 years | Regulatory regime resets (post-2008: Basel III, stress tests); business models shift toward fee income or shadow banking | Capital adequacy, share of non-bank lending |
-| 20 years | Structural rate level, financial-system concentration and technology (digital deposits, fintech) reshape the sector | Banking-sector share of credit, concentration |
+| 1 year | Rising rates cut the value of bonds that banks own. Savers move money elsewhere. Lending gets stricter | Losses on bonds, share of uninsured deposits |
+| 3 to 5 years | Weak banks merge or fail. Loan losses often peak a year or two after the shock | Unpaid loans, commercial property |
+| 10 years | New rules change how banks work, as they did after 2008 | How much capital banks hold |
+| 20 years | Technology and non-bank lenders reshape the business | Share of lending outside banks |
 
-## Layer 2: Equities and asset-class prices
-
-| Horizon | What typically happens | Key metrics |
+## Shares and other investments
+| When | What usually happens | What to watch |
 |---|---|---|
-| 1 year | Higher rates compress P/E multiples (long-duration growth hit hardest); defensives (staples, utilities, healthcare) outperform in risk-off; commodities respond to supply shocks; real-estate cap rates widen | Forward P/E, sector relative strength, cap rates |
-| 3-5 years | Earnings catch up or fall; cyclicals lead recoveries; valuations mean-revert; credit cycle determines default wave | Earnings revisions, spreads, CAPE |
-| 10 years | Starting valuation is the strongest known predictor of subsequent long-run returns (high CAPE, lower forward returns), with wide error bars; technology waves redistribute leadership (Perez cycle) | CAPE vs forward 10Y return, sector weights |
-| 20 years | Returns driven by earnings growth, dividends and inflation; secular regimes (1982-2000 disinflation bull; 1966-82 stagflation) dominate | Real total return, inflation regime |
+| 1 year | Higher rates pull down expensive shares most. Steadier sectors tend to hold up better | Price compared with expected profit |
+| 3 to 5 years | Company profits catch up with prices, or prices fall to meet profits | Profits, company borrowing costs |
+| 10 years | The starting price matters a lot: paying more has usually meant earning less. The link is loose | Price compared with long-run profit |
+| 20 years | Returns come from growth in profits, dividends and inflation | Returns after inflation |
 
-## Layer 3: Everyday consumer and microeconomic life
-
-| Horizon | What typically happens | Key metrics |
+## Households
+| When | What usually happens | What to watch |
 |---|---|---|
-| 1 year | Purchasing power falls if wages lag sticky inflation; mortgage-rate "lock-in" freezes home turnover; card and auto delinquencies rise; job loss concentrated in rate-sensitive sectors | Real wage growth, mortgage rate, delinquency rates, unemployment |
-| 3-5 years | Prices stay higher (the level does not reverse), wages partly catch up; savings buffers depleted; refinancing and rent resets bite | Real income vs 2019 path, rent share of income |
-| 10 years | Housing affordability and household wealth reflect the rate regime; generational wealth gaps widen or narrow with asset-price path | Price-to-income, homeownership by age |
-| 20 years | Demographics, productivity and technology (AI, automation) dominate; pension and retirement outcomes follow the compounding path of real returns | Real wage trend, retirement-asset returns |
+| 1 year | Pay lags behind prices. Owners with cheap mortgages stay put. Late card payments rise | Pay after inflation, mortgage rates, unemployment |
+| 3 to 5 years | Prices stay at their new, higher level while pay partly catches up. Savings shrink | Rent as a share of income |
+| 10 years | Housing costs and wealth reflect the level of interest rates | House prices compared with income |
+| 20 years | An ageing population, productivity and technology matter most | Pay and pensions after inflation |
 
-## Linking to the simulator
-The **Stress test** tab applies a 12-month shock to inflation, Fed policy, oil and credit spreads and estimates first-order effects on equities, banks, REITs, mortgages, CPI, real wages and bank securities losses. It covers the **1-year** column of this framework; longer horizons require different models (valuation-based, demographic) and are on the roadmap.
+## Try it yourself
+[Stress test](https://jackpison.github.io/Market-Prism/#stress) covers only the **1-year** row of these tables. It estimates rough effects on shares, banks, mortgages, prices and pay. Longer periods would need different models, which this site does not have.

@@ -1,19 +1,40 @@
-# Case studies (first pass)
+# Case studies
 
-Each case should eventually have: timeline, peak-to-trough, what survived, who profited, Perez stage, signals scored.
+Eight booms from the last century: what started them, how far prices fell, and what remained afterwards.
 
-| Episode | Years | Trigger | Peak-to-trough (headline) | What lasted |
+> **In short:** the story changes each time, but cheap money, a convincing idea and growing borrowing appear again and again.
+
+## The episodes
+| Episode | Years | What started it | How far it fell | What lasted |
 |---|---|---|---|---|
-| Roaring Twenties / 1929 crash | 1921-1932 | Radio, autos, margin credit | Dow ~-89% (1929-32) | Securities regulation, SEC |
-| Nifty Fifty | 1968-1974 | "One-decision" blue-chip growth stocks at very high P/E | S&P ~-48% (1973-74 bear) | Lesson: great companies can be bad investments at any price |
-| Japan asset bubble | 1986-1990 | Easy credit, land and equity inflation | Nikkei ~-80% over the following two decades | Deflation and balance-sheet recession playbook |
-| Dot-com | 1995-2002 | Netscape, commercial internet | Nasdaq ~-78% (Mar 2000 to Oct 2002) | Amazon, Google, broadband, e-commerce |
-| US housing / credit | 2003-2009 | Cheap credit, securitisation | S&P ~-57% (Oct 2007 to Mar 2009) | Dodd-Frank, QE |
-| Crypto cycles | 2010-present | Bitcoin, ICOs, DeFi, NFTs | Bitcoin has fallen ~80% or more in several cycles | Spot ETFs, stablecoins, tokenisation experiments |
-| Meme / SPAC / liquidity | 2020-2021 | Zero rates, stimulus, retail apps | Many SPACs and speculative growth stocks -80%+ | Retail participation, options flows |
-| AI wave | 2022-present | ChatGPT, GPU demand | Open question | Open question |
+| Roaring Twenties and the 1929 crash | 1921-1932 | Radio, cars and shares bought with borrowed money | Dow about -89% | US securities laws and the SEC |
+| Nifty Fifty | 1968-1974 | "Buy and never sell" growth companies at very high prices | S&P 500 about -48% | A lesson: a great company can be a poor investment |
+| Japan's asset bubble | 1986-1990 | Easy credit, land and shares | Nikkei about -80% over two decades | A warning about long periods of weak growth and falling prices |
+| Dot-com | 1995-2002 | The commercial internet | Nasdaq about -78% | Online shopping, search and broadband |
+| US housing and credit | 2003-2009 | Cheap loans, repackaged as safe bonds | S&P 500 about -57% | Stricter bank rules and central-bank bond buying |
+| Crypto cycles | 2010 to today | Bitcoin, then new tokens and lending apps | Bitcoin about -75% or more, several times | Bitcoin funds and stablecoins |
+| Meme shares and SPACs (shell companies that buy a start-up) | 2020-2021 | Zero rates, support payments and free trading apps | Many of these shares -80% or more | More small investors and options trading |
+| AI wave | 2022 to today | ChatGPT and demand for AI chips | Not known yet | Not known yet |
 
-Figures are approximate and should be verified from the series in `data/market/` once downloaded.
+The falls are rounded and measured from peak to low.
 
-## Open research question: where is AI in Perez's cycle?
-Arguments for "still in frenzy" (valuation concentration, circular financing between chip, cloud and lab players, heavy capex ahead of revenue) and for "real deployment already underway" (rapid enterprise adoption, large measurable usage) both exist. This repo should track evidence on both sides over time rather than pick one.
+## What they had in common
+- **A real change.** Almost every bubble began with something useful.
+- **Easy money.** Low rates or loose lending let people pay more.
+- **Borrowing.** Debt made the rise faster and the fall deeper.
+- **A story that explained away high prices.**
+- **A long recovery.** After 2000, the S&P 500 needed until 2007 to return to its peak, then fell again.
+
+## Where is AI in its cycle?
+Nobody knows yet, and this site does not take a side.
+
+| It looks like a frenzy because | It looks like lasting change because |
+|---|---|
+| A few very large companies make up much of the market | Many companies already use it in daily work |
+| Chip makers, cloud companies and AI labs finance each other | Usage can be measured and is large |
+| Spending on data centers is far ahead of revenue | Some of the largest spenders are very profitable |
+
+You can follow both sides on [Narratives](https://jackpison.github.io/Market-Prism/#narratives) and [Asset network](https://jackpison.github.io/Market-Prism/#network).
+
+## See the numbers
+[Past crises](https://jackpison.github.io/Market-Prism/#crises) replays ten falls since 1990 day by day. [Timeline](https://jackpison.github.io/Market-Prism/#timeline) covers every year since 1926.

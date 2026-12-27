@@ -1,33 +1,54 @@
-# Backtest: did each signal fire before downturns?
+# Backtest: did the signs work before?
 
-`scripts/backtest.py` produces `data/indicators/backtest.json`, shown in the Radar tab under "Track record".
+A backtest replays history to see whether each sign gave a warning before trouble came. This page explains the test and what it found.
 
-## Method
-- **Sample:** month-end data from 1990 (each indicator starts when its data starts). Scores use `scripts/build_indicators.py`, exactly as the live site does, including staleness rules. Each figure counts only from its usual publication date (`release_lag` in `config/indicators.json`, checked against FRED's archive), so April unemployment is unknown until May.
-- **Targets:** (1) a new NBER recession starts within the next 12 months; (2) an S&P 500 bear market (-20% from a monthly-close peak) begins within the next 12 months. Months already inside a recession / bear market are excluded.
-- **AUC:** probability that a pre-event month scores higher than a non-event month (Mann-Whitney). 0.5 = no skill; the verdict labels use >= 0.65 *Useful*, 0.55-0.65 *Weak*, below 0.55 *No skill*.
-- **Hit rate:** share of events preceded by an alert (score >= 50; composite >= 45) in the prior 18 months. **Median lead:** months from the first alert in the prior 24 months to the event.
-- **False alarms:** share of alert episodes (runs of consecutive alert months) with no event in the following 18 months. Recent episodes too young to judge are left out.
+> **In short:** the yield curve has the best record before recessions. The overall score ranks risky months well, but it missed two of four recessions and half of its alerts were false. Treat it as a thermometer, not an alarm.
 
-## Reading the results (as of the last run)
-- The 10Y-3M and 10Y-2Y spreads and the composite score show real skill for recessions (AUC about 0.7 to 0.9) but with many false alarms.
-- Some signals do not beat a coin flip on this sample (e.g. M2 growth, net liquidity, MOVE, SKEW, the Sahm rule, which is a coincident indicator by design). Consider lowering their weight in `config/indicators.json`; the backtest does not change weights automatically.
-- HY and IG OAS cannot be tested: FRED serves about 3 years of history.
+## What the test found
+Figures from the review in December 2026. The latest ones are on [Radar](https://jackpison.github.io/Market-Prism/#radar) under "Track record".
 
-## Experimental indicators (weight 0)
-They are in the same table and none has earned a weight yet. Most cover only one to three recessions, so their numbers cannot separate skill from luck. Thresholds are set from each series' own distribution (how unusual a reading is), not fitted to these few events. Review of December 2026:
-- **Changed:** bank reserves (warning at -20% yoy, critical at -30%; the old -5% was in warning 37% of the time) and credit-card delinquency (warning at 5.0%; the old 4.5% was in warning a third of the time).
-- **Cannot be judged:** CCC and BBB spreads (about 3 years of data, never in warning), GDPNow (its history shows only each quarter's final estimate, and it covers one recession).
-- **No sign of early warning:** debt growth (recession AUC about 0.2: borrowing jumps after a recession starts), policy uncertainty, and the supply chain index for recessions.
-- **Context, not signals:** the real yield and the average interest rate on federal debt describe how tight money is and move over years.
+| Question | Result for the overall score |
+|---|---|
+| Did it reach Elevated before recessions? | 2 of 4 |
+| Did it reach Elevated before bear markets? | 3 of 4 |
+| How early, before those recessions? | 13.5 months, typically |
+| How many recession alerts were false? | 5 of 10 |
+| How well did it rank risky months? | 0.84, where 0.5 is a coin flip and 1.0 is perfect |
+
+| Record before recessions | Signs |
+|---|---|
+| Best | 10-year minus 3-month spread, 10-year minus 2-year spread |
+| Useful | Building permits, jobless claims, financial conditions (NFCI), lending standards, copper against gold |
+| Weak | Financial stress index, regional banks, VIX, expected inflation |
+| No better than chance | Money growth, net liquidity, oil, dollar, Baa spread, MOVE, SKEW, consumer sentiment, Sahm rule |
+| Cannot be tested | High-yield and investment-grade spreads: only about 3 years of free data |
+
+"No better than chance" does not make a sign useless. The Sahm rule, for example, is meant to confirm a recession as it begins, not to warn a year ahead.
+
+## Ten market falls
+[Past crises](https://jackpison.github.io/Market-Prism/#crises) replays ten falls in US shares since 1990. In the year before the peak, the score had reached Elevated ahead of only 3 of them, and it was not Elevated on the peak day of any. It rose by at least 10 points during all ten. We picked these ten because they are well known, so they are examples and not a fair sample.
+
+## How the test works
+- **Period:** the end of every month since 1990, or since a sign's data begins.
+- **No peeking:** a figure counts only from the date it is usually published. April unemployment is unknown until May.
+- **Recessions:** a US recession, as dated by the NBER, starts within the next 12 months.
+- **Bear markets:** a fall of 20% or more in the S&P 500 begins within the next 12 months.
+- **An alert:** a sign scores 50 or more, or the overall score reaches 45.
+- **A hit:** an alert appeared in the 18 months before the event.
+- **A false alarm:** no event followed an alert within 18 months.
+- **Track record (AUC):** the chance that a month before a recession scored higher than an ordinary month. We call 0.65 and above "useful", 0.55 to 0.65 "weak", and anything lower "no skill".
 
 ## Do the signs repeat each other?
-`scripts/build_overlap.py` compares monthly scores since 1990. The 22 scored signs carry about as much separate information as 8 unrelated ones. The closest pairs are the two yield-curve spreads (correlation 0.80) and the two financial stress indexes (0.74).
+Partly. The 22 scored signs carry about as much separate information as 8 unrelated ones. The two yield-curve spreads are the closest pair. We compared three other ways of weighting the signs, and none warned better, so the weights stayed as they are.
 
-It also recomputes the score with other weights: every area equal, every indicator equal, and overlapping indicators sharing one vote. The results stay within a few points of each other, so the weights in use were left as they are. Current figures are on the Radar page.
+## The signs on trial
+Fifteen more signs are shown but do not count towards the score. None has earned a place yet, and most cover only one to three recessions, too few to separate skill from luck. For example, growth in government debt jumps after a recession starts, so it cannot warn of one.
 
-## Did the score warn before past falls?
-`scripts/build_context.py` replays ten falls in US shares since 1990. In the year before the peak the score reached Elevated (45) ahead of only 3 of them, and it was at Elevated on the peak day in none. It climbed at least 10 points during all ten. It measures stress as it happens; it does not ring in advance. The ten were chosen by hand as well-known falls, so this is an illustration and not a sample.
+## Why to be careful
+- **Four recessions are very few.** One different result moves a rate by 25 points.
+- **Warning levels were chosen with hindsight,** which flatters the results.
+- **Figures are in today's corrected form.** People at the time saw earlier versions.
+- **The past may not repeat.** A good record does not mean a sign will work next time.
 
-## Limits
-Only four recessions and a handful of bear markets exist in the sample, so each rate rests on very few independent events. Twelve-month labels overlap. Data are current vintages (revised), and the thresholds were chosen with hindsight, so results are optimistic compared with real-time use. Until December 2026 figures were dated by the period they describe. Correcting that barely moved the composite's recession AUC (0.85 to 0.84), but its hits at 45 fell from 3 of 4 recessions to 2 of 4: with so few events, one crossing changes the rate by 25 points. Use this as a sanity check on each signal, not as proof of forecasting skill.
+## For developers
+`scripts/backtest.py` writes `data/indicators/backtest.json`. Publication delays are in `config/indicators.json` under `release_lag`. The overlap test is `scripts/build_overlap.py` and the ten falls come from `scripts/build_context.py`.

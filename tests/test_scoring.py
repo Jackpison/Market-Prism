@@ -61,6 +61,10 @@ def test_every_configured_indicator_has_sane_thresholds():
     assert len(CFG["indicators"]) == 37, len(CFG["indicators"])
     exp = sorted(i["id"] for i in CFG["indicators"] if i.get("weight", 1) == 0)
     assert exp == ["avgint", "bbb", "ccc", "ccdelinq", "ccsa", "debtgrowth", "epu", "gdpnow", "gex", "gscpi", "jolts", "realy10", "reserves", "sofrgap", "vixterm"], exp   # new and unvalidated indicators must stay unscored (weight 0)
+def test_generated_docs_match_the_config():
+    import build_methodology as M
+    for f, text in M.build().items():
+        assert open(os.path.join(M.R, "docs", f), encoding="utf-8").read() == text, "docs/%s is out of date: run scripts/build_methodology.py" % f
 if __name__ == "__main__":
     for n, f in list(globals().items()):
         if n.startswith("test_"): f(); print("ok", n)

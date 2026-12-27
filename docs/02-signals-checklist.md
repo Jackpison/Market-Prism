@@ -1,27 +1,36 @@
-# Signals checklist: early vs late stage
+# Signals checklist: early or late?
 
-Use as a scoring sheet, not a trading signal. Score each item 0 (absent), 1 (partly), 2 (clearly present).
+Pick a trend you are curious about and tick what you can see today. The counts show whether it looks more like a beginning or an end.
 
-## Early-stage signals
-- [ ] Core cost curve collapsing (compute, bandwidth, storage, inference, genome sequencing)
-- [ ] Builders and researchers moving in before capital does
-- [ ] Product is used despite being clunky
-- [ ] Infrastructure ("picks and shovels") being built
-- [ ] Mainstream commentators dismiss it as a toy
-- [ ] Very low public awareness; few dedicated funds
+> **In short:** early trends are cheap, awkward and ignored. Late trends are expensive, polished and discussed by everyone.
 
-## Late-stage signals
-- [ ] Companies rename or rebrand to attach to the trend
-- [ ] Non-investors ask how to get in; media coverage is saturated
-- [ ] "This time is different" is the standard reply to valuation concerns
-- [ ] Leverage growing: margin debt, structured products, circular financing between suppliers and customers
-- [ ] Valuations rest on revenue far in the future rather than current profits
-- [ ] IPO / token / SPAC issuance surges; quality of issuers falls
-- [ ] Prominent skeptics capitulate
-- [ ] Insiders sell while retail inflows peak
-- [ ] Central bank or regulator warnings (e.g. Greenspan, Dec 1996: three years before the Nasdaq top)
+## Early signs
+- [ ] The cost of the core technology is falling fast
+- [ ] Builders and researchers are moving in before investors
+- [ ] People use the product even though it is clumsy
+- [ ] Companies are building the basic equipment and tools behind it
+- [ ] Well-known commentators call it a toy
+- [ ] Few people have heard of it and few funds focus on it
 
-## Reading the score
-- Mostly early signals + strong fundamentals: displacement or early boom
-- Mix: boom, still has room but fragile
-- Mostly late signals: euphoria; timing the end remains unreliable (see 1996-2000)
+## Late signs
+- [ ] Companies rename themselves to join the trend
+- [ ] People who never invest ask how to get in
+- [ ] "This time is different" is the usual answer to worries about price
+- [ ] Borrowing is growing, or suppliers are financing their own customers
+- [ ] Prices depend on profits expected many years from now
+- [ ] Many new shares or tokens are being sold, and their quality is falling
+- [ ] Well-known doubters give up and join in
+- [ ] Insiders sell while small investors buy
+- [ ] Central banks or regulators are giving public warnings
+
+## Reading your result
+| What you ticked | What it may mean |
+|---|---|
+| Mostly early signs | An early boom, if the product is truly useful |
+| A mix | A boom in progress: it can continue, but it is more fragile |
+| Mostly late signs | Euphoria. The end may still be years away |
+
+## A warning about timing
+In December 1996 the Fed chair, Alan Greenspan, asked whether "irrational exuberance" had pushed prices too high. The Nasdaq kept rising for more than three years. Late signs tell you about risk, not about dates.
+
+Your ticks are not saved. Nothing here is a reason to buy or sell.

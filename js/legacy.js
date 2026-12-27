@@ -8,24 +8,25 @@ const LABELS = {sp500:'S&P 500',nasdaq_composite:'Nasdaq Composite',dow_jones_ya
 // [file, short title, one-line description, slug for #learn/<slug>, group, icon]
 const DOCS = [
   ['docs/00-guide.md','How to use this site','Quick start, page tour, features, glossary','guide','Start here','compass'],
-  ['docs/09-methodology.md','Methodology and limits','How statuses are set and what to distrust','methodology','Start here','scale'],
-  ['docs/04-indicator-framework.md','Indicator framework','How the indicators are chosen and scored','indicators','Understand the signals','gauge'],
-  ['docs/05-transmission-channels.md','Transmission channels','How shocks travel through the economy','channels','Understand the signals','network'],
-  ['docs/06-impact-horizons.md','Impact by horizon','What matters now, in months and in years','horizons','Understand the signals','clock'],
-  ['docs/02-signals-checklist.md','Signals checklist','A short list to run through','checklist','Understand the signals','circle-check'],
-  ['docs/08-backtest.md','Backtest: track record','Did each signal fire before downturns','backtest','Evidence and history','history'],
-  ['docs/07-narrative-engine.md','Narrative & capital engine','How trend and money signals are built','narratives','Evidence and history','radio'],
-  ['docs/01-cycle-frameworks.md','Cycle frameworks','Ways of describing the cycle','cycles','Evidence and history','waves'],
-  ['docs/03-case-studies.md','Case studies','Past episodes, read with hindsight','cases','Evidence and history','building-2']];
+  ['docs/09-methodology.md','Methodology and limits','How levels are set, and what to doubt','methodology','Start here','scale'],
+  ['docs/04-indicator-framework.md','The indicators','Every sign, what it means and its levels','indicators','Understand the signals','gauge'],
+  ['docs/05-transmission-channels.md','How a shock spreads','From one market to the wider economy','channels','Understand the signals','network'],
+  ['docs/06-impact-horizons.md','Impact by horizon','What matters after 1, 5, 10 and 20 years','horizons','Understand the signals','clock'],
+  ['docs/02-signals-checklist.md','Signals checklist','Is a trend early or late? Tick and see','checklist','Understand the signals','circle-check'],
+  ['docs/08-backtest.md','Backtest: track record','Did the signs work before?','backtest','Evidence and history','history'],
+  ['docs/07-narrative-engine.md','How trends are scored','Measuring attention and money','narratives','Evidence and history','radio'],
+  ['docs/01-cycle-frameworks.md','Cycle frameworks','Five ideas about booms and busts','cycles','Evidence and history','waves'],
+  ['docs/03-case-studies.md','Case studies','Eight booms and what remained','cases','Evidence and history','building-2']];
 // Quick links shown under the guide's title: [hash, label, icon]
 const GUIDE_LINKS = [['#overview','Overview','layout-dashboard'],['#radar','Radar','radar'],['#stress','Stress test','sliders-horizontal'],['#narratives','Narratives','radio']];
 const S = {years:[], monthIdx:[], months:{}, tags:new Set(), q:'', minImpact:0, decade:0, sel:null, series:[], cache:{}, recession:null};
 
 /* ---------- tiny markdown renderer ---------- */
+const SITE = 'https://jackpison.github.io/Market-Prism/#';   // links to the site itself become in-page links; on GitHub the same text opens the live page
 function md(src){
   const L = src.replace(/\r/g,'').split('\n'), out = [], seen = new Set(); let i = 0;
   const inl = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
-    .replace(/(^|[^*])\*([^*]+)\*/g,'$1<em>$2</em>').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+    .replace(/(^|[^*])\*([^*]+)\*/g,'$1<em>$2</em>').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,(m,t,u)=>u.startsWith(SITE)?`<a href="${u.slice(SITE.length-1)}">${t}</a>`:`<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
   const li = /^\s*([-*]|\d+\.)\s+/;
   while (i < L.length) {
     const l = L[i]; let m;
@@ -34,10 +35,11 @@ function md(src){
     if (/^\|/.test(l) && /^\|?\s*:?-{2,}/.test(L[i+1]||'')) {
       const row = r => r.replace(/^\||\|$/g,'').split('|').map(c=>c.trim()); const h=row(l); i+=2; const rows=[];
       while(i<L.length && /^\|/.test(L[i])) rows.push(row(L[i++]));
-      out.push('<div class="tw"><table><thead><tr>'+h.map(c=>`<th>${inl(c)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${inl(c)}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>'); continue; }
+      const lab = h.map(c=>esc(c.replace(/[*`]/g,'')));
+      out.push(`<div class="tw${h.length>2?' stack':''}${h.length>4?' many':''}"><table><thead><tr>`+h.map(c=>`<th>${inl(c)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,k)=>`<td data-label="${lab[k]||''}">${inl(c)}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>'); continue; }
     if (/^>\s?/.test(l)) { const b=[]; while(i<L.length && /^>\s?/.test(L[i])) b.push(L[i++].replace(/^>\s?/,'')); out.push('<blockquote>'+inl(b.join(' '))+'</blockquote>'); continue; }
     if (li.test(l)) { const ord=/^\s*\d+\./.test(l), items=[]; while(i<L.length && li.test(L[i])) items.push(L[i++].replace(li,''));
-      out.push((ord?'<ol>':'<ul>')+items.map(t=>{const c=t.match(/^\[( |x)\]\s+(.*)/); return c?`<li class="chk"><input type="checkbox" ${c[1]==='x'?'checked':''}> ${inl(c[2])}</li>`:`<li>${inl(t)}</li>`}).join('')+(ord?'</ol>':'</ul>')); continue; }
+      out.push((ord?'<ol>':'<ul>')+items.map(t=>{const c=t.match(/^\[( |x)\]\s+(.*)/); return c?`<li class="chk"><label><input type="checkbox" ${c[1]==='x'?'checked':''}><span>${inl(c[2])}</span></label></li>`:`<li>${inl(t)}</li>`}).join('')+(ord?'</ol>':'</ul>')); continue; }
     if (/^---+$/.test(l)) { out.push('<hr>'); i++; continue; }
     if (!l.trim()) { i++; continue; }
     const p=[]; while(i<L.length && L[i].trim() && !/^(#{1,4}\s|\||>|```)/.test(L[i]) && !li.test(L[i])) p.push(L[i++]);
@@ -234,6 +236,11 @@ function buildLearn(){
       const h = document.getElementById(t.dataset.t); if (h) h.scrollIntoView({ behavior: beh, block: 'start' }); };
     if (hs.length >= 3 && 'IntersectionObserver' in window) { spy = new IntersectionObserver(es => { es.forEach(en => { if (en.isIntersecting) $$('#doctoc a[data-t]').forEach(a => a.classList.toggle('on', a.dataset.t === en.target.id)); }); }, { rootMargin: '-80px 0px -70% 0px' }); hs.forEach(h => spy.observe(h)); }
   };
+  // checklist pages: count the ticks per section and show them above the table that explains the result
+  const tally = () => { const uls = [...$('#doc').querySelectorAll('ul')].filter(u => u.querySelector('.chk')); if (!uls.length) return;
+    const last = uls[uls.length - 1], out = document.createElement('div'); out.className = 'ck-out'; out.setAttribute('role', 'status'); last.after(out);
+    const draw = () => { out.innerHTML = uls.map(u => { let h = u.previousElementSibling; const a = u.querySelectorAll('input'), n = u.querySelectorAll('input:checked').length; return `<div><span>${esc(h ? h.textContent : '')}</span><b>${n} of ${a.length}</b><i><em style="width:${(n / a.length * 100).toFixed(0)}%"></em></i></div>`; }).join(''); };
+    uls.forEach(u => { u.onchange = draw; }); draw(); };
   const pager = i => { const p = DOCS[i-1], n = DOCS[i+1];
     $('#docpager').innerHTML = (p ? `<a href="#learn/${p[3]}" class="lp prev"><small>&larr; Previous</small><b>${esc(p[1])}</b></a>` : '<span></span>') + (n ? `<a href="#learn/${n[3]}" class="lp next"><small>Next &rarr;</small><b>${esc(n[1])}</b></a>` : '<span></span>'); };
   const progress = () => { const el = $('#docProgress'), m = document.querySelector('#view-learn .learn-main'); if (!el || !m || !onLearn()) return;
@@ -241,7 +248,7 @@ function buildLearn(){
   let raf = 0; addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; progress(); }); }, { passive: true });
   const open = async (i, push) => {
     if (i === cur) return; cur = i; const d = DOCS[i];
-    $$('#docnav .ln-item').forEach(b => { const on = +b.dataset.i === i; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    $$('#docnav .ln-item').forEach(b => { const on = +b.dataset.i === i; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); if (on && $('#docnav').scrollWidth > $('#docnav').clientWidth) $('#docnav').scrollLeft = i === 0 ? 0 : Math.max(0, b.offsetLeft - $('#docnav').offsetLeft - 12); });
     if (push && onLearn()) { try { history.replaceState(null, '', '#learn/' + d[3]); } catch (e) { /* sandboxed frame: no deep link */ } }
     $('#doc').setAttribute('aria-busy', 'true');
     try { const r = await fetch(d[0]); if (!r.ok) throw new Error(r.status); const txt = await r.text(); if (cur !== i) return;
@@ -251,7 +258,7 @@ function buildLearn(){
         if (d[3] === 'guide') after += `<div class="doc-links" aria-label="Jump to a page"><span>Jump to</span>${GUIDE_LINKS.map(([hash, t, ic]) => `<a href="${hash}"><i data-icon="${ic}" data-size="14"></i>${esc(t)}</a>`).join('')}</div>`;
         h.insertAdjacentHTML('afterend', after);
         const lead = h.parentElement.querySelector(':scope > p:not(.reading-time)'); if (lead) lead.classList.add('lead');
-        hyd($('#doc'));
+        hyd($('#doc')); tally();
       }
     } catch(e){ if (cur === i) $('#doc').innerHTML = `<p>Could not load ${esc(d[0])}. Check your connection and try again.</p>`; }
     $('#doc').removeAttribute('aria-busy'); toc(); pager(i); progress();

@@ -129,7 +129,7 @@ python3 scripts/build_monthly.py       # monthly events 1996-2026 from scripts/d
 python3 scripts/fetch_trends.py        # trend signals -> data/macro_data.json
 python3 scripts/alerts.py              # change log and feed
 python3 scripts/build_yearly.py        # rebuild data/yearly/overview.json (summaries + computed metrics)
-python3 scripts/build_methodology.py   # docs/09-methodology.md from config/indicators.json
+python3 scripts/build_methodology.py   # docs/04 (indicators) and docs/09 (methodology) from config/indicators.json
 python3 scripts/build_single.py        # one-file offline build -> dist/ (needs Node for esbuild)
 ```
 
