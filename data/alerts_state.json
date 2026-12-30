@@ -1,6 +1,6 @@
 {
  "regime": "Watch",
- "composite": 33.4,
+ "composite": 32.4,
  "red": [],
  "quads": {
   "ai_infra": "Smart Money Stealth",
@@ -20,11 +20,11 @@
  "pending": {
   "uranium": [
    "Smart Money Stealth",
-   1
+   2
   ],
   "quantum": [
    "Smart Money Stealth",
-   1
+   2
   ]
  },
  "last_alert": {
