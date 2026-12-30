@@ -1,15 +1,15 @@
 {
- "generated": "2026-12-29T20:14Z",
+ "generated": "2026-12-30T06:55Z",
  "horizon_days": 30,
- "days": 21,
+ "days": 22,
  "first": "2026-11-06",
- "last": "2026-11-28",
+ "last": "2026-11-29",
  "periods": 1,
  "min_periods": 12,
  "verdict": "too_early",
  "labels": {
   "Dormant / Seed": {
-   "n": 191,
+   "n": 200,
    "mean_excess": -0.0063,
    "share_ahead": 0.4
   },
@@ -24,9 +24,9 @@
    "share_ahead": 0.29
   },
   "Smart Money Stealth": {
-   "n": 70,
-   "mean_excess": 0.0034,
-   "share_ahead": 0.44
+   "n": 74,
+   "mean_excess": 0.0045,
+   "share_ahead": 0.45
   }
  }
 }
