@@ -1,6 +1,6 @@
 {
  "regime": "Watch",
- "composite": 32.4,
+ "composite": 32.8,
  "red": [],
  "quads": {
   "ai_infra": "Smart Money Stealth",
@@ -20,19 +20,19 @@
  "pending": {
   "uranium": [
    "Dormant / Seed",
-   1
+   2
   ],
   "grid_storage": [
    "Dormant / Seed",
-   1
+   2
   ],
   "glp1": [
    "Dormant / Seed",
-   1
+   2
   ],
   "agentic_ai": [
    "Dormant / Seed",
-   1
+   2
   ]
  },
  "last_alert": {
