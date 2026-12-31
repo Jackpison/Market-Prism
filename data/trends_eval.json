@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T06:57Z",
+ "generated": "2026-12-31T20:01Z",
  "horizon_days": 30,
  "days": 23,
  "first": "2026-11-06",
@@ -10,7 +10,7 @@
  "labels": {
   "Dormant / Seed": {
    "n": 209,
-   "mean_excess": -0.0063,
+   "mean_excess": -0.0062,
    "share_ahead": 0.39
   },
   "Mainstream Trend": {
@@ -20,7 +20,7 @@
   },
   "Retail Hype / Bubble": {
    "n": 8,
-   "mean_excess": -0.1455,
+   "mean_excess": -0.1434,
    "share_ahead": 0.25
   },
   "Smart Money Stealth": {
