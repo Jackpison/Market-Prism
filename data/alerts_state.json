@@ -3,7 +3,7 @@
  "composite": 33.1,
  "red": [],
  "quads": {
-  "ai_infra": "Smart Money Stealth",
+  "ai_infra": "Dormant / Seed",
   "ai_power": "Dormant / Seed",
   "smr_nuclear": "Dormant / Seed",
   "uranium": "Dormant / Seed",
@@ -17,14 +17,9 @@
   "stablecoins": "Dormant / Seed",
   "agentic_ai": "Dormant / Seed"
  },
- "pending": {
-  "ai_infra": [
-   "Dormant / Seed",
-   2
-  ]
- },
+ "pending": {},
  "last_alert": {
-  "ai_infra": "2026-12-15T16:07Z",
+  "ai_infra": "2027-01-01T04:56Z",
   "humanoid": "2026-12-19T03:59Z",
   "crypto_defi": "2026-12-22T03:25Z",
   "agentic_ai": "2026-12-31T07:08Z",
