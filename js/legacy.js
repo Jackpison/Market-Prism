@@ -122,7 +122,7 @@ const YSTAT = [['sp500_return_pct','S&P 500','%',1],['nasdaq_return_pct','Nasdaq
   ['unemployment_avg_pct','Unemployment (avg)','%',0],['fed_funds_end_pct','Fed funds (Dec)','%',0],['treasury_10y_end_pct','10Y yield (Dec)','%',0],['wti_avg_usd','WTI oil (avg)','$',0]];
 function yearStats(y){
   const m = y.metrics; if (!m) return '';
-  const cells = YSTAT.filter(r => m[r[0]] != null).map(([k,l,u,signed]) => { const v = m[k], t = u==='$' ? '$'+v.toFixed(0) : (signed && v>0 ? '+' : '')+v.toFixed(1)+'%', c = signed ? (v>0?' pos':v<0?' neg':'') : '';
+  const cells = YSTAT.filter(r => m[r[0]] != null).map(([k,l,u,signed]) => { if (!y.impact) l = l.replace('(Dec)','(latest)').replace('CPI inflation','CPI, year to date'); const v = m[k], t = u==='$' ? '$'+v.toFixed(0) : (signed && v>0 ? '+' : '')+v.toFixed(1)+'%', c = signed ? (v>0?' pos':v<0?' neg':'') : '';
     return `<div class="ys"><small>${l}</small><b class="${c.trim()}">${t}</b></div>`; });
   if (m.recession_months) cells.push(`<div class="ys"><small>US recession</small><b>${m.recession_months} mo</b></div>`);
   return cells.length ? `<div class="ystats" aria-label="Key numbers for ${y.year}">${cells.join('')}</div>` : '';

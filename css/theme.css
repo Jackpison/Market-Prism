@@ -966,3 +966,4 @@ table.matrix th.n{white-space:normal;min-width:74px;line-height:16px}
   .ck-out{grid-template-columns:minmax(0,1fr)}
 }
 .nav-item.on .nbadge.warn{background:var(--card)}
+.badge.i0{background:transparent;color:var(--mut);box-shadow:inset 0 0 0 1px var(--line2)}

@@ -55,6 +55,9 @@ jobs:
       - name: Monthly numbers and past crises (computed from the files above)
         run: python scripts/build_context.py
         continue-on-error: true
+      - name: Yearly numbers for the Timeline (the written summaries do not change)
+        run: python scripts/build_yearly.py
+        continue-on-error: true
       - name: Validate data files
         run: python tests/validate_data.py
       - name: Job summary

@@ -16,7 +16,7 @@
  {
   "month": "2026-03",
   "event": "War with Iran disrupts oil shipments",
-  "market_effect": "Oil jumps to around $100 a barrel and the S&P 500 falls 5%, its largest monthly fall of 2026 so far",
+  "market_effect": "Oil jumps to around $100 a barrel and the S&P 500 falls 5%, its largest monthly fall of 2026",
   "metrics": null,
   "confidence": "high"
  },
@@ -78,8 +78,8 @@
  },
  {
   "month": "2026-12",
-  "event": "Fed raises rates again, to 4.00-4.25% (9 Dec)",
-  "market_effect": "Bitcoin drops below $45,000 early in the month; shares recover some of November's losses",
+  "event": "Bitcoin drops below $45,000 (5 Dec); Fed raises rates again, to 4.00-4.25% (9 Dec); oil jumps on reports that the US may resume strikes on Iran (31 Dec)",
+  "market_effect": "The S&P 500 falls for a fourth month in a row, its longest losing run since 2011",
   "metrics": null,
   "confidence": "high"
  }

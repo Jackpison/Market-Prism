@@ -1,11 +1,11 @@
 # Data schema
 
-## data/yearly/overview.json (101 rows, 1926-2026)
+## data/yearly/overview.json (102 rows, 1926-2027)
 | field | type | meaning |
 |---|---|---|
 | year | int | calendar year |
 | headline | string | key events and market-relevant facts |
-| summary | string (500-1000 chars) | curated narrative for the year, written in `scripts/defs/year_summaries_*.py`; 2026 is generated from data until the year closes |
+| summary | string (500-1000 chars) | curated narrative for the year, written in `scripts/defs/year_summaries_*.py`; the running year is generated from data until it closes |
 | regime | string | short label for the market/cycle phase |
 | impact | 0-5 | subjective market/economic significance (0 = not yet rated) |
 | tags | string[] | topics for filtering (e.g. `dotcom`, `fed`, `oil`) |
@@ -13,7 +13,7 @@
 | metrics | object or null | computed by `scripts/build_yearly.py` from `data/market/`: S&P 500 / Nasdaq / gold calendar-year % change (where the series exist), CPI Dec/Dec %, December-average fed funds and 10Y yield, average unemployment and WTI, recession months |
 
 ## data/monthly/YYYY.json (12 rows per file)
-Built by `scripts/build_monthly.py` from `scripts/defs/months_*.py`. The running year has its own file (`months_2026.py`) and is updated by hand.
+Built by `scripts/build_monthly.py` from `scripts/defs/months_*.py`. The running year has its own file (`months_2027.py`) and is updated by hand; its JSON file appears once it has a first event.
 
 | field | type | meaning |
 |---|---|---|

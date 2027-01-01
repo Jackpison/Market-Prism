@@ -2018,22 +2018,37 @@
  },
  {
   "year": 2026,
-  "headline": "Still running: war with Iran and an oil shock; two Fed rate rises; a record in October, then a fall in technology shares",
-  "regime": "In progress",
-  "impact": 0,
-  "tags": [],
-  "confidence": "low",
-  "summary": "2026 is a partial year, so this entry is built from the data on this site rather than a finished narrative. Through 2026-12, the S&P 500 is up 8.6% year to date, the Nasdaq Composite up 8.5%, gold down 16.0%. On the macro side, US unemployment has averaged 4.2%, the federal funds rate stands at 3.88%, the 10-year Treasury yield at 4.97%, WTI crude has averaged about $87 a barrel. The early-warning composite currently reads 33 (Watch) across 37 indicators; see the Overview and Radar pages for the live picture. The headline themes above are provisional. A full, sourced narrative will replace this text once the year closes and its events can be checked against primary sources, so treat the entry as a work in progress rather than a settled account.",
+  "headline": "War with Iran and an oil shock (from 28 Feb); two Fed rate rises (Sep, Dec); S&P 500 record in October, then an AI sell-off; gold and Bitcoin fall",
+  "regime": "War, oil shock and rising rates",
+  "impact": 4,
+  "tags": [
+   "war",
+   "oil",
+   "fed",
+   "inflation",
+   "ai",
+   "gold",
+   "bitcoin"
+  ],
+  "confidence": "high",
+  "summary": "Two forces shaped the year: a war and the cost of artificial intelligence. The US and Israel began strikes on Iran on 28 February, shipping through the Strait of Hormuz was disrupted, and US oil rose from about $60 to above $100 a barrel. An April ceasefire and a June agreement brought relief, but the truce broke down in July. Dearer energy helped push US inflation above 4 percent in May. The Fed, led by Kevin Warsh from May, raised rates in September, its first rise since 2023, and again in December, to 4 to 4.25 percent. The 10-year Treasury yield passed 5 percent. The S&P 500 reached a record in October, then fell more than 10 percent as investors doubted AI spending, and ended the year up about 6 percent, its weakest gain since the 2022 fall. Gold lost about 17 percent, its worst year since 2013, and Bitcoin more than 40 percent. The Supreme Court struck down many of the 2025 tariffs, and Democrats won both houses of Congress.",
   "metrics": {
-   "sp500_return_pct": 8.6,
-   "nasdaq_return_pct": 8.5,
-   "gold_return_pct": -16.0,
-   "cpi_inflation_pct": 3.4,
-   "fed_funds_end_pct": 3.88,
-   "treasury_10y_end_pct": 4.97,
+   "sp500_return_pct": 6.1,
+   "nasdaq_return_pct": 5.4,
+   "gold_return_pct": -17.3,
    "unemployment_avg_pct": 4.21,
    "wti_avg_usd": 86.94,
    "recession_months": 0
   }
+ },
+ {
+  "year": 2027,
+  "headline": "Still running: events are added once they have been checked",
+  "regime": "In progress",
+  "impact": 0,
+  "tags": [],
+  "confidence": "low",
+  "summary": "2027 is still running, so this entry is built from the data on this site rather than a finished narrative. The first monthly figures for the year have not been published yet, so there is nothing to report so far. The early-warning composite read 33 (Watch) across 37 indicators at the last data run; see the Overview and Radar pages for the live picture. A full, sourced narrative will replace this text once the year closes and its events can be checked against primary sources. Until then the year has no impact rating, and the entry is a work in progress rather than a settled account.",
+  "metrics": null
  }
 ]
