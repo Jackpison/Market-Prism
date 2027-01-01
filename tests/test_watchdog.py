@@ -33,6 +33,14 @@ def test_missing_and_unreadable_files_are_problems():
     p = W.check(NOW, tree(None, 3)); assert len(p) == 1 and "could not read" in p[0][1], p
     p = W.check(NOW, tree(5, 3, raw="garbage")); assert len(p) == 2 and all("no readable" in x[1] for x in p), p
 
+def test_a_slow_publisher_has_its_own_limit():
+    d = tempfile.mkdtemp(); os.makedirs(os.path.join(d, "data/indicators"))
+    rows = [{"name": "Slow", "freq": "quarterly", "age_days": 230, "old_after": 248, "status": "green"},
+            {"name": "Late", "freq": "quarterly", "age_days": 249, "old_after": 248, "status": "green"}]
+    json.dump({"indicators": rows}, open(os.path.join(d, "data/indicators/latest.json"), "w"))
+    got = dict(W.check_sources(d))["Old observations"]
+    assert "Late" in got and "Slow" not in got, got
+
 def test_per_source_checks():
     d = tree(5, 3)
     json.dump({"generated": iso(3), "status": {"fred": {"state": "failed"}, "gdelt": {"state": "failed"}, "arxiv": {"state": "live"}}}, open(os.path.join(d, "data/macro_data.json"), "w"))

@@ -49,7 +49,7 @@ def check_sources(root=ROOT):
     except Exception: pass                                           # unreadable files are already reported by check()
     try:
         rows = json.load(open(os.path.join(root, "data/indicators/latest.json"))).get("indicators") or []
-        old = ["%s (%d days)" % (r["name"], r["age_days"]) for r in rows if r.get("age_days") is not None and r.get("status") != "nodata" and r["age_days"] > MAX_OBS_AGE_DAYS.get(r.get("freq"), 100)]
+        old = ["%s (%d days)" % (r["name"], r["age_days"]) for r in rows if r.get("age_days") is not None and r.get("status") != "nodata" and r["age_days"] > max(MAX_OBS_AGE_DAYS.get(r.get("freq"), 100), r.get("old_after") or 0)]   # old_after: slow publishers (indicator_defs.py)
         if old: problems.append(("Old observations", "newest value is unusually old for: " + "; ".join(old)))
         nod = [r["name"] for r in rows if r.get("status") == "nodata"]
         if nod: problems.append(("No data", "no usable value for: " + ", ".join(nod)))

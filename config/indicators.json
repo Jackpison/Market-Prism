@@ -170,7 +170,8 @@
     "FRED M2SL"
    ],
    "track": "Monthly. Roadmap: add euro area, China, Japan aggregates (ECB, PBoC, BoJ) for a global M2.",
-   "release_lag": 55
+   "release_lag": 55,
+   "old_after": 100
   },
   {
    "id": "hyoas",
@@ -254,7 +255,8 @@
     "FRED STLFSI4"
    ],
    "track": "Weekly.",
-   "release_lag": 6
+   "release_lag": 6,
+   "old_after": 20
   },
   {
    "id": "kre",
@@ -489,7 +491,8 @@
     "FRED UNRATE (via data/market/unemployment_rate.csv)"
    ],
    "track": "Monthly, first Friday release.",
-   "release_lag": 37
+   "release_lag": 37,
+   "old_after": 82
   },
   {
    "id": "skew",
@@ -575,7 +578,8 @@
     "FRED NFCI (Chicago Fed)"
    ],
    "track": "Weekly. Watch the level and its direction.",
-   "release_lag": 5
+   "release_lag": 5,
+   "old_after": 19
   },
   {
    "id": "baa10y",
@@ -632,7 +636,8 @@
     "FRED IC4WSA (US Dept of Labor)"
    ],
    "track": "Weekly, Thursdays.",
-   "release_lag": 5
+   "release_lag": 5,
+   "old_after": 19
   },
   {
    "id": "umcsent",
@@ -660,7 +665,8 @@
     "FRED UMCSENT (University of Michigan)"
    ],
    "track": "Monthly, with a mid-month preliminary read.",
-   "release_lag": 27
+   "release_lag": 27,
+   "old_after": 72
   },
   {
    "id": "permits",
@@ -689,7 +695,8 @@
     "FRED PERMIT (US Census Bureau)"
    ],
    "track": "Monthly.",
-   "release_lag": 48
+   "release_lag": 48,
+   "old_after": 93
   },
   {
    "id": "sloos",
@@ -717,7 +724,8 @@
     "FRED DRTSCILM (Federal Reserve Senior Loan Officer Survey)"
    ],
    "track": "Quarterly.",
-   "release_lag": 40
+   "release_lag": 40,
+   "old_after": 146
   },
   {
    "id": "ccc",
@@ -776,7 +784,8 @@
     "FRED CCSA (US Dept of Labor)"
    ],
    "track": "Weekly, Thursdays (one week behind initial claims).",
-   "release_lag": 12
+   "release_lag": 12,
+   "old_after": 26
   },
   {
    "id": "vixterm",
@@ -959,7 +968,8 @@
     "FRED JTSJOL (BLS JOLTS)"
    ],
    "track": "Monthly, with about a 5-week lag.",
-   "release_lag": 68
+   "release_lag": 68,
+   "old_after": 113
   },
   {
    "id": "ccdelinq",
@@ -988,7 +998,8 @@
     "FRED DRCCLACBS (Federal Reserve, commercial banks)"
    ],
    "track": "Quarterly, about 2 months after quarter-end.",
-   "release_lag": 142
+   "release_lag": 142,
+   "old_after": 248
   },
   {
    "id": "epu",
@@ -1017,7 +1028,8 @@
     "FRED USEPUINDXM (policyuncertainty.com)"
    ],
    "track": "Monthly.",
-   "release_lag": 35
+   "release_lag": 35,
+   "old_after": 80
   },
   {
    "id": "gdpnow",
@@ -1046,7 +1058,8 @@
     "FRED GDPNOW (Federal Reserve Bank of Atlanta)"
    ],
    "track": "Updated after major releases; FRED keeps the latest estimate for each quarter.",
-   "release_lag": 118
+   "release_lag": 118,
+   "old_after": 224
   },
   {
    "id": "debtgrowth",

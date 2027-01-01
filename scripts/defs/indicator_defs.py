@@ -200,7 +200,15 @@ I(id="gex",name="Dealer gamma exposure, GEX (experimental)",cat="vol",calc="sque
 # Checked against FRED's archive in tests/test_history.py; quarterly GDPNow counts from the quarter's start to its last estimate.
 RELEASE_LAG={"netliq":1,"reserves":1,"claims":5,"ccsa":12,"nfci":5,"stlfsi":6,"m2yoy":55,"sahm":37,"umcsent":27,"permits":48,"sloos":40,"jolts":68,"epu":35,"ccdelinq":142,"gdpnow":118,"debtgrowth":1,"avgint":8,"gscpi":7}
 for i in IND: i["release_lag"]=RELEASE_LAG.get(i["id"],0)
+STALE_DAYS={"daily":10,"weekly":16,"monthly":70,"quarterly":130}
+# Age counts from the date a figure carries, so just before the next release a slow series is normally release_lag + one period old. Where that is more
+# than the general limit, the indicator gets its own (`old_after`), with some slack for a late release. Only the "stale" note and the watchdog use it.
+PERIOD_SLACK={"weekly":(7,7),"monthly":(31,14),"quarterly":(92,14)}
+for i in IND:
+    if i["release_lag"] and i["freq"] in PERIOD_SLACK:
+        limit=i["release_lag"]+sum(PERIOD_SLACK[i["freq"]])
+        if limit>STALE_DAYS[i["freq"]]: i["old_after"]=limit
 cfg={"version":1,"note":"Thresholds are heuristics for monitoring, not forecasts. Edit and rerun scripts/build_indicators.py.","regimes":[{"max":25,"label":"Calm"},{"max":45,"label":"Watch"},{"max":65,"label":"Elevated"},{"max":101,"label":"Critical"}],"categories":CATS,"indicators":IND,
- "stale_days":{"daily":10,"weekly":16,"monthly":70,"quarterly":130}}
+ "stale_days":STALE_DAYS}
 out=os.path.join(os.path.dirname(__file__),"..","..","config","indicators.json")
 json.dump(cfg,open(out,"w"),indent=1,ensure_ascii=False); print(len(IND),"indicators written")

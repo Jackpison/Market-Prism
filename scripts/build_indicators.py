@@ -195,7 +195,7 @@ def main():
         med = statistics.median(gaps) if gaps else 1
         eff = "monthly" if med > 20 else ("weekly" if med > 3 else ind["freq"])
         stale = cfg["stale_days"][eff if ind["freq"] == "daily" and eff != "daily" else ind["freq"]]
-        row = {k: ind[k] for k in ("id", "name", "cat", "unit", "freq", "direction", "warn", "crit", "logic", "why", "history", "sources", "track") if k in ind}
+        row = {k: ind[k] for k in ("id", "name", "cat", "unit", "freq", "direction", "warn", "crit", "logic", "why", "history", "sources", "track", "old_after") if k in ind}
         row.update({"weight": ind.get("weight", 1.0), "two_sided": bool(ind.get("two_sided")), "center": ind.get("center")})
         hm = []; pub = released(ind, s)
         for me in MEs:
@@ -206,7 +206,7 @@ def main():
             row.update({"status": "nodata", "value": None, "score": None}); out_ind.append(row); continue
         d, v = s.last(); age = (TODAY - d).days; sc = score(ind, v)
         flags = []
-        if age > stale: flags.append("stale (last data %s)" % d.isoformat())
+        if age > max(stale, ind.get("old_after", 0)): flags.append("stale (last data %s)" % d.isoformat())
         if ind["id"] in ("t10y3m", "t10y2y"):
             past = [x for dd, x in zip(s.d, s.v) if (d - dd).days <= 548]
             p90 = s.at(d - dt.timedelta(days=90))
