@@ -965,3 +965,4 @@ table.matrix th.n{white-space:normal;min-width:74px;line-height:16px}
   .learn-main .prose .stack td:not(:first-child)::before{content:attr(data-label);display:block;font:500 12.5px/18px var(--sans);color:var(--mut)}
   .ck-out{grid-template-columns:minmax(0,1fr)}
 }
+.nav-item.on .nbadge.warn{background:var(--card)}
