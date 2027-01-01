@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31",
+ "generated": "2027-01-01",
  "start": "2010-01-31",
  "series": {
   "M2SL": {
@@ -28,10 +28,10 @@
   }
  },
  "summary": {
-  "months": 203,
-  "months_with_vintage": 203,
-  "mean_abs_diff": 0.65,
-  "mean_abs_revision": 0.64,
+  "months": 204,
+  "months_with_vintage": 204,
+  "mean_abs_diff": 0.66,
+  "mean_abs_revision": 0.65,
   "mean_abs_timing": 0.06,
   "max_abs_diff": 2.7,
   "max_abs_diff_month": "2022-11",
