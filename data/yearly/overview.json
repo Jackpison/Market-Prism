@@ -2035,7 +2035,7 @@
   "metrics": {
    "sp500_return_pct": 6.1,
    "nasdaq_return_pct": 5.4,
-   "gold_return_pct": -17.3,
+   "gold_return_pct": -17.1,
    "unemployment_avg_pct": 4.21,
    "wti_avg_usd": 86.94,
    "recession_months": 0
